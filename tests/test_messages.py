@@ -9,25 +9,15 @@ import pytest
 from tests.mac_sources import (
     is_machinery, launcher_sh_literals, normalize, strip_placeholders,
     swift_literals, swift_scope, swift_screen_literals)
-from tests.shared_texts import REPO, entries, messages_doc, text_for, texts
+from tests.shared_texts import LANGUAGES, REPO, entries, messages_doc, text_for, texts
 from tests.test_food_bo import _launcher_lines
 
 KINDS = {"title", "body", "line", "label", "button", "menu"}
 
-# Swift screen literals with no counterpart in messages.json.
+# Swift screen literals with no counterpart in messages.json. Every one a
+# person reads is in messages.json (as a Mac-only entry where Windows has no
+# counterpart), so it has Spanish.
 MAC_ONLY_SWIFT = {
-    # The copy-to-Applications flow: Windows installs, it has no disk image.
-    "Copy Food Optimizer to your Applications folder?",
-    "The app is running from the downloaded disk image. Copying it to "
-    "Applications keeps it on your Mac so you can open it anytime.",
-    "Copy to Applications",
-    "Not Now",
-    "The copy did not work",
-    "Please drag Food Optimizer onto the Applications folder in the installer "
-    "window, then open it from Applications.",
-    # Native dialog buttons, labelled by the OS on Windows.
-    "OK",
-    "Cancel",
     # Machinery that reads like words: paths, keys and names.
     "/Applications/Food Optimizer.app",
     "CFBundleShortVersionString",
@@ -57,7 +47,9 @@ def test_every_entry_is_well_formed():
     for e in entries():
         assert _ID.match(e["id"]), e["id"]
         assert e["kind"] in KINDS, e
-        assert "mac" in e["text"] and set(e["text"]) <= {"mac", "windows"}, e
+        assert "mac" in e["text"] and set(e["text"]) <= {"mac", "windows", "es"}, e
+        es = e["text"].get("es")
+        assert isinstance(es, dict) and "mac" in es and set(es) <= {"mac", "windows"}, e
         assert (e["mac"] is None) == (e["text"]["mac"] is None), e
         assert _SHARED.match(e["shared"]), e
 
@@ -113,8 +105,9 @@ def test_every_entry_names_its_windows_text():
 
 def test_windows_text_is_written_only_when_it_differs():
     for e in entries():
-        if "windows" in e["text"]:
-            assert e["text"]["windows"] != e["text"]["mac"], e["id"]
+        for text in (e["text"], e["text"].get("es") or {}):
+            if "windows" in text:
+                assert text["windows"] != text["mac"], e["id"]
 
 
 def test_an_absent_windows_text_is_the_mac_text():
@@ -159,14 +152,21 @@ _MAC_TERMS = re.compile(r"Finder|this Mac|⌘|Cmd|Applications|~/|\bMac\b|\bdmg\
 _WINDOWS_TERMS = ("this PC", "File Explorer", "Ctrl", "Windows", "WebView2", "Reinstall")
 
 
+_MAC_TERMS_ES = re.compile(r"Aplicaciones|este Mac")
+_WINDOWS_TERMS_ES = ("este PC", "Explorador de archivos")
+
+
 def test_no_mac_terms_in_windows_texts():
-    for i, t in texts("windows").items():
-        assert not _MAC_TERMS.search(t), (i, t)
+    for lang in LANGUAGES:
+        for i, t in texts("windows", lang).items():
+            assert not _MAC_TERMS.search(t), (lang, i, t)
+            assert not _MAC_TERMS_ES.search(t), (lang, i, t)
 
 
 def test_no_windows_terms_in_mac_texts():
-    for i, t in texts("mac").items():
-        assert not any(term in t for term in _WINDOWS_TERMS), (i, t)
+    for lang in LANGUAGES:
+        for i, t in texts("mac", lang).items():
+            assert not any(term in t for term in _WINDOWS_TERMS + _WINDOWS_TERMS_ES), (lang, i, t)
 
 
 def test_mac_menu_keys_match_swift():
@@ -190,3 +190,130 @@ def test_every_menu_id_is_used_by_the_windows_shell():
     source = "\n".join(read_lf(p) for p in cs)
     for i in _windows_menu_ids():
         assert i in source, i
+
+
+# ---------- Spanish ----------
+
+_PLACEHOLDER = re.compile(r"\{[a-z_]+\}")
+
+
+@pytest.mark.parametrize("os_name", ["mac", "windows"])
+def test_every_message_has_spanish(os_name):
+    """Spanish is shown exactly where English is, on each OS, with the same
+    {placeholders}."""
+    for e in entries():
+        en, es = text_for(e, os_name), text_for(e, os_name, "es")
+        assert (en is None) == (es is None), (os_name, e["id"], en, es)
+        if en is not None:
+            assert sorted(_PLACEHOLDER.findall(es)) == sorted(_PLACEHOLDER.findall(en)), (
+                os_name, e["id"], en, es)
+
+
+def test_spanish_texts_are_utf8_not_escapes():
+    """The file keeps accents as UTF-8 characters, as the C# loader and the
+    tests read it, never as \\u escapes."""
+    from tests.shared_texts import MESSAGES
+    raw = MESSAGES.read_bytes()
+    assert b"\\u00" not in raw
+    assert "Edición".encode("utf-8") in raw
+
+
+LANGUAGE_MENU = {
+    "menu.view.language": "Language / Idioma",
+    "menu.view.language.en": "English",
+    "menu.view.language.es": "Español",
+}
+
+
+def test_language_menu_entries():
+    """The language menu reads the same in both languages. The Mac text
+    comes with the Swift menu (the mirror tests above need its literal)."""
+    by_id = {e["id"]: e for e in messages_doc()["menus"]}
+    for i, want in LANGUAGE_MENU.items():
+        e = by_id[i]
+        assert e["kind"] == "menu" and e["shared"] == "shell", i
+        assert e["keys"] == {"mac": [], "windows": []}, i
+        for lang in LANGUAGES:
+            assert text_for(e, "windows", lang) == want, (i, lang)
+            assert text_for(e, "mac", lang) in (None, want), (i, lang)
+    view = next(b for b in messages_doc()["menu_layout"]["windows"] if b["menu"] == "menu.view")
+    assert view["items"] == ["menu.view.bigger", "menu.view.smaller", "menu.view.actual",
+                             "-", "menu.view.language"]
+
+
+SPANISH_MENUS = {
+    "mac": {
+        "menu.app.about": "Acerca de Food Optimizer",
+        "menu.app.quit": "Salir de Food Optimizer",
+        "menu.file": "Archivo",
+        "menu.file.open_projects": "Abrir la carpeta de proyectos",
+        "menu.edit": "Edición",
+        "menu.edit.undo": "Deshacer",
+        "menu.edit.redo": "Rehacer",
+        "menu.edit.cut": "Cortar",
+        "menu.edit.copy": "Copiar",
+        "menu.edit.paste": "Pegar",
+        "menu.edit.select_all": "Seleccionar todo",
+        "menu.view": "Visualización",
+        "menu.view.bigger": "Texto más grande",
+        "menu.view.smaller": "Texto más pequeño",
+        "menu.view.actual": "Tamaño real",
+        "menu.window": "Ventana",
+        "menu.window.minimize": "Minimizar",
+        "menu.help": "Ayuda",
+        "menu.help.get_help": "Obtener ayuda",
+        "menu.help.show_log": "Mostrar el archivo de registro",
+    },
+    "windows": {
+        "menu.app.about": "Acerca de Food Optimizer",
+        "menu.app.quit": "Salir",
+        "menu.file": "Archivo",
+        "menu.file.open_projects": "Abrir la carpeta de proyectos",
+        "menu.view": "Ver",
+        "menu.view.bigger": "Texto más grande",
+        "menu.view.smaller": "Texto más pequeño",
+        "menu.view.actual": "Tamaño real",
+        "menu.help": "Ayuda",
+        "menu.help.start_here": "Empieza aquí",
+        "menu.help.get_help": "Obtener ayuda",
+        "menu.help.show_log": "Mostrar el archivo de registro",
+    },
+}
+
+
+@pytest.mark.parametrize("os_name", ["mac", "windows"])
+def test_spanish_menu_names_follow_the_os(os_name):
+    es = texts(os_name, "es")
+    for i, want in SPANISH_MENUS[os_name].items():
+        assert es[i] == want, (os_name, i)
+
+
+# The Mac-only dialogs that used to be on MAC_ONLY_SWIFT: messages now, so
+# they have Spanish; Windows has no counterpart.
+MAC_ONLY_DIALOGS = {
+    "move.title": "title", "move.body": "body", "move.copy": "button",
+    "move.not_now": "button", "move.failed.title": "title", "move.failed.body": "body",
+    "alert.ok": "button", "alert.cancel": "button",
+}
+
+
+def test_mac_only_dialogs_are_messages():
+    by_id = {e["id"]: e for e in entries()}
+    for i, kind in MAC_ONLY_DIALOGS.items():
+        e = by_id[i]
+        assert e["kind"] == kind and e["shared"] == "shell", i
+        assert e["mac"].startswith("FoodOptimizerApp.swift:"), i
+        assert text_for(e, "windows") is None and text_for(e, "windows", "es") is None, i
+        assert text_for(e, "mac", "es"), i
+    assert texts("mac", "es")["alert.ok"] == "Aceptar"
+    assert texts("mac", "es")["alert.cancel"] == "Cancelar"
+
+
+def test_launcher_lines_have_their_own_spanish():
+    """The launcher writes English on every language (protocol and log;
+    test_food_bo pins it to these English texts); the page and the Mac shell
+    show the Spanish text of the line it matches."""
+    for e in entries():
+        if e["id"].startswith("launcher.status."):
+            es = text_for(e, "mac", "es")
+            assert es and es != e["text"]["mac"], e["id"]
