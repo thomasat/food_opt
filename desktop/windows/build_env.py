@@ -60,9 +60,12 @@ STRIP_RULES: tuple[tuple[str, str], ...] = (
 VC_RUNTIME_NAME = re.compile(
     r"^(msvcp140(_\w+)?|vcruntime140(_\d)?|concrt140|vccorlib140|vcomp140)\.dll$")
 PE_SUFFIXES = (".exe", ".dll", ".pyd")
+# Start Here in the image root -> its render in desktop/windows: English,
+# and Spanish (spec decided 11; setup.iss's StartHereEs, InstallLayout.StartHereFor).
+START_HERE_FILES = {"Start Here.txt": "start_here.txt", "Empieza aqu\u00ed.txt": "start_here_es.txt"}
 # The image's own top-level entries: the shell's published files sit beside
 # them at the root and may never share a name with one (case-insensitive).
-RESERVED_TOP = ("python", "app", "shared", "Start Here.txt")
+RESERVED_TOP = ("python", "app", "shared", *START_HERE_FILES)
 SHELL_EXE = "FoodOptimizer.exe"
 
 
@@ -96,7 +99,7 @@ def _with_folders(files) -> list[str]:
 
 
 def expected_listing(repo) -> list[str]:
-    files = ["Start Here.txt"]
+    files = list(START_HERE_FILES)
     files += ["app/" + entry for entry in app_files(repo)]
     files += ["shared/" + rel for rel in shared_files(repo)]
     return sorted(set(_with_folders(files)) | {"python/"})
@@ -154,7 +157,8 @@ def assemble(repo, image) -> None:
     shared = repo / "desktop" / "shared"
     for rel in shared_files(repo):
         _copy(shared / rel, image / "shared" / rel)
-    _copy(repo / "desktop" / "windows" / "start_here.txt", image / "Start Here.txt")
+    for name, render in START_HERE_FILES.items():
+        _copy(repo / "desktop" / "windows" / render, image / name)
     _copy(shared / "launcher" / "sitecustomize.py", site / "sitecustomize.py")
     (site / PTH_NAME).write_bytes(PTH_TEXT.encode("utf-8"))
 

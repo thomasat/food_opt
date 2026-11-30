@@ -145,7 +145,8 @@ version X.Y.Z:
    `./desktop/update_lock.sh` (it rewrites the Mac lock only when packages
    changed) and commit the result. Then re-measure `EXPECTED_SETUP_MB` in
    `launcher.sh`, `desktop/windows/size_gate.json` and the disk figures in
-   both Start Here files and both READMEs.
+   the three Start Here files (Mac, Windows, Windows Spanish) and both
+   READMEs.
 3. ⚠ Release PR (true merge): bump `desktop/VERSION`, the download links
    in `README.md` and `windows/download_email.md`, and write
    `desktop/release_notes/X.Y.Z.md`, the release page.

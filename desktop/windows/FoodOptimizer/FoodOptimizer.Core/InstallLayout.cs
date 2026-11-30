@@ -33,7 +33,13 @@ public sealed record InstallLayout(string Root)
     public string LauncherMain => Path.Combine(Root, "shared", "launcher", "__main__.py");
     public string PagesDir => Path.Combine(Root, "shared", "pages");
     public string StatusPage => Path.Combine(PagesDir, "status.html");
-    public string StartHere => Path.Combine(Root, "Start Here.txt");
+    public string StartHere => StartHereFor("en");
+
+    /// <summary>Start Here in one language: the installer puts both files in
+    /// the folder (build_env.START_HERE_FILES); any language but "es" is
+    /// English.</summary>
+    public string StartHereFor(string lang) =>
+        Path.Combine(Root, lang == "es" ? "Empieza aquí.txt" : "Start Here.txt");
 
     /// <summary>Installed for all users: the all-users installer writes the
     /// file "all-users" into its folder (a per-user one never does).</summary>

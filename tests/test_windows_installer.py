@@ -11,16 +11,18 @@ import pytest
 REPO = pathlib.Path(__file__).resolve().parent.parent
 WINDOWS = REPO / "desktop" / "windows"
 ISL = WINDOWS / "installer_messages.isl"
+# Spanish (spec decided 12): UTF-8 with a BOM, which Inno 6 reads as Unicode.
+ISL_ES = WINDOWS / "installer_messages_es.isl"
 ISS = WINDOWS / "setup.iss"
 
 
-def parse_isl(path) -> dict[str, dict[str, str]]:
+def parse_isl(path, encoding="ascii") -> dict[str, dict[str, str]]:
     """section -> key -> value of an Inno messages file. Comment lines start
     with ';'; a value runs to the end of its line. Task 11's C# loader
-    mirrors this."""
+    mirrors this. The Spanish file is read with encoding="utf-8-sig"."""
     out: dict[str, dict[str, str]] = {}
     section = None
-    for line in pathlib.Path(path).read_text(encoding="ascii").split("\n"):
+    for line in pathlib.Path(path).read_text(encoding=encoding).split("\n"):
         line = line.rstrip("\r")
         if not line.strip() or line.lstrip().startswith(";"):
             continue
@@ -200,6 +202,104 @@ def test_prewarm_failure_names_it_and_the_address():
     assert custom["InstalledByIT"] == "Installed by your IT. Ask IT to update."
 
 
+# ---------- Spanish messages (spec decided 12, 14) ----------
+
+def _tokens(text):
+    """Inno's placeholders and the accelerator, which Spanish must keep."""
+    return sorted(re.findall(r"%\d|%n|\[name\]|\[ver\]|&", text))
+
+
+def test_installer_es_is_utf8_with_bom_and_lf():
+    data = ISL_ES.read_bytes()
+    assert data.startswith(b"\xef\xbb\xbf")
+    data.decode("utf-8")
+    assert b"\r" not in data
+
+
+def test_installer_es_messages_cover_english():
+    """Every English message has a Spanish one with the same placeholders,
+    and nothing more (spec decided 15's release gate for the installer)."""
+    english = parse_isl(ISL)
+    spanish = parse_isl(ISL_ES, encoding="utf-8-sig")
+    assert set(spanish) == set(english)
+    for section, keys in english.items():
+        assert set(spanish[section]) == set(keys), section
+        for key, text in keys.items():
+            assert _tokens(spanish[section][key]) == _tokens(text), (section, key)
+            assert spanish[section][key].strip(), (section, key)
+
+
+# Values that are the same text in both languages, on purpose.
+SAME_IN_SPANISH = {("Messages", "UninstallDisplayNameMark")}
+# Spain Spanish, tu (spec decided 14): no usted, no Latin-American words,
+# Windows' own words for its parts.
+_SPANISH_BANNED = re.compile(
+    r"\b(ustede?s?|haga|cierre|presione|cliquee?|computadora|ordenador|asistente|programas?)\b", re.I)
+
+
+def test_installer_es_messages_follow_the_copy_rules():
+    """The English rules, with the ~25% Spanish may need (spec decided 14):
+    titles <= 10 words, labels <= 6, sentences <= 12."""
+    english = parse_isl(ISL)
+    spanish = parse_isl(ISL_ES, encoding="utf-8-sig")
+    mac = re.compile("Finder|\\bMac\\b|Cmd|⌘|Aplicaciones de macOS")
+    for section, keys, kind, _approved in COPY:
+        for key in keys:
+            text = spanish[section][key]
+            if (section, key) not in SAME_IN_SPANISH:
+                assert text != english[section][key], (key, text)
+            flat = _flatten(text)
+            if kind == "T":
+                assert _words(flat) <= 10, (key, flat)
+            elif kind == "L":
+                assert _words(flat) <= 6, (key, flat)
+            else:
+                for sentence in re.split(r"(?<=[.!?])\s+", flat):
+                    assert _words(sentence) <= 12, (key, sentence)
+            plain = text.replace("&", "")
+            assert not _SPANISH_BANNED.search(plain), (key, plain)
+            assert not mac.search(plain), (key, plain)
+            # Questions open with ¿ in Spanish.
+            for sentence in re.split(r"(?<=[.!?])\s+|%n", plain):
+                if sentence.endswith("?"):
+                    assert sentence.lstrip().startswith("¿"), (key, sentence)
+    custom = spanish["CustomMessages"]
+    assert "sohum.patnaik@fsi.org" in custom["PrewarmFailed"]
+    assert "sohum.patnaik@fsi.org" in spanish["Messages"]["UninstallOpenError"]
+    assert custom["OpenStartHere"] == "Abrir Empieza aquí"
+
+
+# Labels the Spanish may run past 1.3 x the English + 4 characters, each
+# reviewed: none is a button in a row of buttons.
+LABEL_LENGTH_ALLOWED = {
+    # Settings > Apps: "Food Optimizer (todos los usuarios)", in parentheses
+    # after the name; never a button.
+    ("Messages", "UninstallDisplayNameMarkAllUsers"),
+}
+
+
+def test_spanish_installer_label_lengths():
+    """Review Focus 5, the installer's part: a Spanish button label much
+    longer than the English breaks the button row. Each label (kind L) is
+    at most 1.3 x its English length + 4 characters, or allowed above.
+    (The wording_es.py part lives in tests/test_wording_es_parity.py.)"""
+    english = parse_isl(ISL)
+    spanish = parse_isl(ISL_ES, encoding="utf-8-sig")
+    too_long = []
+    for section, keys, kind, _approved in COPY:
+        if kind != "L":
+            continue
+        for key in keys:
+            en = len(english[section][key].replace("&", ""))
+            es = len(spanish[section][key].replace("&", ""))
+            if es > 1.3 * en + 4 and (section, key) not in LABEL_LENGTH_ALLOWED:
+                too_long.append((key, english[section][key], spanish[section][key]))
+    assert too_long == []
+    for section, key in LABEL_LENGTH_ALLOWED:
+        en = len(english[section][key].replace("&", ""))
+        assert len(spanish[section][key].replace("&", "")) > 1.3 * en + 4, (key, "allowed for nothing")
+
+
 # ---------- setup.iss (Task 4) ----------
 
 APP_ID = "{DE876ED9-927A-45AD-AD9B-D6E4B4C9A4A3}"
@@ -263,7 +363,7 @@ SETUP_PINS = {
     "MinVersion": "10.0.19045",
     "DefaultDirName": "{autopf}\\Food Optimizer", "DisableDirPage": "yes",
     "DisableProgramGroupPage": "yes", "DisableReadyPage": "yes", "DisableWelcomePage": "no",
-    "ShowLanguageDialog": "no",
+    "ShowLanguageDialog": "no", "LanguageDetectionMethod": "uilanguage",
     "SetupMutex": SETUP_MUTEX,
     "CloseApplications": "yes", "CloseApplicationsFilter": "*.exe,*.dll,*.pyd",
     "RestartApplications": "no",
@@ -353,8 +453,10 @@ def test_running_checks_are_per_scope():
 
 
 def test_languages_layer_our_messages():
-    assert section_entries("Languages") == [
-        {"Name": "en", "MessagesFile": "compiler:Default.isl,installer_messages.isl"}]
+    assert section_entries("Languages")[0] == {
+        "Name": "en", "MessagesFile": "compiler:Default.isl,installer_messages.isl"}
+    # Spanish: test_setup_iss_spanish_language.
+    assert [e["Name"] for e in section_entries("Languages")] == ["en", "es"]
 
 
 MARKER_ENTRY = {"Source": "all-users", "DestDir": "{app}", "Flags": "ignoreversion", "Check": "IsAdminInstallMode"}
@@ -395,29 +497,87 @@ def test_install_delete_clears_the_bundled_folders():
     assert section_entries("UninstallDelete") == [{"Type": "dirifempty", "Name": "{app}"}]
 
 
-def test_three_shortcuts():
-    icons = {e["Name"]: e for e in section_entries("Icons")}
-    assert set(icons) == {"{autoprograms}\\Food Optimizer", "{autoprograms}\\Food Optimizer - Start Here",
+def for_language(entries, lang) -> list[dict[str, str]]:
+    """The entries an install in one language gets (Inno skips an entry
+    whose Languages names another), without their Languages."""
+    return [{k: v for k, v in e.items() if k != "Languages"} for e in entries
+            if lang in e.get("Languages", lang).split()]
+
+
+# Start Here per language: (shortcut name, file in {app}). The Spanish name
+# is "Empieza aqu" + U+00ED; setup.iss's Pascal StartHereEs writes it with
+# #237, so the script stays ASCII (ISPP has no Chr).
+START_HERE = {"en": ("Food Optimizer - Start Here", "Start Here.txt"),
+              "es": ("Food Optimizer - Empieza aquí", "Empieza aquí.txt")}
+START_HERE_ISS = {"en": ("Food Optimizer - Start Here", "Start Here.txt"),
+                  "es": ("Food Optimizer - {code:StartHereEs}", "{code:StartHereEs}.txt")}
+
+
+@pytest.mark.parametrize("lang", ["en", "es"])
+def test_three_shortcuts(lang):
+    icons = {e["Name"]: e for e in for_language(section_entries("Icons"), lang)}
+    shortcut, start_here = START_HERE_ISS[lang]
+    assert set(icons) == {"{autoprograms}\\Food Optimizer", "{autoprograms}\\" + shortcut,
                           "{autodesktop}\\Food Optimizer"}
     app = icons["{autoprograms}\\Food Optimizer"]
     assert (app["Filename"], app["WorkingDir"]) == ("{app}\\FoodOptimizer.exe", "{app}")
     assert "Check" not in app
-    assert icons["{autoprograms}\\Food Optimizer - Start Here"]["Filename"] == "{app}\\Start Here.txt"
+    assert icons["{autoprograms}\\" + shortcut]["Filename"] == "{app}\\" + start_here
     desktop = icons["{autodesktop}\\Food Optimizer"]
     assert desktop["Check"] == "WantDesktopIcon"
     assert {k: v for k, v in desktop.items() if k not in ("Name", "Check")} == {
         k: v for k, v in app.items() if k != "Name"}
 
 
-def test_finish_page_offers_app_then_start_here():
-    runs = section_entries("Run")
-    assert [r["Filename"] for r in runs] == ["{app}\\FoodOptimizer.exe", "{app}\\Start Here.txt"]
+@pytest.mark.parametrize("lang", ["en", "es"])
+def test_finish_page_offers_app_then_start_here(lang):
+    runs = for_language(section_entries("Run"), lang)
+    assert [r["Filename"] for r in runs] == ["{app}\\FoodOptimizer.exe", "{app}\\" + START_HERE_ISS[lang][1]]
     assert [r["Description"] for r in runs] == ["{cm:OpenApp}", "{cm:OpenStartHere}"]
     for r in runs:
         flags = r["Flags"].split()
         assert {"postinstall", "skipifsilent", "runasoriginaluser", "nowait"} <= set(flags), r
     assert "unchecked" not in runs[0]["Flags"].split()
     assert "unchecked" in runs[1]["Flags"].split() and "shellexec" in runs[1]["Flags"].split()
+
+
+def _pascal_string_function(name) -> str:
+    """What a [Code] function that returns one constant gives: its
+    Result := 'a' + #n + 'b'; evaluated."""
+    body = _function(name)
+    assert body.startswith(f"function {name}(Param: String): String;"), body
+    expr = re.search(r"Result := ((?:'[^']*'|#\d+)(?: \+ (?:'[^']*'|#\d+))*);", body).group(1)
+    return "".join(s if not n else chr(int(n)) for s, n in re.findall(r"'([^']*)'|#(\d+)", expr))
+
+
+def test_setup_iss_spanish_language():
+    """Spec decided 11, 12: Inno's own Spanish under our Spanish copy; the
+    language follows Windows' display language (any Spanish, Inno matching
+    the primary language when there is no exact match), with no dialog;
+    Start Here's shortcut and Finish entry open the file of the installer's
+    language. The image holds both files (build_env.START_HERE_FILES)."""
+    assert section_entries("Languages") == [
+        {"Name": "en", "MessagesFile": "compiler:Default.isl,installer_messages.isl"},
+        {"Name": "es", "MessagesFile": "compiler:Languages\\Spanish.isl,installer_messages_es.isl"}]
+    directives = setup_directives()
+    assert directives["ShowLanguageDialog"] == "no"
+    assert directives["LanguageDetectionMethod"] == "uilanguage"
+    name = _pascal_string_function("StartHereEs")
+    assert name == "Empieza aqu\u00ed"
+    assert [v.replace("{code:StartHereEs}", name) for v in START_HERE_ISS["es"]] == list(START_HERE["es"])
+    # Only Start Here differs by language: every other entry is for both.
+    for section in ("Icons", "Run"):
+        by_lang = {e.get("Languages") for e in section_entries(section)}
+        assert by_lang == {None, "en", "es"}, section
+        assert [e["Filename"] for e in section_entries(section) if "Languages" in e] == [
+            "{app}\\Start Here.txt", "{app}\\{code:StartHereEs}.txt"], section
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("build_env", WINDOWS / "build_env.py")
+    be = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(be)
+    assert be.START_HERE_FILES == {START_HERE[lang][1]: f"start_here{suffix}.txt"
+                                   for lang, suffix in (("en", ""), ("es", "_es"))}
+    assert section_entries("Files")[0]["Source"] == "{#ImageDir}\\*"
 
 
 def test_prewarm_imports_the_spec_modules():
@@ -608,6 +768,15 @@ def test_windows_requirements_name_the_disk_figure():
     text = flowed(read_lf(WINDOWS / "start_here.txt"))
     assert (f"You need a PC with Windows 11, or Windows 10 kept up to date, and {n} GB of "
             "free space.") in text
+
+
+def test_spanish_requirements_name_the_disk_figure():
+    import json
+    from tests.shared_texts import flowed, read_lf
+    n = json.loads(SIZE_GATE.read_text(encoding="utf-8"))["disk_free_gb"]
+    text = flowed(read_lf(WINDOWS / "start_here_es.txt"))
+    assert (f"Necesitas un PC con Windows 11, o con Windows 10 actualizado, y {n} GB de "
+            "espacio libre.") in text
 
 
 def test_dist_is_ignored():
