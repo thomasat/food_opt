@@ -58,6 +58,8 @@ if (Test-Path -LiteralPath (Join-Path $Image "python\python.exe")) {
         Copy-Item -LiteralPath (Join-Path $repo $rel) -Destination $dest -Force
     }
     Copy-Item -LiteralPath (Join-Path $repo "desktop\windows\start_here.txt") -Destination (Join-Path $Out "Start Here.txt") -Force
+    # "Empieza aqu" + U+00ED: the Spanish Start Here, as the image holds it.
+    Copy-Item -LiteralPath (Join-Path $repo "desktop\windows\start_here_es.txt") -Destination (Join-Path $Out ("Empieza aqu" + [char]0xED + ".txt")) -Force
 }
 
 robocopy $Publish $Out /E /IS /IT /NFL /NDL /NJH /NJS /NP /R:2 /W:1 | Out-Null

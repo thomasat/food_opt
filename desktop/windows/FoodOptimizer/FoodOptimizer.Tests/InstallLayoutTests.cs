@@ -32,6 +32,20 @@ public sealed class InstallLayoutTests : IDisposable
         Assert.Equal(@"C:\Users\José Müller\AppData\Local\FoodOptimizer\shell.log", paths.ShellLogPath);
     }
 
+    /// Help › Start Here opens the file for the app's language: the
+    /// installer puts both in the folder (build_env.START_HERE_FILES).
+    [Fact]
+    public void Start_here_follows_the_language()
+    {
+        var l = InstallLayout.FromExeDirectory(_dir);
+        Assert.Equal(Path.Combine(_dir, "Start Here.txt"), l.StartHereFor("en"));
+        Assert.Equal(Path.Combine(_dir, "Empieza aquí.txt"), l.StartHereFor("es"));
+        Assert.Equal("Empieza aquí.txt", Path.GetFileName(l.StartHereFor("es")));
+        Assert.Equal(l.StartHereFor("en"), l.StartHere);
+        foreach (var other in new[] { "", "fr" })
+            Assert.Equal(l.StartHereFor("en"), l.StartHereFor(other));
+    }
+
     [Fact]
     public void Resolve_uses_the_overrides_when_set()
     {
