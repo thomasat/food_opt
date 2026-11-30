@@ -18,9 +18,36 @@ from tests.spanish_run import run_in_spanish
 
 TODO = Path(__file__).with_name("spanish_todo.txt")
 
-# Translated strings allowed to read exactly as the English, one reason each.
+# Translated values (text, or lists of it) allowed to read exactly as the
+# English, one reason each.
 IDENTICAL_OK = {
     "APP_TITLE",  # The app name stays "Food Optimizer" in both languages.
+    "TOTAL_ROW",  # "Total" is the same word in Spanish.
+    "TOTAL_LABEL",  # "Total" is the same word in Spanish.
+    "SKU_LABEL",  # "SKU" is an initialism used as is in Spain.
+    "KERNEL_LABEL",  # "Kernel" is the Spanish term of art too (glossary).
+    "DOES_NOT_APPLY",  # "—", a symbol.
+    "SHEET_GOAL_SEPARATOR",  # " · ", a symbol.
+    "TICK_BOX",  # "☐", a symbol.
+    "TICKED_BOX",  # "☒", a symbol.
+    "REPLAY_PREV",  # "◀", a symbol.
+    "REPLAY_NEXT",  # "▶", a symbol.
+    # Internal model option ids: stored configs and food_bo compare against them.
+    "KERNEL_OPTIONS",  # Option ids; their shown labels are translated.
+    "LENGTHSCALE_PRIOR_OPTIONS",  # Option ids; their shown labels are translated.
+    "NOISE_OPTIONS",  # Option ids; their shown labels are translated.
+    "ACQUISITION_OPTIONS",  # Option ids; their shown labels are translated.
+    # Old-file spellings the readers still accept; never shown.
+    "OLD_CALCULATED_LABEL",  # Old-file spelling, never shown.
+    "OLD_CALCULATED_RANGE",  # Old-file spelling, never shown.
+    "OLD_COMPOSITION_LABEL",  # Old-file spelling, never shown.
+    "OLD_COMPOSITION_LABEL_UNHYPHENATED",  # Old-file spelling, never shown.
+    "OLD_MADE_AS_LABEL",  # Old-file spelling, never shown.
+    "OLD_SINGLE_MODE",  # Old-file spelling, never shown.
+    "OLD_VARIABLE_BLEND_MODE",  # Old-file spelling, never shown.
+    "OLD_VARIABLE_RATIO_MODE",  # Old-file spelling, never shown.
+    "OLD_WEIGHED_MODE",  # Old-file spelling, never shown.
+    "PREMIX_MADE_AS_PORTIONED_WAS",  # Old-file spellings, never shown.
 }
 
 
@@ -41,9 +68,13 @@ def _translated():
 
 def _comparable(sig):
     """A signature with text defaults blanked: a Spanish default may be the
-    Spanish words for the English one (e.g. noun='tamaño de lote')."""
+    Spanish words for the English one (e.g. noun='tamaño de lote', or
+    labels=('Mínimo', 'Máximo'))."""
+    def text(value):
+        return isinstance(value, str) or (
+            isinstance(value, tuple) and value and all(isinstance(v, str) for v in value))
     return sig.replace(parameters=[
-        p.replace(default="<text>") if isinstance(p.default, str) else p
+        p.replace(default="<text>") if text(p.default) else p
         for p in sig.parameters.values()])
 
 
@@ -81,8 +112,11 @@ def test_twin_kinds_match():
 
 
 def test_spanish_differs_from_english():
+    """Text (a str, or a list, tuple or dict holding text) reads differently
+    in Spanish, unless IDENTICAL_OK says why it may not."""
     same = [n for n in _translated()
-            if isinstance(wording.EN.__dict__[n], str) and n not in IDENTICAL_OK
+            if isinstance(wording.EN.__dict__[n], (str, list, tuple, dict))
+            and n not in IDENTICAL_OK
             and getattr(wording_es, n) == wording.EN.__dict__[n]]
     assert same == []
 
