@@ -32,11 +32,12 @@ IDENTICAL_OK = {
     "TICKED_BOX",  # "☒", a symbol.
     "REPLAY_PREV",  # "◀", a symbol.
     "REPLAY_NEXT",  # "▶", a symbol.
-    # Internal model option ids: stored configs and food_bo compare against them.
-    "KERNEL_OPTIONS",  # Option ids; their shown labels are translated.
-    "LENGTHSCALE_PRIOR_OPTIONS",  # Option ids; their shown labels are translated.
-    "NOISE_OPTIONS",  # Option ids; their shown labels are translated.
-    "ACQUISITION_OPTIONS",  # Option ids; their shown labels are translated.
+    # Technical ids validated by food_bo.py; shown through a translated
+    # format_func (Task 9).
+    "KERNEL_OPTIONS",  # Technical ids validated by food_bo.py (see above).
+    "LENGTHSCALE_PRIOR_OPTIONS",  # Technical ids validated by food_bo.py (see above).
+    "NOISE_OPTIONS",  # Technical ids validated by food_bo.py (see above).
+    "ACQUISITION_OPTIONS",  # Technical ids validated by food_bo.py (see above).
     # Old-file spellings the readers still accept; never shown.
     "OLD_CALCULATED_LABEL",  # Old-file spelling, never shown.
     "OLD_CALCULATED_RANGE",  # Old-file spelling, never shown.
