@@ -54,7 +54,7 @@ public class MessagesTests
         var layout = M.MenuLayout;
         Assert.Equal(["menu.file", "menu.view", "menu.help"], layout.Select(m => m.Id));
         Assert.Equal(["menu.file.open_projects", MenuSpec.Separator, "menu.app.quit"], layout[0].Items);
-        Assert.Equal(["menu.view.bigger", "menu.view.smaller", "menu.view.actual"], layout[1].Items);
+        Assert.Equal(["menu.view.bigger", "menu.view.smaller", "menu.view.actual", MenuSpec.Separator, "menu.view.language"], layout[1].Items);
         Assert.Equal(["menu.help.start_here", "menu.help.get_help", "menu.help.show_log", MenuSpec.Separator, "menu.app.about"], layout[2].Items);
     }
 

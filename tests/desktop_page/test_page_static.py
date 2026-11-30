@@ -28,10 +28,11 @@ def _js_code():
 
 
 def _js_literals():
-    """status.js string literals, except SETUP_STEP_PREFIXES: those are the
-    launcher's own line prefixes, matched, never shown (and pinned to the
-    Swift list below)."""
+    """status.js string literals, except SETUP_STEP_PREFIXES and
+    LAUNCHER_LINES: those are the launcher's own English lines, matched,
+    never shown (and pinned to the Swift list and messages.json below)."""
     code = re.sub(r"var SETUP_STEP_PREFIXES = \[.*?\];", "", _js_code(), flags=re.S)
+    code = re.sub(r"var LAUNCHER_LINES = \{.*?\};", "", code, flags=re.S)
     return [a or b for a, b in re.findall(r'"((?:[^"\\\n]|\\.)*)"|\'((?:[^\'\\\n]|\\.)*)\'',
                                           code)]
 
@@ -52,7 +53,7 @@ def test_page_carries_no_copy_of_its_own():
         assert not re.search(r"[A-Za-z]{2,} [A-Za-z]{2,}", literal), literal
 
 
-_PAGE_ID = re.compile(r'"((?:steps|error|stalled|button|footer)\.[a-z0-9_.]+)"')
+_PAGE_ID = re.compile(r'"((?:steps|error|stalled|button|footer|launcher)\.[a-z0-9_.]+)"')
 
 
 def test_page_message_ids_exist():
@@ -87,3 +88,24 @@ def test_every_page_message_is_used():
     for e in entries():
         if e["shared"] == "pages":
             assert e["id"] in used, e["id"]
+
+
+def _launcher_lines():
+    m = re.search(r"var LAUNCHER_LINES = \{(.*?)\};", _js(), re.S)
+    assert m, "status.js has no LAUNCHER_LINES"
+    return dict(re.findall(r'"(launcher\.status\.[a-z_]+)":\s*"((?:[^"\\]|\\.)*)"', m.group(1)))
+
+
+def test_page_launcher_lines_are_the_launchers_english():
+    """The page matches a launcher line against its English text (the wire
+    is English in every language) and shows the message in the page's
+    language: every launcher.status.* message, word for word."""
+    want = {e["id"]: e["text"]["mac"] for e in entries() if e["id"].startswith("launcher.status.")}
+    assert _launcher_lines() == want
+
+
+def test_page_recognises_the_load_step_by_the_english_line():
+    """The load step is the line starting with the launcher's English load
+    line, not with the (translated) step label."""
+    assert 'msg("steps.load")) === 0' not in _js()
+    assert 'LAUNCHER_LINES["launcher.status.load"]) === 0' in _js()

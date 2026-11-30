@@ -38,16 +38,25 @@ def entries() -> list:
     return list(doc["messages"]) + list(doc["menus"])
 
 
-def text_for(entry: dict, os_name: str):
-    """An entry's text on one OS. Windows text is written only where it
-    differs from the Mac text, so an absent "windows" is the Mac text; null
-    means the entry is not shown on that OS."""
+LANGUAGES = ("en", "es")
+
+
+def text_for(entry: dict, os_name: str, lang: str = "en"):
+    """An entry's text on one OS, in one language. The English texts sit in
+    entry["text"] and the Spanish ones in entry["text"]["es"], by the same
+    rule: Windows text is written only where it differs from the Mac text,
+    so an absent "windows" is the Mac text; null means the entry is not
+    shown on that OS. An entry with no Spanish has no Spanish text (None)."""
     text = entry["text"]
+    if lang != "en":
+        text = text.get(lang)
+        if text is None:
+            return None
     return text[os_name] if os_name in text else text["mac"]
 
 
-def texts(os_name: str) -> dict:
-    """id -> the text for one OS ("mac" or "windows"), entries without one
-    left out."""
+def texts(os_name: str, lang: str = "en") -> dict:
+    """id -> the text for one OS ("mac" or "windows") in one language ("en"
+    or "es"), entries without one left out."""
     return {e["id"]: t for e in entries()
-            if (t := text_for(e, os_name)) is not None}
+            if (t := text_for(e, os_name, lang)) is not None}

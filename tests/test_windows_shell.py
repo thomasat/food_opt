@@ -127,7 +127,8 @@ def test_new_shell_messages():
     for i, (kind, text) in NEW_SHELL_MESSAGES.items():
         e = by_id[i]
         assert e["kind"] == kind, i
-        assert e["text"] == {"mac": None, "windows": text}, i
+        english = {k: v for k, v in e["text"].items() if k != "es"}
+        assert english == {"mac": None, "windows": text}, i
         assert e["mac"] is None and e["shared"] == "shell", i
 
 

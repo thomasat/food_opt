@@ -9,6 +9,20 @@
                              "Updating components", "Installing components",
                              "Finishing setup"];
 
+  // The launcher's lines as it writes them, by message id. They are English
+  // in every language, because they are protocol and log; a line is matched
+  // against these and shown as its message in the page's language
+  // (messages.json launcher.status.*, word for word).
+  var LAUNCHER_LINES = {
+    "launcher.status.load": "Loading the app's components",
+    "launcher.status.starting": "Starting the app",
+    "launcher.status.download_python": "Downloading Python (step 1 of 3)",
+    "launcher.status.updating": "Updating components",
+    "launcher.status.creating_env": "Creating environment ({step})",
+    "launcher.status.installing": "Installing components ({step}): {mb} MB of about {total} MB",
+    "launcher.status.finishing": "Finishing setup ({step})"
+  };
+
   // The error pages: the message ids each one shows, and whether it offers
   // Try again (FoodOptimizerApp.swift launcherEnded, startLauncher,
   // showCouldNotStartStatus, startHealthWatch).
@@ -62,6 +76,29 @@
   function show(id, on, how) {
     var e = el(id);
     if (e) { e.style.display = on ? (how || "") : "none"; }
+  }
+  // A launcher line in the page's language: the message whose English line
+  // it is, each {name} filled from the line. A line the page does not know,
+  // or one whose message reads the same, is shown as it came.
+  function shownLine(text) {
+    var ids = Object.keys(LAUNCHER_LINES);
+    for (var i = 0; i < ids.length; i++) {
+      var english = LAUNCHER_LINES[ids[i]], shown = msg(ids[i]);
+      if (!shown || shown === english) { continue; }
+      var names = [];
+      var pattern = english.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+        .replace(/\\\{([a-z_]+)\\\}/g, function (all, name) {
+          names.push(name);
+          return "(.*?)";
+        });
+      var m = new RegExp("^" + pattern + "$").exec(text);
+      if (!m) { continue; }
+      for (var k = 0; k < names.length; k++) {
+        shown = shown.split("{" + names[k] + "}").join(m[k + 1]);
+      }
+      return shown;
+    }
+    return text;
   }
   function footerText() {
     return version ? msg("footer.name") + " " + version : msg("footer.name");
@@ -258,7 +295,8 @@
       percent = line.slice(sep + 1).trim();
     }
     if (!text) { return; }
-    s.lastStepText = text;
+    var shown = shownLine(text);
+    s.lastStepText = shown;
     var pct = null;
     if (/^[+-]?\d+$/.test(percent)) {
       pct = Math.max(0, Math.min(parseInt(percent, 10), 100));
@@ -268,18 +306,18 @@
     var isSetup = SETUP_STEP_PREFIXES.some(function (p) { return text.indexOf(p) === 0; });
     if (pct !== null || isSetup) {
       step = DOWNLOAD;
-    } else if (text.indexOf(msg("steps.load")) === 0) {
+    } else if (text.indexOf(LAUNCHER_LINES["launcher.status.load"]) === 0) {
       step = LOAD;
     } else {
       step = OPEN;
     }
     if (s.stalledShowing) {
-      setText("msg-step", text);
+      setText("msg-step", shown);
       var bar = el("msg-bar");
       if (bar && s.lastProgress !== null) { bar.style.width = s.lastProgress + "%"; }
       return;
     }
-    setActiveStep(step, text);
+    setActiveStep(step, shown);
   }
 
   // The server is up; what is left is Streamlit answering: the last step.
