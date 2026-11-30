@@ -49,6 +49,7 @@ from egbo._space import (
     fixed_features,
     search_bounds,
     snap_settings,
+    write_bounds,
 )
 from egbo._start import (
     COLD_START_POOLS,
@@ -238,7 +239,8 @@ class Optimizer:
                 [dataclasses.replace(v, low=low, high=high, absent=absent)
                  if v is var else v for v in self.variables], name, low, high)
             self._check_fixed_feasible(name, low, high, "ingredient")
-            var.low, var.high, var.absent = low, high, absent
+            write_bounds(var, low, high)
+            var.absent = absent
         else:
             if baseline is not None:
                 if not self.recipes:
@@ -291,7 +293,7 @@ class Optimizer:
                 raise ValueError(f"{name}: baseline {_num(carried)} is outside "
                                  f"{_num(low)} to {_num(high)}")
             self._check_fixed_feasible(name, low, high, "setting")
-            var.low, var.high = low, high
+            write_bounds(var, low, high)
             if step is not None:
                 var.step = step
             if carried is not None:

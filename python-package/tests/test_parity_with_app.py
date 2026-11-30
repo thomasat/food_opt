@@ -124,6 +124,51 @@ def test_parity_fixed_variable(pair):
     ask_both(app, opt, 2)
 
 
+def test_parity_fixed_outside_the_range_it_varied_over(pair):
+    """Learned on the range it varied over, widened to reach the value."""
+    app, opt = build(pair)
+    six_results(app, opt)
+    app.add_ingredient("C", 45, 45)
+    opt.fix("C", 45)
+    ask_both(app, opt, 2)
+
+
+def test_parity_fixed_moved_then_saved_and_loaded(pair):
+    """Moving a fixed variable keeps the remembered range, and so does a
+    save and load."""
+    app, opt = build(pair)
+    six_results(app, opt)
+    app.add_ingredient("C", 10, 10)
+    opt.fix("C", 10)
+    app.add_ingredient("C", 20, 20)
+    opt.fix("C", 20)
+    opt.save("fixed.json")
+    opt = Optimizer.load("fixed.json")
+    ask_both(app, opt, 2)
+
+
+def test_parity_fixed_then_varied_again(pair):
+    """A new range drops the remembered one."""
+    app, opt = build(pair)
+    six_results(app, opt)
+    app.add_ingredient("C", 10, 10)
+    opt.fix("C", 10)
+    app.add_ingredient("C", 5, 30)
+    opt.set_range("C", 5, 30)
+    ask_both(app, opt, 2)
+
+
+def test_parity_fixed_setting(pair):
+    app, opt = build(pair)
+    round_both(app, opt, 3)
+    for o in (app, opt):
+        o.add_process_parameter("Bake", 8, 14, baseline=10, step=1)
+    round_both(app, opt, 3)
+    app.add_process_parameter("Bake", 12, 12)
+    opt.fix("Bake", 12)
+    ask_both(app, opt, 2)
+
+
 def test_parity_quantity_limit_and_total(pair):
     app, opt = build(pair, quantity_limit=True, total=True)
     six_results(app, opt)

@@ -9,7 +9,7 @@ from dataclasses import asdict
 
 from egbo._limits import PropertyLimit, QuantityLimit
 from egbo._score import Objective
-from egbo._space import Variable
+from egbo._space import Variable, remembered_range
 
 FORMAT = "egbo"
 FORMAT_VERSION = 1
@@ -57,6 +57,14 @@ def from_dict(cls, d: dict):
     opt = cls(seed=d["sobol_seed"], robust=d["robust"],
               bo_config=copy.deepcopy(d["bo_config"]), n_init=d["n_init"])
     opt.variables = [Variable(**v) for v in d["variables"]]
+    for var in opt.variables:
+        # As food_bo.py's load: a remembered range is kept only on a fixed
+        # variable, and only while it is a usable range.
+        if var.search_range is not None and (
+                not var.fixed or remembered_range(var) is None):
+            var.search_range = None
+        elif var.search_range is not None:
+            var.search_range = list(remembered_range(var))
     opt.objectives = [Objective(**o) for o in d["objectives"]]
     opt.quantity_limits = [QuantityLimit(**q) for q in d["quantity_limits"]]
     opt.property_limits = [PropertyLimit(**p) for p in d["property_limits"]]

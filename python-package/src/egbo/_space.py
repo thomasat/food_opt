@@ -3,6 +3,7 @@ _get_bounds / _get_fixed_features / _settings_on_their_step (continuous
 variables only)."""
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 
 import torch
@@ -20,6 +21,9 @@ class Variable:
     # Value in rows recorded before the variable existed: 0 for an ingredient,
     # the baseline for a setting (None when no baseline was given).
     absent: float | None = None
+    # The range a fixed variable was searched over before it was fixed
+    # (food_bo.py _write_bounds): its column stays normalized on that range.
+    search_range: list[float] | None = None
 
     def __post_init__(self):
         # An ingredient missing from a recipe is at 0 (food_bo.py 7768).
@@ -29,6 +33,34 @@ class Variable:
     @property
     def fixed(self) -> bool:
         return float(self.low) == float(self.high)
+
+
+def write_bounds(var: Variable, low: float, high: float) -> None:
+    """food_bo.py _write_bounds: set a variable's range, remembering the range
+    it was searched over when this fixes it. Moving a fixed variable to
+    another value keeps the memory; giving it a range again drops it."""
+    low, high = float(low), float(high)
+    if low == high:
+        if float(var.low) < float(var.high):
+            var.search_range = [float(var.low), float(var.high)]
+    else:
+        var.search_range = None
+    var.low, var.high = low, high
+
+
+def remembered_range(var: Variable) -> tuple[float, float] | None:
+    """food_bo.py _remembered_range: the (low, high) a fixed variable was
+    searched over, or None when it never varied or the value is unusable."""
+    memory = var.search_range
+    if not isinstance(memory, (list, tuple)) or len(memory) != 2:
+        return None
+    try:
+        low, high = float(memory[0]), float(memory[1])
+    except (TypeError, ValueError):
+        return None
+    if not (math.isfinite(low) and math.isfinite(high) and low < high):
+        return None
+    return low, high
 
 
 def encode(variables: list[Variable], recipe: dict) -> list[float]:
@@ -47,6 +79,11 @@ def search_bounds(variables: list[Variable], recipes: list[dict],
         lo, hi = float(var.low), float(var.high)
         if var.absent is not None and any(var.name not in r for r in recipes):
             lo, hi = min(lo, float(var.absent)), max(hi, float(var.absent))
+        # A variable fixed after it varied is learned on the range it varied
+        # over, widened to reach its fixed value, as in the app and web app.
+        remembered = remembered_range(var) if var.fixed else None
+        if remembered is not None:
+            lo, hi = min(lo, remembered[0]), max(hi, remembered[1])
         if hi <= lo:
             seen = [float(row[col]) for row in model_rows if col < len(row)]
             lo, hi = min([lo] + seen), max([hi] + seen)
