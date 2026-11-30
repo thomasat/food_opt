@@ -66,6 +66,9 @@ ShowLanguageDialog=no
 ; Spanish for any Spanish display language (Inno falls back to the primary
 ; language), English otherwise; never the app's language.
 LanguageDetectionMethod=uilanguage
+; Every run follows the display language: an upgrade never reuses the
+; language the previous install recorded (Inno's default would).
+UsePreviousLanguage=no
 ; No AppMutex: it is one list for both scopes. The code below checks the
 ; running app's name per scope instead (RunningName, AppClosed). SetupMutex
 ; is per scope too (SetupMutexNames; Inno expands it after InitializeSetup).
@@ -107,6 +110,10 @@ Type: filesandordirs; Name: "{app}\app"
 Type: filesandordirs; Name: "{app}\shared"
 Type: filesandordirs; Name: "{app}\runtimes"
 Type: files; Name: "{app}\*.dll"
+; An upgrade in the other language: the earlier install's Start Here
+; shortcut goes, so only this language's remains.
+Type: files; Name: "{autoprograms}\Food Optimizer - Start Here.lnk"; Languages: es
+Type: files; Name: "{autoprograms}\Food Optimizer - {code:StartHereEs}.lnk"; Languages: en
 
 [Icons]
 Name: "{autoprograms}\Food Optimizer"; Filename: "{app}\FoodOptimizer.exe"; WorkingDir: "{app}"; AppUserModelID: "FoodSystemInnovations.FoodOptimizer"

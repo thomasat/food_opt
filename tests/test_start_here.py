@@ -113,7 +113,8 @@ SRC_ES = REPO / "desktop" / "shared" / "start_here_es.src.md"
 WIN_ES = REPO / "desktop" / "windows" / "start_here_es.txt"
 # 2026-11-30: first Spanish Start Here (spec decided 11). The SmartScreen
 # and Edge words are to be checked on a Spanish Windows (Task 17).
-WIN_ES_SHA256 = "99bfa55c314f3c1b7abd73867d4003379296fcdc139eb982542631b649844093"
+# Review fix 1: "Ningún otro sitio guarda una copia", "El número de lote".
+WIN_ES_SHA256 = "c4952a580abdac68ae2d9ab19ff3e2c06043dfb88bebe05656685187977757ba"
 SMARTSCREEN_ES = ("Windows puede indicar «Editor desconocido». Haz clic en Más información "
                   "y luego en Ejecutar de todas formas.")
 
@@ -165,7 +166,10 @@ def test_spanish_start_here_has_the_english_sections():
 
 def test_spanish_start_here_says_what_the_spec_requires():
     text = flowed(read_lf(WIN_ES))
-    for needed in ("Los proyectos están en este PC, no en OneDrive.",
+    for needed in ("Los proyectos están en este PC, no en OneDrive. "
+                   "Ningún otro sitio guarda una copia.",
+                   # Lot, not batch: "lote" alone reads as the batch size.
+                   "El número de lote se indica por ingrediente",
                    "Escribe Food Optimizer en Inicio.",
                    "Cierra la ventana para salir.",
                    "Ejecuta el nuevo instalador. Tus proyectos se conservan.",
@@ -210,7 +214,8 @@ def test_spanish_start_here_is_spain_spanish_with_no_english_left():
     for english in (r"\bthe\b", r"\band\b", r"\b[Cc]lick\b", r"\b[Oo]pen\b", r"\byour\b",
                     r"\b[Rr]ounds?\b", r"\bformulations?\b", r"\bSave\b", r"\bStart\b"):
         assert not re.search(english, text), english
-    for banned in (r"\busted\b", r"\bcomputadora\b", r"\bordenador\b", r"\bcliquea",
+    # "Nada más" + verb reads as "just" or "as soon as" in Spain.
+    for banned in (r"\bNada más\b", r"\busted\b", r"\bcomputadora\b", r"\bordenador\b", r"\bcliquea",
                    "Finder", "Applications", "⌘", "~/", r"\bMac\b", "Apple", '"'):
         assert not re.search(banned, text), banned
 

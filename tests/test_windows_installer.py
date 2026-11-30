@@ -363,7 +363,7 @@ SETUP_PINS = {
     "MinVersion": "10.0.19045",
     "DefaultDirName": "{autopf}\\Food Optimizer", "DisableDirPage": "yes",
     "DisableProgramGroupPage": "yes", "DisableReadyPage": "yes", "DisableWelcomePage": "no",
-    "ShowLanguageDialog": "no", "LanguageDetectionMethod": "uilanguage",
+    "ShowLanguageDialog": "no", "LanguageDetectionMethod": "uilanguage", "UsePreviousLanguage": "no",
     "SetupMutex": SETUP_MUTEX,
     "CloseApplications": "yes", "CloseApplicationsFilter": "*.exe,*.dll,*.pyd",
     "RestartApplications": "no",
@@ -493,7 +493,12 @@ def test_install_delete_clears_the_bundled_folders():
         {"Type": "filesandordirs", "Name": "{app}\\app"},
         {"Type": "filesandordirs", "Name": "{app}\\shared"},
         {"Type": "filesandordirs", "Name": "{app}\\runtimes"},
-        {"Type": "files", "Name": "{app}\\*.dll"}]
+        {"Type": "files", "Name": "{app}\\*.dll"},
+        # A cross-language upgrade removes the other language's Start Here
+        # shortcut (test_a_cross_language_upgrade_keeps_one_start_here).
+        {"Type": "files", "Name": "{autoprograms}\\Food Optimizer - Start Here.lnk", "Languages": "es"},
+        {"Type": "files", "Name": "{autoprograms}\\Food Optimizer - {code:StartHereEs}.lnk",
+         "Languages": "en"}]
     assert section_entries("UninstallDelete") == [{"Type": "dirifempty", "Name": "{app}"}]
 
 
@@ -578,6 +583,21 @@ def test_setup_iss_spanish_language():
     assert be.START_HERE_FILES == {START_HERE[lang][1]: f"start_here{suffix}.txt"
                                    for lang, suffix in (("en", ""), ("es", "_es"))}
     assert section_entries("Files")[0]["Source"] == "{#ImageDir}\\*"
+
+
+def test_a_cross_language_upgrade_keeps_one_start_here():
+    """Spec decided 12: the installer follows the display language on every
+    run (UsePreviousLanguage=no; Inno's default reuses the language the
+    previous install recorded), and an upgrade in one language deletes the
+    other language's Start Here shortcut, so exactly one remains."""
+    assert setup_directives()["UsePreviousLanguage"] == "no"
+    shortcuts = {lang: "{autoprograms}\\" + START_HERE_ISS[lang][0] + ".lnk" for lang in ("en", "es")}
+    for lang, other in (("en", "es"), ("es", "en")):
+        deleted = [e["Name"] for e in for_language(section_entries("InstallDelete"), lang)
+                   if e["Type"] == "files" and e["Name"].endswith(".lnk")]
+        assert deleted == [shortcuts[other]], lang
+        made = [e["Name"] + ".lnk" for e in for_language(section_entries("Icons"), lang)]
+        assert shortcuts[lang] in made and shortcuts[other] not in made, lang
 
 
 def test_prewarm_imports_the_spec_modules():

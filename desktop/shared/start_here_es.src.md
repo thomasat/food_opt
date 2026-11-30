@@ -95,9 +95,9 @@ combinada.
 
 «Preparación y registros» contiene el tamaño de lote, los pasos comunes a
 todas las formulaciones, las referencias y las opciones de registro. El
-lote se indica por ingrediente en Preparar una ronda → Números de lote de
-los ingredientes o en el libro. El proveedor y el SKU se indican en la
-tabla Ingredientes.
+número de lote se indica por ingrediente en Preparar una ronda → Números
+de lote de los ingredientes o en el libro. El proveedor y el SKU se indican
+en la tabla Ingredientes.
 «Registrar cambios respecto a las cantidades o parámetros previstos» añade
 celdas al libro para lo que de verdad usaste en cada formulación; deja en
 blanco los valores que no cambien.
@@ -128,8 +128,8 @@ TUS ARCHIVOS Y AYUDA
 Los proyectos se guardan en este PC, en la carpeta FoodOptimizer de tu
 carpeta de usuario. El Explorador de archivos la muestra en Acceso rápido,
 y Archivo → Abrir la carpeta de proyectos la abre. Los proyectos están en
-este PC, no en OneDrive. Nada más guarda una copia de ellos. Para tener una
-copia aparte, usa «Guardar una copia de este proyecto». «Vaciar el
+este PC, no en OneDrive. Ningún otro sitio guarda una copia. Para tener
+una copia aparte, usa «Guardar una copia de este proyecto». «Vaciar el
 contenido del proyecto», en Gestionar proyecto, vacía el proyecto y
 conserva su nombre, guardando antes una copia; no hace falta para empezar
 una ronda nueva.
