@@ -94,6 +94,15 @@ def test_overlay_only_when_asked():
     assert wording.LANGUAGE == "en"
 
 
+def test_run_in_spanish_takes_code_longer_than_a_windows_command_line():
+    """Windows caps a command line at 32,767 characters; the callable test
+    sends every recorded call, so the code must not travel on it."""
+    filler = "x = " + repr("ñ" * 40_000) + "\n"
+    got = run_in_spanish(filler + "import json, wording\n"
+                         "print(json.dumps({'n': len(x), 'l': wording.LANGUAGE}))\n")
+    assert got == {"n": 40_000, "l": "es"}
+
+
 def test_en_and_accepted():
     assert wording.EN.APP_TITLE == wording.APP_TITLE
     assert wording.EN.NOT_SCORED == "Not scored"

@@ -20,7 +20,9 @@ def run_in_spanish(code: str) -> dict:
     env.pop("FOODOPT_RECORD_WORDING_CALLS", None)
     env["PYTHONPATH"] = os.pathsep.join(
         p for p in (str(REPO), os.environ.get("PYTHONPATH")) if p)
-    done = subprocess.run([sys.executable, "-c", code], cwd=REPO, env=env,
+    # The code goes on stdin, not "-c": Windows caps a command line at
+    # 32,767 characters, and the recorded wording calls alone are longer.
+    done = subprocess.run([sys.executable, "-"], input=code, cwd=REPO, env=env,
                           capture_output=True, encoding="utf-8", errors="replace",
                           timeout=600)
     if done.returncode != 0:
