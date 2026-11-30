@@ -23,6 +23,7 @@ app/ui_insights.py
 app/ui_results.py
 app/ui_setup.py
 app/wording.py
+app/wording_es.py
 app/workbook_flow.py
 python/
 shared/
