@@ -598,6 +598,109 @@ def test_a_measurement_column_is_never_note_or_not_scored(tmp_path, name):
         assert got["skipped"] == []
 
 
+def measured_project(names):
+    """A project saved before those names were reserved, whose measurements
+    are `names` (in importance order, no units), with a Round of 3 open."""
+    opt = FoodOptimizer("Measures")
+    opt.load_ingredients_from_csv(pd.DataFrame({
+        "Name": ["Agua", "Sal"], "Lowest": [10, 1], "Highest": [20, 3],
+        "Unit": ["g", "g"]}))
+    for k, _ in enumerate(names):
+        opt.add_objective(f"Placeholder{k}", 1.0 - k / 4, min_val=0, max_val=10)
+    text = Path("Measures.pkl").read_text(encoding="utf-8")
+    for k, name in enumerate(names):
+        text = text.replace(f"Placeholder{k}", name)
+    Path("Measures.pkl").write_text(text, encoding="utf-8")
+    opt = FoodOptimizer("Measures")
+    opt.sobol_seed = 3
+    opt.ask(3)
+
+
+def measured_workbooks():
+    """This run's Round workbook, both layouts, filled (fill_round_workbook:
+    the first two formulations measured, the second with a note, the third's
+    Not scored ticked), saved as <language>_<print pack>.xlsx."""
+    opt = FoodOptimizer("Measures")
+    numbers = [r['formulation'] for r in opt.pending_batch]
+    for print_pack in (False, True):
+        Path(f"{wording.LANGUAGE}_{print_pack}.xlsx").write_bytes(fill_round_workbook(
+            opt.workbook_bytes(opt.pending_batch, None, print_pack=print_pack), numbers))
+
+
+def measured_reads():
+    """Every workbook here read as Save uploaded results reads one."""
+    out = {}
+    for path in sorted(Path(".").glob("*.xlsx")):
+        opt = FoodOptimizer("Measures")
+        with open(path, "rb") as fh:
+            upload = opt.results_from_workbook(fh)
+        sheet, weighed, _ = food_bo.uploaded_parts(upload)
+        parsed, skipped = opt.parse_batch_results(
+            sheet, opt.pending_batch, with_skipped=True, weighed=weighed)
+        out[path.name] = {"parsed": [[int(n), {k: float(v) for k, v in r.items()}, note]
+                                     for n, r, note in parsed],
+                          "skipped": [[int(n), note] for n, note in skipped]}
+    return out
+
+
+@pytest.mark.parametrize("names", [("Taste", "Nota"), ("Taste", "Note"),
+                                   ("Nota",), ("Note",)])
+def test_measurement_named_like_the_note_row_reads_back(tmp_path, names):
+    """A measurement called "Nota" or "Note" (a project saved before the
+    names were reserved), read back through results_from_workbook in both
+    runs, from both layouts and both languages' workbooks: every value, the
+    Not scored tick and the bench's note survive. With that one measurement
+    alone the file is read, not refused as empty."""
+    measured_project(names)
+    measured_workbooks()                                   # English files
+    spanish = _spanish(f"os.chdir({str(tmp_path)!r})\n"
+                       "measured_workbooks()\n"            # Spanish files
+                       "print(json.dumps(measured_reads()))")
+    english = measured_reads()
+    first, second = [9.0, 5.0], [7.0, 6.5]
+    expected = {"parsed": [[1, dict(zip(names, first)), ""],
+                           [2, dict(zip(names, second)), "lumpy"]],
+                "skipped": [[3, ""]]}
+    files = ["en_False.xlsx", "en_True.xlsx", "es_False.xlsx", "es_True.xlsx"]
+    assert sorted(english) == files and sorted(spanish) == files
+    for name in files:
+        assert english[name] == expected, (name, english[name])
+        assert spanish[name] == expected, (name, spanish[name])
+
+
+def note_headers(names):
+    """The Note and Not scored headers of the All formulations tables, for
+    a project whose measurements are `names`, after one result."""
+    measured_project(names)
+    opt = FoodOptimizer("Measures")
+    row = opt.pending_batch[0]
+    opt.tell(row['recipe'], {n: 5.0 for n in names},
+             formulation_no=row['formulation'], note="kept")
+    shown = opt.history_frame()
+    export = opt.history_export_frame()
+    return {"shown": [c for c in shown.columns if c not in names][-1],
+            "export": [c for c in export.columns if c not in names][-2:],
+            "note": shown[[c for c in shown.columns if c not in names][-1]].tolist()}
+
+
+@pytest.mark.parametrize("names, english, spanish", [
+    (("Taste", "Note"), "Note (app)", "Nota"),
+    (("Taste", "Nota"), "Note", "Nota (de la aplicación)")])
+def test_note_column_beside_a_measurement_of_that_name(tmp_path, names, english, spanish):
+    """A measurement called like the Note column: the tables head the app's
+    column 'Note (app)' in this run's language, never the other
+    language's word, and the measurement keeps its own column."""
+    got = note_headers(names)
+    assert got["shown"] == english and got["note"] == ["kept"]
+    assert got["export"] == [wording.NOT_SCORED, english]
+    folder = tmp_path / "es"
+    folder.mkdir()
+    es = _spanish(f"os.chdir({str(folder)!r})\n"
+                  f"print(json.dumps(note_headers({names!r})))")
+    assert es["shown"] == spanish and es["note"] == ["kept"]
+    assert es["export"] == [wording_es.NOT_SCORED, spanish]
+
+
 def test_sheet_names_fit_excel_in_both_languages(tmp_path):
     """Every sheet name the app writes fits Excel's 31 characters, in
     Spanish as in English: a long pre-mix name is cut the same way."""

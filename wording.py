@@ -136,6 +136,11 @@ NOTE = "Note"
 # say it, so it is spelled once and spelled here.
 NOT_SCORED = "Not scored"
 
+# The two columns' headers in a table that also has a measurement of the
+# same name (a project saved before "Note" and "Not scored" were reserved).
+NOTE_APP_COLUMN = f"{NOTE} (app)"
+NOT_SCORED_APP_COLUMN = f"{NOT_SCORED} (app)"
+
 
 # ------------------------------------------------------------------ #
 # Shell: the page title, the three tabs, the sentence every irreversible

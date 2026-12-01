@@ -204,7 +204,8 @@ from wording import SUPPORT_EMAIL, on_windows, num, decimal_mark  # noqa: F401
 __all__ = [
     "ROUND", "ROUND_CAP", "FORMULATION", "FORMULATION_CAP", "BATCH_SIZE_NOUN",
     "BATCH_SIZE_NAME", "INGREDIENT", "PROCESS_SETTING", "LIMIT",
-    "MEASUREMENT", "ROW", "plural", "NOTE", "NOT_SCORED", "APP_TITLE", "STARTING_APP",
+    "MEASUREMENT", "ROW", "plural", "NOTE", "NOT_SCORED", "NOTE_APP_COLUMN",
+    "NOT_SCORED_APP_COLUMN", "APP_TITLE", "STARTING_APP",
     "TAB_SETUP", "TAB_BATCH_NAME", "TAB_BATCH", "TAB_RESULTS", "COPY_KEPT",
     "NAME_RULE", "name_reserved", "name_not_allowed", "NAME_EMPTY",
     "YES_CONTINUE", "CANCEL", "NEED_A_VARIABLE", "NEED_A_MEASUREMENT",
@@ -624,6 +625,9 @@ ROW = "fila"
 NOTE = "Nota"
 
 NOT_SCORED = "Sin puntuar"
+
+NOTE_APP_COLUMN = f"{NOTE} (de la aplicación)"
+NOT_SCORED_APP_COLUMN = f"{NOT_SCORED} (de la aplicación)"
 
 
 # Private helpers for Spanish plurals and lists.
