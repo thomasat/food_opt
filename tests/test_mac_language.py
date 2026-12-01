@@ -26,11 +26,26 @@ def test_swift_reads_language_file_and_system():
     assert 'supportDir.appendingPathComponent("language")' in saved
     assert "trimmingCharacters" in saved and '["en", "es"]' in saved
     scope = swift_scope("var language: String")
-    assert "Locale.preferredLanguages" in scope
+    assert "systemLanguages" in scope
     assert 'hasPrefix("es")' in scope
     # The file wins, the system language follows, English is the default.
-    assert scope.index("savedLanguage") < scope.index("Locale.preferredLanguages")
+    assert scope.index("savedLanguage") < scope.index("systemLanguages")
     assert scope.rstrip().endswith('return "en"')
+
+
+def test_the_system_language_is_read_from_the_global_domain():
+    """Never Locale.preferredLanguages: it reads back this app's own
+    AppleLanguages, which a Spanish run sets to es-ES, so a system changed
+    back to English would still start the app in Spanish."""
+    scope = swift_scope("var systemLanguages: [String]")
+    assert "lazy var systemLanguages" in scope
+    assert ('CFPreferencesCopyValue("AppleLanguages" as CFString, kCFPreferencesAnyApplication,'
+            in scope)
+    assert "kCFPreferencesCurrentUser, kCFPreferencesAnyHost" in scope
+    # A -AppleLanguages launch argument still chooses (testing).
+    assert "volatileDomain(forName: UserDefaults.argumentDomain)" in scope
+    code = [line for line in _swift().split("\n") if not line.strip().startswith("//")]
+    assert not [line for line in code if "Locale.preferredLanguages" in line]
 
 
 def test_only_spanish_overrides_the_apps_macos_language():
@@ -44,18 +59,23 @@ def test_only_spanish_overrides_the_apps_macos_language():
     assert "setSpanishOverride(lang == \"es\")" in swift_scope("func switchLanguage(to")
 
 
-def test_a_saved_choice_mends_the_override_before_the_webview():
-    scope = swift_scope("func applySavedLanguage()")
-    assert "guard let saved = savedLanguage" in scope
-    assert 'saved == "es", override != ["es-ES"]' in scope
+def test_the_runs_language_sets_the_override_before_the_webview():
+    """Spec §8: Spanish always runs with the es-ES web view, whether the
+    choice came from the language file or from the system (a Mexican or US
+    Spanish system writes "1.5"; the app's own text writes "1,5")."""
+    scope = swift_scope("func applyRunLanguage()")
+    assert "savedLanguage" not in scope
+    assert 'language == "es", override != ["es-ES"]' in scope
     assert "setSpanishOverride(true)" in scope
-    # English with a Spanish override somehow left: the override goes.
-    assert 'saved == "en", override?.first?.lowercased().hasPrefix("es") == true' in scope
+    # English with a Spanish override left: the override goes; English
+    # never sets one (R9).
+    assert 'language == "en", override?.first?.lowercased().hasPrefix("es") == true' in scope
     assert "setSpanishOverride(false)" in scope
     # Only this app's own preference is read, never the argument domain.
     assert "persistentDomain(forName:" in swift_scope("var appLanguagesOverride")
     launch = swift_scope("func applicationDidFinishLaunching")
-    assert launch.index("applySavedLanguage()") < launch.index("WKWebView(")
+    assert launch.index("applyRunLanguage()") < launch.index("WKWebView(")
+    assert "applySavedLanguage" not in _swift()
 
 
 def test_swift_screen_literals_go_through_t():

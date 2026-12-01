@@ -123,11 +123,26 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         return ["en", "es"].contains(choice) ? choice : nil
     }()
 
+    // The system's languages, as the user set them for every app: the global
+    // domain. Never Locale.preferredLanguages, which also reads this app's own
+    // AppleLanguages: a Spanish run sets that to es-ES (setSpanishOverride),
+    // so a system changed back to English would still read as Spanish. A
+    // -AppleLanguages launch argument, if given, comes first (testing).
+    lazy var systemLanguages: [String] = {
+        if let args = UserDefaults.standard.volatileDomain(forName: UserDefaults.argumentDomain)[
+            "AppleLanguages"] as? [String] {
+            return args
+        }
+        return CFPreferencesCopyValue("AppleLanguages" as CFString, kCFPreferencesAnyApplication,
+                                      kCFPreferencesCurrentUser, kCFPreferencesAnyHost)
+            as? [String] ?? []
+    }()
+
     // The language of this run: the saved choice, else the system's (any
     // es-* is Spanish), else English. Read once: switching relaunches the app.
     lazy var language: String = {
         if let saved = savedLanguage { return saved }
-        if let first = Locale.preferredLanguages.first, first.lowercased().hasPrefix("es") {
+        if let first = systemLanguages.first, first.lowercased().hasPrefix("es") {
             return "es"
         }
         return "en"
@@ -153,16 +168,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         return UserDefaults.standard.persistentDomain(forName: id)?["AppleLanguages"] as? [String]
     }
 
-    // Switching writes the file and the preference together; this mends the
-    // preference if the two disagree. It runs before the web view exists,
-    // which then follows it. Without a saved choice nothing is touched, so
-    // the app keeps following the system.
-    func applySavedLanguage() {
-        guard let saved = savedLanguage else { return }
+    // The preference follows this run's language, wherever it came from (the
+    // language file or the system): Spanish always runs with es-ES, so the
+    // web view reads "1,5" as the app writes it, even on a Mexican or US
+    // Spanish system whose numbers say "1.5" (spec 8). English removes a
+    // Spanish override and never sets one. It runs before the web view
+    // exists, which then follows it in this same launch.
+    func applyRunLanguage() {
         let override = appLanguagesOverride
-        if saved == "es", override != ["es-ES"] {
+        if language == "es", override != ["es-ES"] {
             setSpanishOverride(true)
-        } else if saved == "en", override?.first?.lowercased().hasPrefix("es") == true {
+        } else if language == "en", override?.first?.lowercased().hasPrefix("es") == true {
             setSpanishOverride(false)
         }
     }
@@ -345,7 +361,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
 
     func applicationDidFinishLaunching(_ note: Notification) {
-        applySavedLanguage()
+        applyRunLanguage()
         buildMenus()
 
         webView = WKWebView(frame: .zero)
