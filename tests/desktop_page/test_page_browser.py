@@ -287,16 +287,25 @@ def test_spanish_page_shows_an_install_line_in_spanish(open_page):
     ES = texts("mac", "es")
     page = open_page("mac", view=FIRST, lang="es")
     line(page, "Installing components (step 3 of 3): 500 MB of about 1,750 MB|38")
-    want = (ES["launcher.status.installing"].replace("{step}", "step 3 of 3")
-            .replace("{mb}", "500").replace("{total}", "1,750"))
-    assert want.startswith("Instalando componentes")
+    # The step phrase in Spanish, and the total without its English
+    # grouping comma ("1,750" reads as 1,75 in Spain).
+    want = (ES["launcher.status.installing"].replace("{step}", "paso 3 de 3")
+            .replace("{mb}", "500").replace("{total}", "1750"))
+    assert want == "Instalando componentes (paso 3 de 3): 500 MB de unos 1750 MB"
     assert text(page, "#detail") == want
     assert text(page, "#title") == ES["steps.title.setting_up"]
     assert width(page) == "38%"
     call(page, "showStalled()")
     assert text(page, "#msg-step") == want
     line(page, "Finishing setup (step 3 of 3)|100")
-    assert text(page, "#msg-step") == ES["launcher.status.finishing"].replace("{step}", "step 3 of 3")
+    assert text(page, "#msg-step") == ES["launcher.status.finishing"].replace("{step}", "paso 3 de 3")
+
+
+def test_english_page_shows_the_install_line_as_it_came(open_page):
+    page = open_page("mac", view=FIRST)
+    raw = "Installing components (step 3 of 3): 500 MB of about 1,750 MB"
+    line(page, raw + "|38")
+    assert text(page, "#detail") == raw
 
 
 @pytest.mark.parametrize("os_name", ["mac", "windows"])

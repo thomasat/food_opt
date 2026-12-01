@@ -16,6 +16,11 @@
 	<string>FoodOptimizer</string>
 	<key>CFBundleIconFile</key>
 	<string>icon</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>en</string>
+		<string>es</string>
+	</array>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>LSMinimumSystemVersion</key>
