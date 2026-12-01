@@ -123,6 +123,9 @@ def test_switch_requests_are_caught_in_both_webview_paths():
 def test_a_switch_request_is_a_loopback_url_with_a_language():
     scope = swift_scope("func languageRequest(")
     assert '"127.0.0.1"' in scope and '"localhost"' in scope
+    # Plain http on the app's own server port only (ruling R10).
+    assert 'url.scheme?.lowercased() == "http"' in scope and "https" not in scope
+    assert "let port = readServerPort(), url.port.map(String.init) == port" in scope
     assert '"foodopt_language"' in scope and '"foodopt_tab"' in scope
     assert '["en", "es"]' in scope
     assert '["0", "1", "2", "3"]' in scope

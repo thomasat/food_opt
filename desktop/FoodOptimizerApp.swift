@@ -280,10 +280,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
     // A switch request: a loopback URL whose query carries foodopt_language
     // (the sidebar link), with the tab to reopen. Never loaded.
+    // Only the app's own server: plain http, a loopback host (the window
+    // loads localhost) and the port this launch's server is on.
     func languageRequest(_ url: URL?) -> (language: String, tab: String?)? {
-        guard let url, let scheme = url.scheme?.lowercased(),
-              scheme == "http" || scheme == "https",
+        guard let url, url.scheme?.lowercased() == "http",
               ["127.0.0.1", "localhost"].contains(url.host ?? ""),
+              let port = readServerPort(), url.port.map(String.init) == port,
               let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems,
               let lang = items.first(where: { $0.name == "foodopt_language" })?.value,
               ["en", "es"].contains(lang)
