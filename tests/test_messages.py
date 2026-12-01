@@ -226,6 +226,31 @@ def test_every_message_has_spanish(os_name):
                 os_name, e["id"], en, es)
 
 
+# Messages whose Spanish reads exactly as the English (spec §15's softer
+# check), one reason each; any other is a missed translation.
+SAME_IN_SPANISH = {
+    "steps.elapsed": "\"{seconds} s\": the SI symbol for seconds, in both languages.",
+    "footer.name": "The app name stays \"Food Optimizer\".",
+    "window.title": "The app name stays \"Food Optimizer\".",
+    "dialog.title": "The app name stays \"Food Optimizer\".",
+    "about.body": "The app name and its version number.",
+    "menu.view.language": "\"Language / Idioma\" names itself in both languages.",
+    "menu.view.language.en": "Each language is named in its own words.",
+    "menu.view.language.es": "Each language is named in its own words.",
+}
+
+
+def test_spanish_message_differs_from_english():
+    """Every message reads differently in Spanish on each OS it is shown on,
+    unless SAME_IN_SPANISH says why it may not; and every entry there is
+    still the same somewhere, or it would hide the next missed one."""
+    same = {(os_name, e["id"]) for e in entries() for os_name in ("mac", "windows")
+            if text_for(e, os_name) is not None
+            and text_for(e, os_name) == text_for(e, os_name, "es")}
+    assert sorted(i for i in same if i[1] not in SAME_IN_SPANISH) == []
+    assert sorted(set(SAME_IN_SPANISH) - {i for _, i in same}) == []
+
+
 def test_spanish_texts_are_utf8_not_escapes():
     """The file keeps accents as UTF-8 characters, as the C# loader and the
     tests read it, never as \\u escapes."""

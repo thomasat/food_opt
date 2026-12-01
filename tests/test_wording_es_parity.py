@@ -220,3 +220,48 @@ def test_functions_callable_like_english():
         "            got.append(f'raised {type(e).__name__}: {e} with {call}')\n"
         "print(json.dumps(out))\n")
     assert run_in_spanish(code) == english
+
+
+# ---------- release gates (spec §15) ----------
+
+def test_todo_is_empty():
+    """The release gate: every public English name has its Spanish twin, so
+    tests/spanish_todo.txt names none and the parity test is strict."""
+    assert sorted(_todo()) == []
+
+
+# Spanish labels, buttons and tab names longer than 1.3 x the English + 4
+# characters, kept after review, one reason each (Review Focus 5).
+LABEL_LENGTH_ALLOWED = {
+    # One character over; "Proyecto nuevo" is the glossary's term.
+    "NEW_PROJECT_NAME_LABEL",
+    # One character over; "el ejemplo de la hamburguesa" is the glossary's
+    # term, and Start Here quotes this label.
+    "SEE_EXAMPLE_SETUP_LABEL",
+    # The glossary's technical term, shown only in Advanced model settings.
+    "LENGTHSCALE_PRIOR_LABEL",
+}
+
+
+def _label_names():
+    return [n for n in _translated()
+            if (n.endswith(("_LABEL", "_BUTTON")) or n.startswith("TAB_"))
+            and isinstance(wording.EN.__dict__[n], str)]
+
+
+def _too_long(name):
+    return len(getattr(wording_es, name)) > 1.3 * len(wording.EN.__dict__[name]) + 4
+
+
+def test_spanish_label_lengths():
+    """Review Focus 5, the wording part: a Spanish label much longer than
+    the English crowds its button, tab or field. Each *_LABEL, *_BUTTON and
+    TAB_* text is at most 1.3 x its English length + 4 characters, or
+    allowed above. (The installer's part lives in
+    tests/test_windows_installer.py.)"""
+    names = _label_names()
+    assert len(names) > 100
+    too_long = [(n, wording.EN.__dict__[n], getattr(wording_es, n)) for n in names
+                if _too_long(n) and n not in LABEL_LENGTH_ALLOWED]
+    assert too_long == []
+    assert [n for n in sorted(LABEL_LENGTH_ALLOWED) if n not in names or not _too_long(n)] == []

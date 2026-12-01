@@ -114,7 +114,9 @@ WIN_ES = REPO / "desktop" / "windows" / "start_here_es.txt"
 # 2026-11-30: first Spanish Start Here (spec decided 11). The SmartScreen
 # and Edge words are to be checked on a Spanish Windows (Task 17).
 # Review fix 1: "Ningún otro sitio guarda una copia", "El número de lote".
-WIN_ES_SHA256 = "c4952a580abdac68ae2d9ab19ff3e2c06043dfb88bebe05656685187977757ba"
+# Task 17a: five quoted names brought in step with the app's Spanish
+# (test_start_here_es_names_match_the_app).
+WIN_ES_SHA256 = "5f653829ee9a3f961b7937b8113af580f9015794a4c37b3763322ae5f245e0db"
 SMARTSCREEN_ES = ("Windows puede indicar «Editor desconocido». Haz clic en Más información "
                   "y luego en Ejecutar de todas formas.")
 
@@ -228,3 +230,67 @@ def test_spanish_start_here_shape():
     long = [(n, len(line)) for n, line in enumerate(text.splitlines(), 1) if len(line) > 80]
     assert long == []
     assert text.endswith("\n") and not text.endswith("\n\n")
+
+
+# What the Spanish Start Here quotes in «» that is not the app's own words:
+# Windows' and Streamlit's, and the samples' names (English, spec non-goal).
+NOT_APP_NAMES_ES = {"Windows protegió su PC", "Editor desconocido", "Browse files",
+                    "Yogurt pilot - Round 6 to score", "Yogurt pilot - all 10 Rounds",
+                    "Example setup - plant-based burger", "Round 6 results (pilot).xlsx"}
+# App names the Spanish Start Here uses without «».
+UNQUOTED_APP_NAMES_ES = ("Gestionar proyecto", "Copias guardadas", "Guardar cambios",
+                         "Mediciones y objetivos", "¿Y ahora qué?", "Resumen de la ronda",
+                         "Números de lote de los ingredientes", "Cálculo", "Mínimo",
+                         "Máximo", "Guardar los resultados subidos")
+
+_APP_NAMES_ES = r'''
+import json, wording, wording_es
+seen = []
+def walk(v):
+    if isinstance(v, str):
+        seen.append(v.replace("**", "").strip())
+    elif isinstance(v, (list, tuple)):
+        for x in v: walk(x)
+    elif isinstance(v, dict):
+        for x in v.values(): walk(x)
+for name in wording_es.__all__:
+    walk(getattr(wording, name))
+seen.append(wording.start_round_label(7))   # Start Here's "Start Round 7"
+print(json.dumps({"names": seen, "lot": wording.LOT_ENTRY_HEADING,
+                  "tabs": [wording.TAB_SETUP, wording.TAB_BATCH,
+                           wording.TAB_RESULTS, wording.TAB_INSIGHTS]}))
+'''
+
+
+def test_start_here_es_names_match_the_app():
+    """Every name of the app's the Spanish Start Here gives (quoted names,
+    tab names, menu paths) is the app's current Spanish text, so a reader
+    finds what Start Here tells them to click."""
+    from tests.shared_texts import messages_doc, texts
+    from tests.spanish_run import run_in_spanish
+    app = run_in_spanish(_APP_NAMES_ES)
+    menus = texts("windows", "es")
+    names = set(app["names"]) | set(menus.values())
+    text = flowed(read_lf(WIN_ES))
+    # «Quoted» names.
+    quoted = set(re.findall(r"«([^»]+)»", text))
+    assert len(quoted) > 20
+    assert sorted(quoted - names - NOT_APP_NAMES_ES) == []
+    assert sorted(NOT_APP_NAMES_ES - quoted) == []
+    # Names used without quotes.
+    assert [n for n in UNQUOTED_APP_NAMES_ES if n not in text or n not in names] == []
+    # Tab names: each "N · " starts one of the four tabs.
+    tabs = app["tabs"]
+    starts = [m.start() for m in re.finditer(r"\d · ", text)]
+    assert len(starts) > 4
+    assert [text[i:i + 40] for i in starts if not any(text.startswith(t, i) for t in tabs)] == []
+    assert tabs[1].split(" · ")[1] + " → " + app["lot"] in text
+    # Menu paths: "Menu → Item", each item on that menu in the Windows shell.
+    paths = 0
+    for block in messages_doc()["menu_layout"]["windows"]:
+        menu = menus[block["menu"]]
+        items = [menus[i] for i in block["items"] if i != "-"]
+        for m in re.finditer(re.escape(menu) + " → ", text):
+            paths += 1
+            assert any(text.startswith(item, m.end()) for item in items), text[m.start():m.end() + 40]
+    assert paths >= 3

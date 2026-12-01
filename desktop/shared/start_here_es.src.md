@@ -35,7 +35,8 @@ Para ver resultados reales:
    to score» en 4 · Revisión. Es un piloto real de tipo yogur:
    15 formulaciones puntuadas y la Ronda 6 preparada, a la espera de sus
    resultados.
-2. Ve a 2 · Preparar una ronda y abre «O subir resultados desde un archivo».
+2. Ve a 2 · Preparar una ronda y abre «O subir los resultados desde un
+   archivo».
 3. Haz clic en «Browse files», abre tu carpeta FoodOptimizer y elige
    «Round 6 results (pilot).xlsx»: ya está ahí. O haz clic en «Descargar
    los resultados de la Ronda 6 del piloto» y sube ese archivo.
@@ -47,8 +48,8 @@ Para ver resultados reales:
    formulaciones» para ver las sugerencias de la aplicación para la Ronda 7.
    «Ver las Rondas 7–10 del piloto» abre «Yogurt pilot - all 10 Rounds»:
    lo que el piloto preparó después.
-Para volver a probarlo, abre Gestionar proyecto y haz clic en «Empezar este
-ejemplo de nuevo». Tu versión se conserva en Copias guardadas.
+Para volver a probarlo, abre Gestionar proyecto y haz clic en «Reiniciar
+este ejemplo». Tu versión se conserva en Copias guardadas.
 
 EJEMPLO DE LA HAMBURGUESA
 Haz clic en «Abrir el ejemplo de la hamburguesa» para abrir
@@ -69,9 +70,9 @@ TU PRIMERA RONDA
      anotar.
    Las pestañas están en la parte inferior de Excel. Si Excel abre el libro
    en Vista protegida, haz clic en Habilitar edición. Si marcas «Incluir
-   páginas individuales de cada formulación para imprimir», obtienes otro
-   archivo: una hoja por formulación, con la hoja de la ronda y una página
-   por premezcla.
+   una página por formulación para imprimir», obtienes otro archivo: una
+   hoja por formulación, con la hoja de la ronda y una página por
+   premezcla.
 3. Prepara cada formulación por separado y anota tus mediciones en las
    celdas de entrada del libro. Vuelve a Preparar una ronda, sube el libro,
    revisa los valores importados y haz clic en Guardar los resultados
@@ -87,11 +88,10 @@ para mantener fija una cantidad o un parámetro. Usa valores distintos para
 que la aplicación los varíe. «Importar ingredientes» ofrece una plantilla
 de hoja de cálculo y una opción para subirla.
 
-«Premezcla: mantener las proporciones fijas» mantiene los mismos
-porcentajes de ingredientes. «Mezcla: variar cada ingrediente» deja que la
-aplicación elija la cantidad de cada ingrediente por separado, así que
-pueden cambiar entre formulaciones tanto las proporciones como la cantidad
-combinada.
+«Premezcla: proporciones fijas» mantiene los mismos porcentajes de
+ingredientes. «Mezcla: variar cada ingrediente» deja que la aplicación
+elija la cantidad de cada ingrediente por separado, así que pueden cambiar
+entre formulaciones tanto las proporciones como la cantidad combinada.
 
 «Preparación y registros» contiene el tamaño de lote, los pasos comunes a
 todas las formulaciones, las referencias y las opciones de registro. El
@@ -101,7 +101,7 @@ en la tabla Ingredientes.
 «Registrar cambios respecto a las cantidades o parámetros previstos» añade
 celdas al libro para lo que de verdad usaste en cada formulación; deja en
 blanco los valores que no cambien.
-Elige «Añadir tu propio campo de registro» para otros registros, como
+Elige «Añadir un campo de registro propio» para otros registros, como
 Operador o Fecha de caducidad. Elige si anotar un valor por cada
 formulación/ensayo o por cada ingrediente de la ronda. Indica los valores
 en la aplicación o en la pestaña Resultados del libro. Estos registros no

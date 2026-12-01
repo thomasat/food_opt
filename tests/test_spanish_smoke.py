@@ -262,6 +262,11 @@ def test_known_outside_wording_is_not_stale(screens):
     assert [t for t in KNOWN_OUTSIDE_WORDING if t not in seen] == []
 
 
+def test_known_outside_wording_is_empty():
+    """The release gate: no English leak may ship, so nothing is exempt."""
+    assert KNOWN_OUTSIDE_WORDING == {}
+
+
 def test_grid_numbers_are_localized_in_spanish(screens):
     """A printf format ("%.2f") always writes a point: in Spanish every grid
     number column is "localized" (ui_helpers.number_format)."""

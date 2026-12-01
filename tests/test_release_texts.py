@@ -61,7 +61,13 @@ NOTES_WARNINGS = ("1. **In Edge's download list:** point at the file, click **\u
                   "then **Run anyway**.")
 # Until the build is signed, no sent text may promise a publisher.
 SENT_TEXTS = (NOTES, EMAIL, README, WINDOWS / "start_here.txt",
-              REPO / "desktop" / "shared" / "start_here.src.md")
+              REPO / "desktop" / "shared" / "start_here.src.md",
+              WINDOWS / "start_here_es.txt",
+              REPO / "desktop" / "shared" / "start_here_es.src.md")
+# The Spanish Start Here's counterparts of the same promises. It may say
+# that Windows can show «Editor desconocido» (SmartScreen's own words).
+NO_PUBLISHER_ES = (r"\b[Cc]omprueba (que )?el editor\b", r"\b[Vv]erifica (que )?el editor\b",
+                   r"\bEditor:", r"\b[Ff]irmad[oa]\b")
 REQUIREMENTS = "Needs 64-bit Windows 10 (22H2) or Windows 11 and 2 GB free."
 
 
@@ -240,6 +246,9 @@ def test_an_unsigned_release_promises_no_publisher():
         assert "Check the publisher" not in text, path
         assert "Publisher:" not in text, path
         assert "signed build" not in text, path
+        for promise in NO_PUBLISHER_ES:
+            assert not re.search(promise, text), (path, promise)
+    assert "«Editor desconocido»" in read_lf(WINDOWS / "start_here_es.txt")
 
 
 def test_it_sends_nothing_line_points_to_the_zero_traffic_test():

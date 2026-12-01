@@ -2523,7 +2523,7 @@ def past_file_unreadable(name):
             f"cálculo con una fila por {FORMULATION}.")
 
 
-IMPORT_ALL_ROWS_BUTTON = "Registrar todas las filas"
+IMPORT_ALL_ROWS_BUTTON = "Registrar todo"
 
 
 def row_error(position, problem):
@@ -3666,7 +3666,7 @@ FINISH_FORMULATION_EDITS = 'Guarda o cancela los cambios en las formulaciones pa
 COMPOSITION_AMOUNTS = 'Cantidades'
 SETUP_INTRO = 'Define ingredientes, parámetros de proceso y mediciones. Después, genera tus primeras formulaciones.'
 COMPOSITION_AMOUNTS_HELP = 'Introduce las cantidades de los ingredientes. Sus proporciones se guardan como porcentajes; la vista previa calcula las cantidades para la cantidad indicada abajo.'
-COMPOSITION_ENTRY_LABEL = 'Introducir cantidades de ingredientes en su lugar'
+COMPOSITION_ENTRY_LABEL = 'Introducir cantidades en lugar de porcentajes'
 COMPOSITION_PERCENTAGES = 'Porcentajes'
 def composition_basis_caption(basis):
     return f"La composición se expresa en porcentajes {basis}. Las cantidades que hay que pesar se calculan abajo."
