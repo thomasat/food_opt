@@ -94,4 +94,53 @@ public class NavigationRulesTests
     {
         Assert.Equal(allowed, NavigationRules.IsResourceAllowed(uri, port));
     }
+
+    [Theory]
+    [InlineData("http://127.0.0.1:18501/abc/?foodopt_language=es&foodopt_tab=2", "es", 2)]
+    [InlineData("http://127.0.0.1:18501/abc/?foodopt_tab=3&foodopt_language=en", "en", 3)]
+    [InlineData("http://127.0.0.1:18501/?foodopt_language=es", "es", 0)]
+    [InlineData("http://127.0.0.1:18501/abc/?x=1&foodopt_language=es&foodopt_tab=1#top", "es", 1)]
+    [InlineData("http://127.0.0.1:18501/abc/?foodopt_language=es&foodopt_tab=7", "es", 0)]
+    [InlineData("http://127.0.0.1:18501/abc/?foodopt_language=es&foodopt_tab=x", "es", 0)]
+    public void A_switch_request_names_the_language_and_the_tab(string uri, string lang, int tab)
+    {
+        Assert.Equal((lang, tab), NavigationRules.LanguageRequest(uri, 18501));
+    }
+
+    [Theory]
+    [InlineData("http://127.0.0.1:18502/abc/?foodopt_language=es&foodopt_tab=0")]   // another port
+    [InlineData("http://localhost:18501/abc/?foodopt_language=es&foodopt_tab=0")]   // another host
+    [InlineData("http://example.com:18501/?foodopt_language=es")]
+    [InlineData("https://example.com/?foodopt_language=es")]
+    [InlineData("https://127.0.0.1:18501/?foodopt_language=es")]
+    [InlineData("ws://127.0.0.1:18501/?foodopt_language=es")]
+    [InlineData("https://page.foodopt.example/status.html?foodopt_language=es")]
+    [InlineData("http://127.0.0.1:18501/abc/?foodopt_language=fr&foodopt_tab=0")]
+    [InlineData("http://127.0.0.1:18501/abc/?foodopt_language=ES")]
+    [InlineData("http://127.0.0.1:18501/abc/?foodopt_language=")]
+    [InlineData("http://127.0.0.1:18501/abc/?foodopt_tab=0")]                         // no language
+    [InlineData("http://127.0.0.1:18501/abc/?xfoodopt_language=es")]
+    [InlineData("http://127.0.0.1:18501/abc/#foodopt_language=es")]
+    [InlineData("http://127.0.0.1:18501/abc/")]
+    [InlineData("not a uri")]
+    [InlineData("")]
+    public void Anything_else_is_no_switch_request(string uri)
+    {
+        Assert.Null(NavigationRules.LanguageRequest(uri, 18501));
+    }
+
+    [Theory]
+    [InlineData("\"http://127.0.0.1:18501/abc/?foodopt_language=es&foodopt_tab=2\"", 2)]
+    [InlineData("\"http://127.0.0.1:18501/abc/?foodopt_language=en&foodopt_tab=3\"", 3)]
+    [InlineData("\"http://127.0.0.1:18502/abc/?foodopt_language=es&foodopt_tab=2\"", null)]
+    [InlineData("\"https://example.com/?foodopt_language=es&foodopt_tab=2\"", null)]
+    [InlineData("null", null)]
+    [InlineData("", null)]
+    [InlineData(null, null)]
+    [InlineData("{\"a\":1}", null)]
+    [InlineData("not json", null)]
+    public void The_language_link_names_the_tab_showing(string? scriptResult, int? tab)
+    {
+        Assert.Equal(tab, NavigationRules.TabOfLanguageLink(scriptResult, 18501));
+    }
 }

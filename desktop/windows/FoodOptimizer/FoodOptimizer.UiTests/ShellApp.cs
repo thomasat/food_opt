@@ -106,6 +106,59 @@ public sealed class ShellApp : IDisposable
         return app;
     }
 
+    /// <summary>A FoodOptimizer.exe started by another (a language switch's
+    /// relaunch), once its window appears.</summary>
+    public static ShellApp Adopt(ShellRun run, Process process, TimeSpan timeout)
+    {
+        var app = new ShellApp(run, process);
+        AutomationElement? w = null;
+        if (!Uia.WaitUntil(() => (w = app.MainWindow()) != null, timeout, 100))
+        {
+            app.Dispose();
+            throw new Xunit.Sdk.XunitException("the relaunched Food Optimizer window never appeared");
+        }
+        app.Window = w!;
+        return app;
+    }
+
+    /// <summary>The FoodOptimizer.exe processes running from <paramref name="stage"/>.</summary>
+    public static IReadOnlyList<Process> StageShells(string stage)
+    {
+        var found = new List<Process>();
+        foreach (var p in Process.GetProcessesByName("FoodOptimizer"))
+        {
+            bool ours;
+            try { ours = p.MainModule?.FileName?.StartsWith(stage, StringComparison.OrdinalIgnoreCase) == true && !p.HasExited; }
+            catch (Exception) { ours = false; }
+            if (ours) found.Add(p);
+            else p.Dispose();
+        }
+        return found;
+    }
+
+    /// <summary>Opens a menu, then one of its submenus; the submenu's items.</summary>
+    public IReadOnlyList<AutomationElement> OpenSubMenu(string menu, string item)
+    {
+        var outer = OpenMenu(menu);
+        var parent = outer.First(i => Uia.NameOf(i) == item);
+        // The window's own System menu item is no submenu item either.
+        var outerNames = outer.Select(Uia.NameOf).Concat(MenuBarItems()).Append("System").ToHashSet();
+        ((ExpandCollapsePattern)parent.GetCurrentPattern(ExpandCollapsePattern.Pattern)).Expand();
+        var isItem = new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.MenuItem);
+        IReadOnlyList<AutomationElement> items = [];
+        Uia.WaitUntil(() =>
+        {
+            items = parent.FindAll(TreeScope.Children, isItem).Cast<AutomationElement>().ToList();
+            if (items.Count == 0)
+                items = Uia.TopWindows(Process.Id)
+                    .SelectMany(w => w.FindAll(TreeScope.Descendants, isItem).Cast<AutomationElement>())
+                    .Where(e => !outerNames.Contains(Uia.NameOf(e)))
+                    .ToList();
+            return items.Count > 0;
+        }, TimeSpan.FromSeconds(5));
+        return items;
+    }
+
     /// <summary>The process's WinForms main window, or null.</summary>
     public AutomationElement? MainWindow() =>
         Uia.TopWindows(Process.Id).FirstOrDefault(w => Uia.SafeClass(w).StartsWith("WindowsForms", StringComparison.Ordinal));

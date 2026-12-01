@@ -52,6 +52,52 @@ public static class NavigationRules
             ? NavDecision.OpenExternally
             : NavDecision.Cancel;
 
+    const string LanguageParameter = "foodopt_language", TabParameter = "foodopt_tab";
+
+    /// <summary>A language switch request: an address on our server whose
+    /// query names foodopt_language=en|es (the app's language link), with
+    /// the tab to reopen in foodopt_tab (0 when it names none). Never
+    /// loaded: the shell switches instead.</summary>
+    public static (string Lang, int Tab)? LanguageRequest(string uri, int port)
+    {
+        if (Parse(uri) is not { } u || !IsOurServer(u, port)) return null;
+        string? lang = null, tab = null;
+        foreach (var pair in u.Query.TrimStart('?').Split('&'))
+        {
+            var eq = pair.IndexOf('=');
+            if (eq < 0) continue;
+            var name = Uri.UnescapeDataString(pair[..eq]);
+            var value = Uri.UnescapeDataString(pair[(eq + 1)..]);
+            if (name == LanguageParameter) lang ??= value;
+            else if (name == TabParameter) tab ??= value;
+        }
+        if (!Language.IsKnown(lang)) return null;
+        return (lang!, Relaunch.OpenTab(tab) ?? 0);
+    }
+
+    /// <summary>Script that returns the address of the app's language link
+    /// (null when the page has none): its foodopt_tab is the tab showing,
+    /// which a switch from the menu reopens.</summary>
+    public const string LanguageLinkScript =
+        """(() => { const l = document.querySelector('a[href*="foodopt_language="]'); return l ? l.href : null; })()""";
+
+    /// <summary>The tab named by <see cref="LanguageLinkScript"/>'s result
+    /// (JSON, as ExecuteScriptAsync gives it), or null.</summary>
+    public static int? TabOfLanguageLink(string? scriptResult, int port)
+    {
+        try
+        {
+            using var doc = System.Text.Json.JsonDocument.Parse(scriptResult ?? "null");
+            return doc.RootElement.ValueKind == System.Text.Json.JsonValueKind.String
+                   && LanguageRequest(doc.RootElement.GetString()!, port) is { } request
+                ? request.Tab : null;
+        }
+        catch (System.Text.Json.JsonException)
+        {
+            return null;
+        }
+    }
+
     /// <summary>The page may load only from our server, our page folder,
     /// and data: or blob: URLs; nothing from the internet.</summary>
     public static bool IsResourceAllowed(string uri, int? port)

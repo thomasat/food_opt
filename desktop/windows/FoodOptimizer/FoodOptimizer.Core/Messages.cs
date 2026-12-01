@@ -46,13 +46,16 @@ public sealed partial class Messages
         return m.ToArray();
     }
 
-    public static Messages LoadEmbedded()
+    public static Messages LoadEmbedded(string lang = Language.English)
     {
         using var s = new MemoryStream(EmbeddedBytes());
-        return Load(s);
+        return Load(s, "windows", lang);
     }
 
-    public static Messages Load(Stream utf8Json, string os = "windows")
+    /// <summary>The texts for <paramref name="os"/> in <paramref name="lang"/>.
+    /// Other languages sit in text.&lt;lang&gt; by the same rules as the
+    /// English; an entry without one has no text in that language.</summary>
+    public static Messages Load(Stream utf8Json, string os = "windows", string lang = Language.English)
     {
         using var doc = JsonDocument.Parse(utf8Json);
         var root = doc.RootElement;
@@ -68,6 +71,7 @@ public sealed partial class Messages
                 // A text is written for an OS only where it differs from the Mac
                 // text: absent means the Mac text, null means not shown.
                 if (e.TryGetProperty("text", out var t)
+                    && (lang == Language.English || (t.TryGetProperty(lang, out t) && t.ValueKind == JsonValueKind.Object))
                     && (t.TryGetProperty(os, out var v) || t.TryGetProperty("mac", out v))
                     && v.ValueKind == JsonValueKind.String)
                     text = v.GetString();

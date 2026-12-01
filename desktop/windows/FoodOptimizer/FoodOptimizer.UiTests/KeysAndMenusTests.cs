@@ -164,7 +164,7 @@ public class KeysAndMenusTests
         Assert.Equal(["Open Projects Folder", "Exit"], app.OpenMenu("File").Select(Uia.NameOf));
         app.CloseMenus();
         var view = app.OpenMenu("View");
-        Assert.Equal(["Bigger Text", "Smaller Text", "Actual Size"], view.Select(Uia.NameOf));
+        Assert.Equal(["Bigger Text", "Smaller Text", "Actual Size", "Language / Idioma"], view.Select(Uia.NameOf));
         Assert.Equal("Ctrl+=", view[0].Current.AcceleratorKey);
         app.CloseMenus();
         Assert.Equal(["Start Here", "Get Help", "Show Log File", "About Food Optimizer"], app.OpenMenu("Help").Select(Uia.NameOf));

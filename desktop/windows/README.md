@@ -239,8 +239,10 @@ FoodOptimizer.exe                        the window (.NET, WebView2)
 
 - State, per user: `%LOCALAPPDATA%\FoodOptimizer\`, holding `server.port`,
   `server.base`, `status.txt`, `status.txt.tmp`, `launch.lock` (a folder),
-  `launcher.log`, `launcher.log.1`, `settings.json`, `shell.log`,
-  `shell.log.1` and the `WebView2` folder (the page's browser profile).
+  `launcher.log`, `launcher.log.1`, `settings.json` (which also holds
+  the language chosen), `shell.log`, `shell.log.1`, `generating.busy`
+  (only while a round generates) and the `WebView2` folder (the page's
+  browser profile).
 - Projects, per user: `%USERPROFILE%\FoodOptimizer\`, one `<name>.pkl`
   file of JSON each. At each launch, when a project changed, a dated copy
   goes into a subfolder there; the newest 10 launch copies are kept.

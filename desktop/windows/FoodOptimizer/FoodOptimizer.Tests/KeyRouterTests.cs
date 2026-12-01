@@ -61,7 +61,7 @@ public class KeyRouterTests
     {
         var m = Messages.LoadEmbedded();
         foreach (var id in MenuIds.Commands) Assert.NotNull(m.Text(id));
-        Assert.Equal(9, MenuIds.Commands.Count);
+        Assert.Equal(11, MenuIds.Commands.Count);
         Assert.Equal("menu.file.open_projects", MenuIds.OpenProjects);
         Assert.Equal("menu.app.quit", MenuIds.Quit);
     }

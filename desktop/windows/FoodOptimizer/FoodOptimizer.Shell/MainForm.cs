@@ -1,3 +1,5 @@
+using System.Diagnostics;
+using System.Globalization;
 using FoodOptimizer.Core;
 using FoodOptimizer.Core.Windows;
 using Microsoft.Web.WebView2.Core;
@@ -15,6 +17,7 @@ sealed class MainForm : Form
     readonly InstallLayout _layout;
     readonly ShellSettings _settings;
     readonly ShellLog _log;
+    readonly string _language;
     readonly WebViewHost _web = new() { Dock = DockStyle.Fill };
     readonly PageHost _page;
     readonly LaunchController _launch;
@@ -24,19 +27,25 @@ sealed class MainForm : Form
     int _recreations;
     bool _sessionEnding;
     bool _closing;
+    bool _switching;
     // A logoff asked about (WM_QUERYENDSESSION) and not yet over: only its
     // cancellation may undo the shutdown it began, never a user's close.
     bool _logoffQueried;
 
     const int WM_QUERYENDSESSION = 0x11, WM_ENDSESSION = 0x16;
 
-    public MainForm(Messages messages, UserPaths paths, InstallLayout layout, ShellSettings settings, ShellLog log)
+    /// <param name="language">This run's language (Language.Resolve).</param>
+    /// <param name="openTab">The tab the app reopens: set on the relaunch
+    /// after a language switch.</param>
+    public MainForm(Messages messages, UserPaths paths, InstallLayout layout, ShellSettings settings, ShellLog log,
+                    string language, int? openTab)
     {
         _messages = messages;
         _paths = paths;
         _layout = layout;
         _settings = settings;
         _log = log;
+        _language = language;
         Text = messages.Text("window.title");
         using (var icon = typeof(MainForm).Assembly.GetManifestResourceStream("icon.ico"))
             if (icon != null) Icon = new Icon(icon);
@@ -46,14 +55,23 @@ sealed class MainForm : Form
         _keys = KeyRouter.FromMessages(messages);
         // A command runs after the click returns, so a dialog it opens never
         // blocks the menu (or UI Automation's Invoke).
-        var menu = MenuBuilder.Build(messages, id => BeginInvoke(() => Execute(id)));
+        var menu = MenuBuilder.Build(messages, id => BeginInvoke(() => Execute(id)), language,
+            () => BusyMarker.IsBusy(paths.BusyFile, BusyMarker.IsAlive));
         Controls.Add(_web);
         Controls.Add(menu);
         MainMenuStrip = menu;
         _page = new PageHost(messages, layout, log);
-        _launch = new LaunchController(this, _page, layout, paths, settings, log);
+        _launch = new LaunchController(this, _page, layout, paths, settings, log,
+            LauncherCommand.Environment(language, paths.BusyFile, openTab));
         _page.RetryRequested += async (_, _) => await _launch.RetryAsync();
         _rules = new WebRules(this, _launch, _page, log);
+        // The page's language link: the switch runs after the navigation
+        // event returns.
+        _rules.LanguageRequested += (lang, tab) => BeginInvoke(() =>
+        {
+            _log.Write("language.link", lang + " " + tab.ToString(CultureInfo.InvariantCulture));
+            Report(MenuIds.LanguageItem(lang), SwitchLanguage(lang, tab));
+        });
         _downloads = new Downloads(this, _launch, messages, log);
     }
 
@@ -175,7 +193,7 @@ sealed class MainForm : Form
             try
             {
                 Directory.CreateDirectory(_paths.WebViewData);
-                var env = await WebEnvironment.CreateAsync(_paths);
+                var env = await WebEnvironment.CreateAsync(_paths, _language);
                 _log.Write("webview.runtime", env.BrowserVersionString);
                 await _web.InitializeAsync(env, _settings.Zoom);
                 _log.Write("zoom.applied", LaunchController.Invariant(_settings.Zoom));
@@ -290,6 +308,12 @@ sealed class MainForm : Form
         {
             failure = ex;
         }
+        Report(id, failure);
+    }
+
+    /// <summary>A command that failed says so, naming it; nothing when it worked.</summary>
+    void Report(string id, Exception? failure)
+    {
         if (failure == null) return;
         _log.Write("command.failed", id + " " + CommandFailure.Logged(failure));
         var command = _messages.Text(id).Replace("&", "", StringComparison.Ordinal);
@@ -333,7 +357,86 @@ sealed class MainForm : Form
                 ShellDialogs.Info(this, _messages.Text(MenuIds.About),
                     _messages.Format("about.body", ("version", AppIdentity.Version)));
                 break;
+            case MenuIds.LanguageEn:
+            case MenuIds.LanguageEs:
+                _ = SwitchFromMenuAsync(id, MenuIds.LanguageOf(id)!);
+                break;
         }
+        return null;
+    }
+
+    /// <summary>The menu's switch reopens the tab showing: the one the
+    /// page's language link names.</summary>
+    async Task SwitchFromMenuAsync(string id, string lang)
+    {
+        int? tab = null;
+        if (_launch.Loaded && _page.ShowingApp && _launch.Port is { } port && _web.Core is { } core)
+        {
+            try
+            {
+                var script = core.ExecuteScriptAsync(NavigationRules.LanguageLinkScript);
+                if (await Task.WhenAny(script, Task.Delay(2000)) == script)
+                    tab = NavigationRules.TabOfLanguageLink(await script, port);
+            }
+            catch (Exception ex)
+            {
+                _log.Write("language.tab_unknown", ex.GetType().Name);
+            }
+        }
+        if (IsDisposed) return;
+        Report(id, SwitchLanguage(lang, tab));
+    }
+
+    /// <summary>Switches the language: saves it, starts a new window that
+    /// waits for this one to exit, then closes this one as Exit does, so
+    /// the launcher stops the server. Ignored while a round generates (the
+    /// app's busy file exists) and for the language already showing. Null
+    /// when it worked or was ignored, else why it could not.</summary>
+    Exception? SwitchLanguage(string lang, int? tab)
+    {
+        if (_closing || _switching) return null;
+        if (BusyMarker.IsBusy(_paths.BusyFile, BusyMarker.IsAlive))
+        {
+            _log.Write("language.busy", lang);
+            return null;
+        }
+        if (lang == _language)
+        {
+            // Chosen, though already showing: from now on it no longer
+            // follows the display language.
+            _log.Write("language.same", lang);
+            if (_settings.Language == lang) return null;
+            _settings.Language = lang;
+            return _settings.Save(_paths.SettingsPath) ? null : new IOException(StateFiles.Settings);
+        }
+        var previous = _settings.Language;
+        _settings.Language = lang;
+        if (!_settings.Save(_paths.SettingsPath))
+        {
+            _settings.Language = previous;
+            return new IOException(StateFiles.Settings);
+        }
+        var info = new ProcessStartInfo(Environment.ProcessPath ?? Path.Combine(_layout.Root, "FoodOptimizer.exe"))
+        {
+            UseShellExecute = false,
+            WorkingDirectory = _layout.Root,
+        };
+        foreach (var a in Relaunch.Arguments(Environment.ProcessId)) info.ArgumentList.Add(a);
+        if (tab is { } t) info.Environment[Relaunch.OpenTabVariable] = t.ToString(CultureInfo.InvariantCulture);
+        else info.Environment.Remove(Relaunch.OpenTabVariable);
+        try
+        {
+            Process.Start(info)?.Dispose();
+        }
+        catch (Exception ex)
+        {
+            _settings.Language = previous;
+            _settings.Save(_paths.SettingsPath);
+            return ex;
+        }
+        _switching = true;
+        _log.Write("language.switch", tab is { } shown ? lang + " " + shown.ToString(CultureInfo.InvariantCulture) : lang);
+        Close();
         return null;
     }
 
@@ -375,7 +478,7 @@ sealed class MainForm : Form
         _page.Detach();
         try
         {
-            await _web.RecreateAsync(() => WebEnvironment.CreateAsync(_paths), _settings.Zoom);
+            await _web.RecreateAsync(() => WebEnvironment.CreateAsync(_paths, _language), _settings.Zoom);
             AttachCore();
             _log.Write("webview.recreated", _recreations.ToString(System.Globalization.CultureInfo.InvariantCulture));
         }
