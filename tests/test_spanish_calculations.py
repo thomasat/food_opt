@@ -344,19 +344,6 @@ from streamlit.testing.v1 import AppTest
 import food_bo, wording
 
 APP = str(Path("app.py").resolve())
-# Until Task 10, the shipped ingredients template raises KeyError in Spanish
-# (see test_spanish_smoke's stub); answer it with an empty file.
-_template = food_bo.ingredients_template_workbook
-
-
-def _template_or_empty(path):
-    try:
-        return _template(path)
-    except KeyError:
-        return b""
-
-
-food_bo.ingredients_template_workbook = _template_or_empty
 here, folder = os.getcwd(), tempfile.mkdtemp()
 os.chdir(folder)
 at = AppTest.from_file(APP, default_timeout=300)

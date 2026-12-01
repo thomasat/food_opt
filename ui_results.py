@@ -1913,8 +1913,10 @@ def _import(opt):
                 cautions.append(wording.row_error(position, caution))
     imported, nothing_measured, failure, reached = 0, 0, None, 0
     # The file's Note column, in either language (the download writes this
-    # language's header).
-    note_col = next((c for c in wording.accepted("NOTE") if c in rows.columns), None)
+    # language's header), and never a column already read as an amount or
+    # a measurement (an ingredient or measurement called "Nota").
+    note_col = next((c for c in opt._sheet_column_words("NOTE")
+                     if c in rows.columns and c not in col_for.values()), None)
     try:
         for position, (_, row) in enumerate(rows.iterrows(), start=1):
             reached = position

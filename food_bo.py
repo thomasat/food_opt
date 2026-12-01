@@ -4625,7 +4625,7 @@ class FoodOptimizer:
                 if self.is_set_aside(i)
                 else wording.waiting_for(number_list(self.waiting_on(i))))
             row[wording.DATE_RECORDED_COLUMN] = local_date(ts)
-            row[wording.NOTE] = display_note(self.notes_history[i]) if i < len(self.notes_history) else ""
+            row[self._sheet_column_word("NOTE")] = display_note(self.notes_history[i]) if i < len(self.notes_history) else ""
             if include_amounts:
                 row.update(self._amount_columns(self._recorded_recipe(i)))
             rows.append(row)
@@ -4647,7 +4647,7 @@ class FoodOptimizer:
                 row[self._measurement_column(obj)] = None
             row[wording.OVERALL_SCORE_COLUMN] = ""
             row[wording.DATE_RECORDED_COLUMN] = ""
-            row[wording.NOTE] = display_note(s.get('note')) or wording.NOT_SCORED
+            row[self._sheet_column_word("NOTE")] = display_note(s.get('note')) or wording.NOT_SCORED
             if include_amounts:
                 row.update(self._amount_columns(s.get('recipe', {})))
             rows.append(row)
@@ -4655,7 +4655,7 @@ class FoodOptimizer:
                     wording.FORMULATION_CAP]
                    + [self._measurement_column(o) for o in objs]
                    + [wording.OVERALL_SCORE_COLUMN, wording.DATE_RECORDED_COLUMN,
-                      wording.NOTE])
+                      self._sheet_column_word("NOTE")])
         if include_amounts:
             columns += [self._amount_column(v['name']) for v in self.variables]
             columns += list(self._premix_totals({}))
@@ -4815,10 +4815,12 @@ class FoodOptimizer:
         if missing:
             raise ValueError(wording.sheet_missing_columns(
                 number_list(missing), len(missing)))
-        note_col = next((norm[n.lower()] for n in wording.accepted("NOTE")
-                         if n.lower() in norm), None)
-        skipped_col = next((norm[n.lower()] for n in wording.accepted("NOT_SCORED")
-                            if n.lower() in norm), None)
+        # A column headed with a measurement's name is that measurement, in
+        # either language: a measurement called "Nota" is never the Note.
+        note_col, skipped_col = (
+            next((norm[w.lower()] for w in self._sheet_column_words(name)
+                  if w.lower() in norm), None)
+            for name in ("NOTE", "NOT_SCORED"))
         if len(df) == 0:
             raise ValueError(wording.SHEET_HAS_NO_ROWS)
         in_batch = number_list(numbers)
@@ -5864,7 +5866,7 @@ class FoodOptimizer:
         if not rows and not extra_records:
             raise ValueError(wording.workbook_nothing_filled_in(written_on))
         columns_out = (["Formulation"] + [o['name'] for o in self.objectives]
-                       + [wording.NOT_SCORED, wording.NOTE])
+                       + [self._sheet_column_word("NOT_SCORED"), self._sheet_column_word("NOTE")])
         # The rows, and beside them the two things the sheet says that are
         # not results. See UploadedWorkbook: they travel in the open, named
         # in the signature, rather than smuggled on the frame.
@@ -5970,23 +5972,7 @@ class FoodOptimizer:
         dropped: the whole point of the column is that what was made is not
         what was printed.
         """
-        labels = {}
-        for var in self.variables:
-            name_labels = [self._sheet_ingredient_label(var['name']),
-                          self._amount_column(var['name']), var['name']]
-            if self.has_formula(var):
-                # The formulation page prints this row's name with the
-                # worked-out mark on it; without this alternative that
-                # printed name never matches and the Actual it carries is
-                # dropped with no error.
-                name_labels.append(self._sheet_ingredient_label(
-                    var['name'], mark=True))
-                name_labels.append(self._amount_column(var['name'], mark=True))
-                name_labels.append(wording.worked_out_label(
-                    self._sheet_ingredient_label(var['name'])))
-            name_labels += [label.replace(f" · {wording.WORKED_OUT}", f" · {wording.OLD_CALCULATED_LABEL}") for label in name_labels]
-            for label in name_labels:
-                labels[str(label).strip().lower()] = var['name']
+        labels = self._variable_labels()
         # 'Actual (g)', or bare: as either language heads the column.
         unit = self.one_amount_unit()
         headers = {self._actual_column_head().strip().lower()}
@@ -6004,13 +5990,18 @@ class FoodOptimizer:
                            if str(cell).strip().lower() in headers), None)
             if column is None:
                 continue        # a workbook written before the column
-            weighed = {}
+            weighed, seen = {}, set()
             for row in grid:
                 label = (str(row[1]).strip().lower()
                          if len(row) > 1 and row[1] is not None else "")
                 variable = labels.get(label)
+                if variable is None or variable in seen:
+                    # A second row of an ingredient's name is the app's own
+                    # (an ingredient named "Nota" above the Note row).
+                    continue
+                seen.add(variable)
                 value = self._cell(row, column)
-                if variable is None or value is None:
+                if value is None:
                     continue
                 try:
                     amount = file_number(value)
@@ -6026,6 +6017,32 @@ class FoodOptimizer:
             if weighed:
                 out[int(number)] = weighed
         return out
+
+    def _variable_row_labels(self):
+        """Every label a variable's own row wears on a sheet, lower-cased."""
+        return set(self._variable_labels())
+
+    def _variable_labels(self):
+        """{label lower-cased: variable name} for every way a sheet names a
+        variable's row: bare, with its unit, with the worked-out mark."""
+        labels = {}
+        for var in self.variables:
+            name_labels = [self._sheet_ingredient_label(var['name']),
+                          self._amount_column(var['name']), var['name']]
+            if self.has_formula(var):
+                # The formulation page prints this row's name with the
+                # worked-out mark on it; without this alternative that
+                # printed name never matches and the Actual it carries is
+                # dropped with no error.
+                name_labels.append(self._sheet_ingredient_label(
+                    var['name'], mark=True))
+                name_labels.append(self._amount_column(var['name'], mark=True))
+                name_labels.append(wording.worked_out_label(
+                    self._sheet_ingredient_label(var['name'])))
+            name_labels += [label.replace(f" · {wording.WORKED_OUT}", f" · {wording.OLD_CALCULATED_LABEL}") for label in name_labels]
+            for label in name_labels:
+                labels[str(label).strip().lower()] = var['name']
+        return labels
 
     @staticmethod
     def amounts_as_weighed(recipe, weighed=None):
@@ -6082,9 +6099,25 @@ class FoodOptimizer:
             return None
         item = {"Formulation": number}
         item.update(measured)
-        item[wording.NOT_SCORED] = "" if ticked is None else str(ticked)
-        item[wording.NOTE] = written or str(prefill or "").strip()
+        item[self._sheet_column_word("NOT_SCORED")] = "" if ticked is None else str(ticked)
+        item[self._sheet_column_word("NOTE")] = written or str(prefill or "").strip()
         return item
+
+    def _sheet_column_words(self, name):
+        """The words a results sheet may head its Note or Not scored column
+        with (`name` is NOTE or NOT_SCORED), in either language, less any
+        that is one of this project's measurement names: that column is the
+        measurement's."""
+        taken = {str(o['name']).strip().casefold() for o in self.objectives}
+        return [word for word in wording.accepted(name)
+                if word.strip().casefold() not in taken]
+
+    def _sheet_column_word(self, name):
+        """The header an uploaded workbook's rows carry for the Note or Not
+        scored column: this run's word, or the other language's when a
+        measurement already has it, or a key no reader takes for either."""
+        words = self._sheet_column_words(name)
+        return words[0] if words else f"_{name.lower()}"
 
     @staticmethod
     def _cell(values, index):
@@ -6258,6 +6291,7 @@ class FoodOptimizer:
                           label_with_unit(obj['name'], obj.get('unit')),
                           str(obj['name'])):
                 measurement_names[label.strip().lower()] = obj['name']
+        variable_rows = self._variable_row_labels()
         rows = []
         for number in numbers:
             name = wording.formulation_sheet_name(number)
@@ -6266,11 +6300,19 @@ class FoodOptimizer:
             grid = book.parse(name, header=None).values.tolist()
             measured = {obj['name']: None for obj in self.objectives}
             ticked, note, prefill = None, None, None
+            seen = set()
             for row in grid:
                 label = str(row[1]).strip().lower() if len(row) > 1 and row[1] is not None else ""
                 written = self._cell(row, 3)
                 if label in measurement_names:
                     measured[measurement_names[label]] = written
+                elif label in variable_rows and label not in seen:
+                    # An ingredient's own row, whatever it is called: an
+                    # ingredient named "Nota" is not the Note row. The page
+                    # lists the ingredients first, so a second row of that
+                    # name further down is the app's own.
+                    seen.add(label)
+                    continue
                 elif label in {w.lower() for w in wording.accepted("NOT_SCORED_CHECKBOX_SHEET")}:
                     ticked = written
                 elif label in {w.lower() for w in wording.accepted("NOTE")}:
@@ -6326,8 +6368,8 @@ class FoodOptimizer:
                 row[total_col] = self._total_cell(recipe)
             for obj in objs:
                 row[self._measurement_column(obj)] = results.get(obj['name'])
-            row[wording.NOT_SCORED] = wording.TICKED_BOX if self.is_set_aside(i) else ""
-            row[wording.NOTE] = display_note(self.notes_history[i]) if i < len(self.notes_history) else ""
+            row[self._sheet_column_word("NOT_SCORED")] = wording.TICKED_BOX if self.is_set_aside(i) else ""
+            row[self._sheet_column_word("NOTE")] = display_note(self.notes_history[i]) if i < len(self.notes_history) else ""
             rows.append(row)
         for left_out in self.skipped:
             batch = left_out.get(ROUND_FIELD)
@@ -6343,8 +6385,8 @@ class FoodOptimizer:
                 row[total_col] = self._total_cell(recipe)
             for obj in objs:
                 row[self._measurement_column(obj)] = None
-            row[wording.NOT_SCORED] = wording.TICKED_BOX
-            row[wording.NOTE] = display_note(left_out.get('note')) or wording.NOT_SCORED
+            row[self._sheet_column_word("NOT_SCORED")] = wording.TICKED_BOX
+            row[self._sheet_column_word("NOTE")] = display_note(left_out.get('note')) or wording.NOT_SCORED
             rows.append(row)
         columns = ([wording.FORMULATION_CAP, wording.ROUND_CAP,
                     wording.DATE_RECORDED_COLUMN,
@@ -6353,7 +6395,7 @@ class FoodOptimizer:
                    + list(self._premix_totals({}))
                    + ([total_col] if total_col is not None else [])
                    + [self._measurement_column(o) for o in objs]
-                   + [wording.NOT_SCORED, wording.NOTE])
+                   + [self._sheet_column_word("NOT_SCORED"), self._sheet_column_word("NOTE")])
         return pd.DataFrame(rows, columns=columns)
 
     def all_formulations_workbook(self):
@@ -10735,6 +10777,20 @@ class FoodOptimizer:
         a scan of the variable list per term made that quadratic in the
         size of the project."""
         return {var['name']: var for var in self.variables}
+
+    def user_names(self):
+        """Every name this project's user gave something, case-folded: its
+        ingredients and process settings, measurements, properties, and
+        pre-mixes with their parts. A file reader never takes one of these
+        for one of the app's own labels, in either language (an ingredient
+        called "Nota" is not the Note row)."""
+        names = [v['name'] for v in self.variables]
+        names += [o['name'] for o in self.objectives]
+        names += list(self.properties())
+        for group, premix in (getattr(self, 'premixes', None) or {}).items():
+            names.append(group)
+            names += [p['name'] for p in premix.get('parts') or []]
+        return {str(n).strip().casefold() for n in names if str(n).strip()}
 
     def _free_ingredients(self):
         """The ingredients the search really moves: neither worked out from

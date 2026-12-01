@@ -370,9 +370,15 @@ def in_this_language(book, opt=None):
     """A Round workbook written in either language, its sheet names and the
     app's own locked labels put in this run's words, so the readers find
     them. Write-in cells (unlocked) are the bench's and stay as written; a
-    note the app prefilled there is matched by food_bo.stored_note."""
+    note the app prefilled there is matched by food_bo.stored_note.
+
+    A cell that holds one of the project's own names (an ingredient, a
+    process setting, a measurement, a property, a pre-mix or its part) is
+    the user's, never a label: an ingredient called "Nota" or "Prueba 2"
+    in an English project keeps its name, and its amounts and lots."""
     sheets, premixes = _other_words(_SHEET_WORDS), _premix_titles(opt)
     words = _other_words(_CELL_WORDS)
+    users = opt.user_names() if opt is not None else set()
     for sheet in book.worksheets:
         if sheet.title == METADATA_SHEET:
             continue
@@ -382,7 +388,8 @@ def in_this_language(book, opt=None):
         for row in sheet.iter_rows():
             for cell in row:
                 if (isinstance(cell.value, str) and cell.protection.locked
-                        and cell.data_type == 's'):
+                        and cell.data_type == 's'
+                        and cell.value.strip().casefold() not in users):
                     cell.value = _cell_in_this_language(cell.value, words)
                 if cell.comment and cell.comment.text.startswith(PREP):
                     # The pre-mix page a block of Preparation came from.

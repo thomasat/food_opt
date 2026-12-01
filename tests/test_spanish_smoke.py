@@ -223,12 +223,33 @@ def _check(screens, key, tabs=True):
     assert _leaks(screen["texts"], screens["user_data"]) == []
 
 
+# Patching food_bo in a test: an assignment to one of its names, or a
+# (monkeypatch.)setattr on it. Written so this file's own pattern does not
+# match itself.
+_STUB = re.compile(r"(?m)^\s*food_bo\.\w+\s*=[^=]"
+                   r"|setattr\(\s*['\"]?food_bo\b")
+
+
 def test_no_stubs_left():
-    """The screens are drawn by the app as it is: the Spanish run patches
-    nothing in food_bo (Task 10 removed the last stub, the ingredients
-    template's)."""
-    assert not re.search(r"(?m)^\s*food_bo\.\w+\s*=", _SCREENS)
-    assert "setattr(food_bo" not in _SCREENS and "monkeypatch" not in _SCREENS
+    """The Spanish checks run the app as it is: no Spanish test file patches
+    anything in food_bo (Task 10 removed the ingredients template stubs,
+    the last of them)."""
+    from pathlib import Path
+    here = Path(__file__).parent
+    files = sorted(here.glob("test_spanish_*.py")) + [here / "test_language_link.py"]
+    assert len(files) >= 5
+    stubs = [(f.name, m.group(0)) for f in files
+             for m in _STUB.finditer(f.read_text(encoding="utf-8"))]
+    assert stubs == []
+
+
+def test_stub_check_sees_a_stub():
+    # Built from parts, so this file holds no stub of its own.
+    patch = "monkeypatch.set" + "attr("
+    assert _STUB.search("food_bo.ingredients_template_workbook = lambda p: b''")
+    assert _STUB.search(patch + "food_bo, 'x', 1)")
+    assert _STUB.search(patch + '"food_bo.x", 1)')
+    assert not _STUB.search("if food_bo.x == 1:")
 
 
 SCREEN_KEYS = ("welcome", "setup", "batch", "results", "review", "restore")

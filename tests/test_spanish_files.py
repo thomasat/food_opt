@@ -73,6 +73,17 @@ def neutral_project():
              note=wording.amounts_as_weighed_note(pending[repeat]['note']))
     opt.set_pending_batch(None)
     opt.import_formulation({name: 50.0}, {"Taste": 5.0}, note=wording.IMPORTED_NOTE)
+    # A Fill to total row, typed the way this language writes it, and a
+    # second Round left open with a result half entered: its draft note is
+    # the app's own repeat note, in this language.
+    opt.add_ingredient("Water", 0, 100, unit="g")
+    opt.set_formulation_total(100)
+    opt.set_formula("Water", f"= {wording.REST_TOKEN}")
+    opt.ask(2)
+    first = opt.pending_batch[0]['formulation']
+    opt.save_result_drafts({first: {"results": {"Taste": 4.0},
+                                    "note": wording.repeat_of_formulation(1),
+                                    "not_scored": False}})
     opt.save()
     saved = json.loads(Path("Neutral.pkl").read_text(encoding="utf-8"))
     for key in _TIMES:
@@ -181,6 +192,11 @@ def test_project_json_language_neutral(tmp_path):
     assert wording.EN.NOT_SCORED in notes
     assert f"{wording.EN.NOT_SCORED} · {wording.EN.EDITED_FORMULATION}" in notes
     assert any(n.startswith(wording.EN.AMOUNTS_AS_WEIGHED) for n in notes)
+    water = next(v for v in english["variables"] if v["name"] == "Water")
+    assert water["formula"] == "= rest" and water["balance"] is True
+    assert [d["note"] for d in english["result_drafts"].values()] == [
+        "Repeat of Formulation 1"]
+    assert english["pending_batch"]
 
 
 def test_display_note_english_is_the_identity():
@@ -416,6 +432,172 @@ def sheet_titles():
     return out
 
 
+# ------------------------------------------------------------------ #
+#  User names that are the app's words in the other language (R12)
+# ------------------------------------------------------------------ #
+
+# Ingredients of an existing project, named before those names were
+# reserved: each is a label the app writes in the other language.
+_CLASHING = ("Nota", "Medido", "Prueba 2", "Note")
+
+
+def clashing_project(folder):
+    """A project saved before R11, with ingredients named Nota, Medido,
+    Prueba 2 and Note (one unit, so the formulation pages print the bare
+    names), lots and actual amounts recorded, and a Round of 3 open. Written
+    as a file, the way an older version saved it."""
+    with _inside(folder):
+        opt = FoodOptimizer("Clash")
+        opt.load_ingredients_from_csv(pd.DataFrame({
+            "Name": ["Ing A", "Ing B", "Ing C", "Ing D"], "Lowest": [10] * 4,
+            "Highest": [20] * 4, "Unit": ["g"] * 4}))
+        opt.add_objective("Taste", 1.0, min_val=0, max_val=10)
+        opt.set_records("actual", True)
+        opt.set_records("lot", True)
+        text = Path("Clash.pkl").read_text(encoding="utf-8")
+        for old, new in zip(("Ing A", "Ing B", "Ing C", "Ing D"), _CLASHING):
+            text = text.replace(old, new)
+        Path("Clash.pkl").write_text(text, encoding="utf-8")
+        opt = FoodOptimizer("Clash")
+        opt.sobol_seed = 5
+        opt.ask(3)
+        return [r['formulation'] for r in opt.pending_batch]
+
+
+def fill_actual_and_lots_everywhere(data, first):
+    """Results (fill_round_workbook), then an Actual amount for every
+    ingredient of formulation `first` (11, 12, … in row order) and a lot for
+    every ingredient, in either layout and either language. Found by the
+    write-in cells under the app's own headers."""
+    numbers = [first, first + 1, first + 2]
+    book = load_workbook(io.BytesIO(fill_round_workbook(data, numbers)))
+    actual_words = {wording.EN.ACTUAL_COLUMN, wording_es.ACTUAL_COLUMN}
+    headings = {wording.EN.ACTUAL_SHEET_HEADING, wording_es.ACTUAL_SHEET_HEADING}
+    lot_words = {wording.EN.LOT_COLUMN, wording_es.LOT_COLUMN}
+    pages = {f"{wording.EN.FORMULATION_CAP} {first}",
+             f"{wording_es.FORMULATION_CAP} {first}"}
+    for sheet in book.worksheets:
+        for row in sheet.iter_rows():
+            for cell in row:
+                value = str(cell.value or "")
+                below = range(cell.row + 1, sheet.max_row + 1)
+                if value in headings:            # compact: the Actual matrix
+                    header = cell.row + 2
+                    col = next(c.column for c in sheet[header]
+                               if str(c.value or "").endswith(f" {first}"))
+                    for k, r in enumerate(range(header + 1, header + 1 + len(_CLASHING))):
+                        sheet.cell(r, col).value = 11.0 + k
+                elif (sheet.title in pages and cell.protection.locked
+                      and value.split(" (")[0] in actual_words):   # print pack page
+                    rows = {}            # each ingredient's own (first) row
+                    for r in below:
+                        label = str(sheet.cell(r, 2).value or "").split(" (")[0]
+                        if label in _CLASHING:
+                            rows.setdefault(label, r)
+                    for k, r in enumerate(rows.values()):
+                        sheet.cell(r, cell.column).value = 11.0 + k
+                elif value in lot_words and cell.row > 1:
+                    for r in below:
+                        target = sheet.cell(r, cell.column)
+                        label = str(sheet.cell(r, 1).value or "").split(" (")[0]
+                        if label in _CLASHING and not target.protection.locked:
+                            target.value = f"L-{label}"
+    out = io.BytesIO()
+    book.save(out)
+    return out.getvalue()
+
+
+def clash_read(folder, path):
+    with _inside(folder):
+        opt = FoodOptimizer("Clash")
+        with open(path, "rb") as fh:
+            upload = opt.results_from_workbook(fh)
+    _, weighed, lots = food_bo.uploaded_parts(upload)
+    return {"weighed": {str(k): v for k, v in weighed.items()}, "lots": lots}
+
+
+def clash_workbook(folder, print_pack):
+    with _inside(folder):
+        opt = FoodOptimizer("Clash")
+        return opt.workbook_bytes(opt.pending_batch, None, print_pack=print_pack)
+
+
+_CLASH_WEIGHED = {name: 11.0 + k for k, name in enumerate(_CLASHING)}
+_CLASH_LOTS = {name: f"L-{name}" for name in _CLASHING}
+
+
+@pytest.mark.parametrize("print_pack", [False, True])
+def test_user_names_like_app_words_keep_their_data_in_english(tmp_path, print_pack):
+    """An existing English project whose ingredients are named Nota, Medido
+    and Prueba 2 (Spanish labels) reads its own workbook back in English
+    with every Actual amount and lot."""
+    first = clashing_project(tmp_path)[0]
+    path = tmp_path / "clash.xlsx"
+    path.write_bytes(fill_actual_and_lots_everywhere(
+        clash_workbook(tmp_path, print_pack), first))
+    got = clash_read(tmp_path, path)
+    assert got["weighed"] == {str(first): _CLASH_WEIGHED}
+    assert got["lots"] == _CLASH_LOTS
+
+
+@pytest.mark.parametrize("print_pack", [False, True])
+def test_user_names_like_app_words_keep_their_data_in_spanish(tmp_path, print_pack):
+    """The same project in Spanish: "Note" is the English label, "Nota" and
+    "Medido" are Spanish labels; a workbook from either language keeps
+    every Actual amount and lot."""
+    first = clashing_project(tmp_path)[0]
+    en_path = tmp_path / "en.xlsx"
+    en_path.write_bytes(fill_actual_and_lots_everywhere(
+        clash_workbook(tmp_path, print_pack), first))
+    es_path = tmp_path / "es.xlsx"
+    got = _spanish(
+        f"open({str(es_path)!r}, 'wb').write(fill_actual_and_lots_everywhere("
+        f"clash_workbook({str(tmp_path)!r}, {print_pack}), {first}))\n"
+        f"print(json.dumps([clash_read({str(tmp_path)!r}, {str(es_path)!r}), "
+        f"clash_read({str(tmp_path)!r}, {str(en_path)!r})]))")
+    for read in got:
+        assert read == {"weighed": {str(first): _CLASH_WEIGHED}, "lots": _CLASH_LOTS}
+    assert clash_read(tmp_path, es_path) == got[0]
+
+
+def parse_with_measurement(name, header_case=None):
+    """A project whose one measurement is called `name` reads a results
+    sheet with that column (and no Note or Not scored column)."""
+    opt = FoodOptimizer("Measured")
+    if not opt.variables:
+        opt.load_ingredients_from_csv(pd.DataFrame({
+            "Name": ["Agua"], "Lowest": [10], "Highest": [20], "Unit": ["g"]}))
+        opt.add_objective("Placeholder", 1.0, min_val=0, max_val=10)
+        text = Path("Measured.pkl").read_text(encoding="utf-8").replace(
+            "Placeholder", name)
+        Path("Measured.pkl").write_text(text, encoding="utf-8")
+        opt = FoodOptimizer("Measured")
+        opt.sobol_seed = 1
+        opt.ask(1)
+    number = opt.pending_batch[0]['formulation']
+    frame = pd.DataFrame({"Formulation": [number], header_case or name: [7]})
+    parsed, skipped = opt.parse_batch_results(frame, opt.pending_batch,
+                                              with_skipped=True)
+    return {"parsed": [[int(n), r, note] for n, r, note in parsed],
+            "skipped": [[int(n), note] for n, note in skipped]}
+
+
+@pytest.mark.parametrize("name", ["Nota", "Sin puntuar", "Note", "Not scored"])
+def test_a_measurement_column_is_never_note_or_not_scored(tmp_path, name):
+    """A column headed with one of the project's measurement names is that
+    measurement, in either language, never the Note or Not scored column."""
+    folder = tmp_path / name.replace(" ", "_")
+    folder.mkdir()
+    with _inside(folder):
+        english = parse_with_measurement(name)
+    spanish = _spanish(f"os.chdir({str(folder)!r})\n"
+                       f"print(json.dumps(parse_with_measurement({name!r})))")
+    for got in (english, spanish):
+        assert got["parsed"][0][1] == {name: 7.0}
+        assert got["parsed"][0][2] == ""
+        assert got["skipped"] == []
+
+
 def test_sheet_names_fit_excel_in_both_languages(tmp_path):
     """Every sheet name the app writes fits Excel's 31 characters, in
     Spanish as in English: a long pre-mix name is cut the same way."""
@@ -450,8 +632,15 @@ def load_ingredients_csv(text):
         opt.load_ingredients_from_csv(df)
     except ValueError as e:
         return {"error": str(e)}
-    return {"bounds": {v['name']: list(v['bounds']) for v in opt.variables},
-            "units": {v['name']: v.get('unit') for v in opt.variables}}
+    out = {"bounds": {v['name']: list(v['bounds']) for v in opt.variables},
+           "units": {v['name']: v.get('unit') for v in opt.variables}}
+    # The formulas as stored (saved to the file), when the file has any.
+    opt.save()
+    stored = json.loads(Path("Ingredients.pkl").read_text(encoding="utf-8"))
+    formulas = {v['name']: v['formula'] for v in stored['variables'] if v.get('formula')}
+    if formulas:
+        out["formulas"] = formulas
+    return out
 
 
 def test_ingredients_file_spanish_headers():
@@ -482,11 +671,13 @@ def test_ingredients_file_spanish_premix_words_and_rest():
                     "Agua,,,0,100,,fill to total,g\n")
     english = load_ingredients_csv(english_file)
     assert "error" not in english, english
-    assert load_ingredients_csv(spanish_file.replace("completar hasta el total",
-                                                     "fill to total")) == english
+    assert english["formulas"] == {"Agua": "= rest"}
+    assert load_ingredients_csv(spanish_file) == english
     got = _spanish(f"print(json.dumps([load_ingredients_csv({spanish_file!r}), "
                    f"load_ingredients_csv({english_file!r})]))")
     assert got == [english, english]
+    # The Spanish "completar hasta el total" row is stored "= rest".
+    assert got[0]["formulas"] == {"Agua": "= rest"}
 
 
 def test_template_workbook_in_spanish_has_spanish_headers():
