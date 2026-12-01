@@ -7,6 +7,7 @@ user-entered names, units, calculation tokens and legacy import labels unchanged
 Prefer direct instructions and current control names over idioms.
 """
 import math
+import numbers
 import os
 import re
 import sys
@@ -37,9 +38,22 @@ _PLAIN_NUMBER = re.compile(r"[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?")
 
 def accepted(name):
     """The words a reader may bring back for constant `name` (a workbook
-    header, a sheet name): this run's, then the English if different."""
-    here, english = globals()[name], getattr(EN, name)
-    return (here,) if here == english else (here, english)
+    header, a sheet name), whichever language wrote the file: this run's,
+    then the English, then the Spanish, each once."""
+    out = []
+    for value in (globals()[name], getattr(EN, name),
+                  getattr(_spanish(), name, globals()[name])):
+        if value not in out:
+            out.append(value)
+    return tuple(out)
+
+
+def _spanish():
+    """The Spanish words, read as constants whatever this run's language
+    (accepted). wording_es loads nothing over this module unless the run is
+    Spanish (the last lines of this file)."""
+    import wording_es
+    return wording_es
 
 
 def decimal_mark(text):
@@ -56,8 +70,16 @@ def num(x, places=None):
 
 def parse_number(text):
     """A number a reader typed into a file, or None. "1.5" in any language;
-    "1,5" only in Spanish. Blank, words, or both marks ("1.234,5") give None."""
-    text = (text or "").strip()
+    "1,5" only in Spanish. Blank, words, or both marks ("1.234,5") give None.
+    A cell that is already a number (an Excel number cell) is that number,
+    when it is finite; True and False are not numbers here."""
+    if isinstance(text, bool):
+        return None
+    if isinstance(text, numbers.Real):
+        return float(text) if math.isfinite(text) else None
+    if not isinstance(text, str):
+        return None
+    text = text.strip()
     if "," in text:
         if LANGUAGE != "es" or "." in text:
             return None
@@ -840,8 +862,13 @@ GENERATE_FAILED = ("Could not make formulations. Ask for fewer, or widen a "
                    f"{LIMIT} in Set up.")
 
 
+# The note box's first words for a repeat. The note is stored in English
+# (food_bo.stored_note), so the words are spelled once, here.
+REPEAT_OF_FORMULATION = f"Repeat of {FORMULATION_CAP}"
+
+
 def repeat_of_formulation(no):
-    return f"Repeat of {FORMULATION_CAP} {no}"
+    return f"{REPEAT_OF_FORMULATION} {no}"
 
 
 def batch_ready(no):
@@ -2221,6 +2248,10 @@ ACQUISITION_OPTIONS = ["qlognei", "qlogei", "qucb"]
 MODEL_OPTION_LABELS = {option: option for option in (
     KERNEL_OPTIONS + LENGTHSCALE_PRIOR_OPTIONS + NOISE_OPTIONS
     + ACQUISITION_OPTIONS)}
+# The lengthscale prior's own three: its "default" agrees with its noun in
+# a language that has gender, where the noise's "default" may not.
+LENGTHSCALE_PRIOR_OPTION_LABELS = {option: option
+                                   for option in LENGTHSCALE_PRIOR_OPTIONS}
 # No backticks: the dropdown beside this line shows the same words in plain
 # text, and a caption is not a code block.
 FIXED_TINY_NOISE_CAPTION = 'Use fixed_tiny only for deterministic measurements. For sensory panels, keep default unless your study requires another setting.'
@@ -2630,6 +2661,9 @@ UPLOAD_A_FILE = "Upload a file"
 # the Note box opens holding. food_bo.import_formulation defaults to the same
 # word, so a row typed in and a row read off a file read alike.
 IMPORTED_NOTE = "Made earlier"
+# The note the yogurt pilot's engine-chosen formulations carry
+# (sample_projects.ENGINE_PICK): stored in English, shown in this language.
+ENGINE_PICK_NOTE = "Engine's pick"
 ADD_THIS_FORMULATION = f"Record this {FORMULATION}"
 
 
@@ -4413,8 +4447,13 @@ def premix_sheet_title(name, total_text, need_text=""):
     return f"{line} (this Round needs {need_text})" if need_text else line
 
 
+# A pre-mix's own sheet is this and its name. Spelled once, so a workbook
+# written in either language is read back by its sheet names.
+PREMIX_SHEET_PREFIX = "Pre-mix · "
+
+
 def premix_sheet_name(name):
-    return f"Pre-mix · {name}"
+    return f"{PREMIX_SHEET_PREFIX}{name}"
 
 
 def premix_group_line(name):

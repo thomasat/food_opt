@@ -62,22 +62,26 @@ ROUND_FIELD = "batch"
 # a variable with one of these names would silently overwrite that column.
 RESERVED_VARIABLE_NAMES = {
     "Experiment", "Date", "Overall Score", "Recipe",
-    "Formulation", "Round", "Batch", "Trial", wording.OVERALL_SCORE_COLUMN, "Note",
-    # ...and as this run's language shows them (the same words in English).
-    wording.FORMULATION_CAP, wording.ROUND_CAP, wording.TRIAL_CAP, wording.NOTE,
+    "Formulation", "Round", "Batch", "Trial", "Note",
+    # ...and as either language shows them (wording.accepted): the same
+    # names are refused in English and in Spanish, so a project or an
+    # ingredients file opens the same way in both.
+    *wording.accepted("OVERALL_SCORE_COLUMN"), *wording.accepted("FORMULATION_CAP"),
+    *wording.accepted("ROUND_CAP"), *wording.accepted("TRIAL_CAP"),
+    *wording.accepted("NOTE"),
     # Both spellings of the two columns that were renamed in 0.5.0: a
     # project made before the rename may hold a variable of the old name,
     # and the new name has to be reserved from today on.
-    "Recorded", wording.DATE_RECORDED_COLUMN,
-    "Best", wording.BEST_SO_FAR_COLUMN, "Total",
+    "Recorded", *wording.accepted("DATE_RECORDED_COLUMN"),
+    "Best", *wording.accepted("BEST_SO_FAR_COLUMN"), "Total",
     # The workbook's own row labels. An ingredient named "Not scored" put an
     # amount on the row the upload reads the tick off, and the whole
     # formulation came back as a row nobody scored.
-    wording.NOT_SCORED, wording.MEASURED_COLUMN,
+    *wording.accepted("NOT_SCORED"), *wording.accepted("MEASURED_COLUMN"),
     # The properties grid's row column (spec 1.5). Its other columns are the
     # project's own property names, so a property — or an ingredient — of
     # this name would put two columns of one name on one grid.
-    wording.PROPERTIES_ROW_COLUMN,
+    *wording.accepted("PROPERTIES_ROW_COLUMN"),
 }
 
 # The batch table's own total column carries the unit it is summing —
@@ -91,7 +95,8 @@ _TOTAL_COLUMN_RE = re.compile(r"^total(\s*\(.*\))?$", re.IGNORECASE)
 # What a missing ingredient-file column is called on screen. The file may
 # head its columns Min and Max, or Lowest and Highest; the boxes on the screen
 # say Lowest and Highest, so that is what any message about them says.
-_FILE_COLUMNS = {'Name': 'Name', 'Min': 'Lowest', 'Max': 'Highest'}
+_FILE_COLUMNS = {'Name': wording.NAME_LABEL, 'Min': wording.LOWEST_LABEL,
+                 'Max': wording.HIGHEST_LABEL}
 
 
 # The what-is-it-trying column is headed with the best formulation's number,
@@ -111,6 +116,78 @@ def is_reserved_name(name):
     return (name.lower() in {r.lower() for r in RESERVED_VARIABLE_NAMES}
             or bool(_TOTAL_COLUMN_RE.match(name))
             or bool(_COMPARED_COLUMN_RE.match(name)))
+
+
+# ------------------------------------------------------------------ #
+# The notes the app writes itself (spec 2026-11-30-spanish-desktop §6). A
+# project file keeps them in English whatever the language, so it reads the
+# same in both; they are shown in this run's words. Each is the whole note,
+# or the note's start: "Not scored · burner failed", "Engine's pick 6.1"
+# (a number may follow the numbered ones), "Actual amounts · Not scored · x".
+# ------------------------------------------------------------------ #
+_NOTE_MARKERS = ("NOT_SCORED", "IMPORTED_NOTE", "OWN_FORMULATION_NOTE",
+                 "AMOUNTS_AS_WEIGHED", "EDITED_FORMULATION", "ENGINE_PICK_NOTE",
+                 "REPEAT_OF_FORMULATION")
+_NUMBERED_NOTES = ("ENGINE_PICK_NOTE", "REPEAT_OF_FORMULATION")
+_NOTE_JOIN = " · "
+
+
+def _swap_note(text, pairs):
+    """`text` with the marker it starts with swapped, by `pairs` of (from,
+    to, numbered); what follows a ` · ` is swapped the same way."""
+    for source, target, numbered in pairs:
+        number = r"(\s[0-9]+(?:[.][0-9]+)?)?" if numbered else "()"
+        match = re.fullmatch(re.escape(source) + number + "(?:" + re.escape(_NOTE_JOIN)
+                             + "(.*))?", text, re.DOTALL)
+        if match:
+            rest = match.group(2)
+            return (target + (match.group(1) or "")
+                    + ("" if rest is None else _NOTE_JOIN + _swap_note(rest, pairs)))
+    return text
+
+
+def display_note(stored):
+    """A stored note as this run shows it: the app's own English notes
+    (Not scored, Made earlier, Engine's pick, …) in this language. Other
+    text — anything the bench typed — passes through. English: the same."""
+    if not isinstance(stored, str) or not stored or wording.LANGUAGE == "en":
+        return stored
+    pairs = [(getattr(wording.EN, name), getattr(wording, name),
+              name in _NUMBERED_NOTES) for name in _NOTE_MARKERS]
+    return _swap_note(stored, pairs)
+
+
+def stored_note(shown):
+    """A note as a project file keeps it: the app's own notes, written in
+    either language, in English (the reverse of display_note). Every place
+    a note is stored goes through this, so a note typed, prefilled or read
+    off a workbook in Spanish is kept as English is."""
+    if not isinstance(shown, str) or not shown:
+        return shown
+    pairs = [(word, getattr(wording.EN, name), name in _NUMBERED_NOTES)
+             for name in _NOTE_MARKERS for word in wording.accepted(name)
+             if word != getattr(wording.EN, name)]
+    return _swap_note(shown, pairs) if pairs else shown
+
+
+def either_language(name):
+    """Every item of the word list `name` (a tuple of words) as either
+    language writes it: a unit typed "points" in English is still a word
+    for a score in Spanish, and a file's "fill to total" still reads."""
+    return {word for words in wording.accepted(name) for word in words}
+
+
+def file_number(value):
+    """A number cell of a file brought back: float(value), as it always
+    was; in Spanish a text cell written with a decimal comma ("7,5") too
+    (wording.parse_number). Raises what float() raises for anything else."""
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        number = wording.parse_number(value) if isinstance(value, str) else None
+        if number is None:
+            raise
+        return number
 
 
 # ------------------------------------------------------------------ #
@@ -656,6 +733,13 @@ def unit_after_number(unit):
     return "" if unit.startswith("/") else unit
 
 
+def _per_unit_text(value, per):
+    """'2.5 g fat per 100 g': four significant figures, then the project's
+    own per-amount words. The decimal mark is this language's on the number
+    only: the unit is the user's text and is never rewritten."""
+    return f"{wording.decimal_mark(f'{value:.4g}')} {per}"
+
+
 def label_with_unit(name, unit):
     """'Firmness (/10)' — the one place a "/"-style unit is written. Every
     other unit rides after its number, so the label stays bare ('Firmness',
@@ -750,7 +834,7 @@ def scale_outside_message(name, value, low, high, unit):
     a "/"-style unit, or one that is a word for a score ('score', 'points'),
     is left off: '12 score' does not read."""
     unit = unit_after_number(unit)
-    if unit.strip().lower() in wording.SCORE_WORD_UNITS:
+    if unit.strip().lower() in either_language("SCORE_WORD_UNITS"):
         unit = ""
     reach = (wording.num(float(low)) if float(low) == float(high)
              else f"{wording.num(float(low))}–{wording.num(float(high))}")
@@ -877,7 +961,7 @@ def _file_formula(row, present=True):
     e2e fixes B1, review I9): "Fill to total" in any case was refused as
     "Start a calculation with =." Anything else is the cell as typed."""
     text = _file_text(row, wording.FORMULA_LABEL, present)
-    if text.lower() in wording.FILL_TO_TOTAL_IMPORT_ALIASES:
+    if text.lower() in either_language("FILL_TO_TOTAL_IMPORT_ALIASES"):
         return f"= {wording.REST_TOKEN}"
     return text
 
@@ -909,7 +993,7 @@ def _file_range(row):
     out = []
     for column in ('Min', 'Max'):
         try:
-            out.append(float(_file_text(row, column)))
+            out.append(file_number(_file_text(row, column)))
         except (TypeError, ValueError):
             return 0.0, 0.0
     return out[0], out[1]
@@ -936,7 +1020,7 @@ def _file_fill_limits(name, row):
     for column in ('Min', 'Max'):
         text = _file_text(row, column)
         try:
-            value = float(text) if text else None
+            value = file_number(text) if text else None
         except (TypeError, ValueError):
             value = None
         out.append(value if value is None or math.isfinite(value) else None)
@@ -1038,7 +1122,7 @@ def _made_as_cell(row):
     was written. `bought in` is the word the select shows for a row that is
     not a pre-mix, and a file may leave the cell empty for the same thing."""
     text = _text_cell(row, wording.MADE_AS_LABEL)
-    if text.strip().lower() in {wording.PREMIX_MADE_AS_BOUGHT_IN.lower(), wording.OLD_SINGLE_MODE}:
+    if text.strip().lower() in {*(w.lower() for w in wording.accepted("PREMIX_MADE_AS_BOUGHT_IN")), wording.OLD_SINGLE_MODE}:
         return ""
     return text
 
@@ -1613,6 +1697,12 @@ def frame_workbook(sheets):
     return buffer.getvalue()
 
 
+_TEMPLATE_HEADERS = ("NAME_LABEL", "LOWEST_LABEL", "HIGHEST_LABEL", "UNIT_LABEL",
+                     "TYPE_LABEL", "FORMULA_LABEL", "PART_OF_LABEL",
+                     "MADE_AS_LABEL", "PREMIX_SHARE_LABEL", "PREMIX_LABEL",
+                     "BASELINE_LABEL", "VENDOR_LABEL", "SKU_LABEL")
+
+
 def ingredients_template_workbook(path):
     """The ingredients template as a workbook: the column headers and ONE
     example row, in the shape the uploader reads back. One file to fill in
@@ -1626,6 +1716,13 @@ def ingredients_template_workbook(path):
                                             "Formula": wording.FORMULA_LABEL,
                                             wording.OLD_COMPOSITION_LABEL: wording.PREMIX_SHARE_LABEL,
                                             wording.OLD_MADE_AS_LABEL: wording.MADE_AS_LABEL})
+    # The shipped file is headed in English; the template goes out in this
+    # run's words (Nombre, Mínimo, … in Spanish). The other columns are the
+    # file's own property names, user data, and stay as written.
+    frame = frame.rename(columns={
+        word: getattr(wording, name)
+        for name in _TEMPLATE_HEADERS for word in wording.accepted(name)[1:]
+        if getattr(wording, name) not in frame})
     # A file written before the column was renamed still reads (the loader
     # accepts both spellings; so does the template it hands out).
     if wording.PREMIX_LABEL in frame and wording.PART_OF_LABEL not in frame:
@@ -2262,18 +2359,27 @@ class FoodOptimizer:
         # by hand carries either. The headings are wording's, so the two
         # spellings are worked out from them rather than written down here
         # a second time and left to drift.
-        for label in (wording.PART_OF_LABEL, wording.MADE_AS_LABEL,
-                      wording.PREMIX_SHARE_LABEL):
-            canonical[label.lower()] = label
-            canonical[label.lower().replace("-", "")] = label
+        for name in ("PART_OF_LABEL", "MADE_AS_LABEL", "PREMIX_SHARE_LABEL"):
+            label = getattr(wording, name)
+            for word in wording.accepted(name):
+                canonical.setdefault(word.lower(), label)
+                canonical.setdefault(word.lower().replace("-", ""), label)
         # The column was headed `Pre-mix` before this wave; a file written
         # then still reads.
         canonical[wording.OLD_MADE_AS_LABEL.lower()] = wording.MADE_AS_LABEL
         canonical[wording.OLD_COMPOSITION_LABEL] = wording.PREMIX_SHARE_LABEL
         canonical[wording.OLD_COMPOSITION_LABEL_UNHYPHENATED] = wording.PREMIX_SHARE_LABEL
-        canonical[wording.PREMIX_LABEL.lower()] = wording.PART_OF_LABEL
-        canonical[wording.PREMIX_LABEL.lower().replace("-", "")] = (
-            wording.PART_OF_LABEL)
+        for word in wording.accepted("PREMIX_LABEL"):
+            canonical.setdefault(word.lower(), wording.PART_OF_LABEL)
+            canonical.setdefault(word.lower().replace("-", ""), wording.PART_OF_LABEL)
+        # The headers either language writes (spec 2026-11-30-spanish-desktop
+        # §7): Nombre, Mínimo, Máximo, … read as Name, Lowest, Highest, ….
+        for name, key in (("NAME_LABEL", 'Name'), ("LOWEST_LABEL", 'Min'),
+                          ("HIGHEST_LABEL", 'Max'), ("TYPE_LABEL", 'Type'),
+                          ("UNIT_LABEL", 'Unit'),
+                          ("FORMULA_LABEL", wording.FORMULA_LABEL)):
+            for word in wording.accepted(name):
+                canonical.setdefault(word.lower(), key)
         df = df.rename(columns={
             c: canonical[c.strip().lower()]
             for c in df.columns if c.strip().lower() in canonical
@@ -2371,7 +2477,7 @@ class FoodOptimizer:
             made_as = _file_text(row, wording.MADE_AS_LABEL,
                                  present[wording.MADE_AS_LABEL])
             if (made_as.strip().lower()
-                    in {wording.PREMIX_MADE_AS_BOUGHT_IN.lower(), wording.OLD_SINGLE_MODE}):
+                    in {*(w.lower() for w in wording.accepted("PREMIX_MADE_AS_BOUGHT_IN")), wording.OLD_SINGLE_MODE}):
                 made_as = ""
             if made_as and group:
                 raise ValueError(wording.file_row_premix_in_premix(row_no,
@@ -2390,7 +2496,7 @@ class FoodOptimizer:
             props = {}
             for col in prop_cols:
                 try:
-                    value = float(row[col])
+                    value = file_number(row[col])
                 except (ValueError, TypeError):
                     continue
                 if not pd.isna(value):
@@ -2481,13 +2587,13 @@ class FoodOptimizer:
         else:
             _refuse_file_limits(name, row)
             try:
-                min_val, max_val = float(row['Min']), float(row['Max'])
+                min_val, max_val = file_number(row['Min']), file_number(row['Max'])
             except (ValueError, TypeError):
                 typed = []
                 for column, label in (('Min', wording.LOWEST_LABEL),
                                       ('Max', wording.HIGHEST_LABEL)):
                     try:
-                        float(row[column])
+                        file_number(row[column])
                     except (ValueError, TypeError):
                         typed.append((label, _file_text(row, column)))
                 raise ValueError(wording.file_amounts_not_numbers(name,
@@ -3860,7 +3966,7 @@ class FoodOptimizer:
             # Persona fixes: a row with a note of its own says where it came
             # from ('Pilot batch 6.1 · EGBO'), not "Your own formulation".
             return prefix + wording.compared_with_cell(
-                wording.own_source(note),
+                wording.own_source(display_note(note)),
                 self.vs_best_text(recipe, scale_to=scale_to, max_changes=max_changes))
         kind = self.suggestion_kind(recipe)
         changes = ("" if kind == wording.SUGGESTION_SPREAD
@@ -4355,7 +4461,7 @@ class FoodOptimizer:
                 if self.is_set_aside(i)
                 else wording.waiting_for(number_list(self.waiting_on(i))))
             row[wording.DATE_RECORDED_COLUMN] = local_date(ts)
-            row[wording.NOTE] = self.notes_history[i] if i < len(self.notes_history) else ""
+            row[wording.NOTE] = display_note(self.notes_history[i]) if i < len(self.notes_history) else ""
             if include_amounts:
                 row.update(self._amount_columns(self._recorded_recipe(i)))
             rows.append(row)
@@ -4377,7 +4483,7 @@ class FoodOptimizer:
                 row[self._measurement_column(obj)] = None
             row[wording.OVERALL_SCORE_COLUMN] = ""
             row[wording.DATE_RECORDED_COLUMN] = ""
-            row[wording.NOTE] = s.get('note') or wording.NOT_SCORED
+            row[wording.NOTE] = display_note(s.get('note')) or wording.NOT_SCORED
             if include_amounts:
                 row.update(self._amount_columns(s.get('recipe', {})))
             rows.append(row)
@@ -4461,7 +4567,7 @@ class FoodOptimizer:
                 item[self._amount_column(var['name'])] = round(float(
                     recipe.get(var['name'], 0.0)), 2)
             if noted:
-                item[wording.NOTE] = row.get('note', "")
+                item[wording.NOTE] = display_note(row.get('note', ""))
             if trying is not None:
                 # The stored amounts, with the table's own total handed on:
                 # the changes are then between two numbers the screen shows.
@@ -4523,8 +4629,12 @@ class FoodOptimizer:
         rows = self._batch_rows(batch)
         numbers = [r['formulation'] for r in rows]
         norm = {str(c).strip().lower(): c for c in df.columns}
-        if "formulation" in norm:
-            key_col, legacy = norm["formulation"], False
+        # The Formulation column as either language heads it.
+        headed = next((norm[w.lower()] for w in ("formulation",
+                                                 *wording.accepted("FORMULATION_CAP"))
+                       if w.lower() in norm), None)
+        if headed is not None:
+            key_col, legacy = headed, False
         elif "recipe" in norm:
             key_col, legacy = norm["recipe"], True
         elif "experiment" in norm:
@@ -4543,7 +4653,8 @@ class FoodOptimizer:
                 number_list(missing), len(missing)))
         note_col = next((norm[n.lower()] for n in wording.accepted("NOTE")
                          if n.lower() in norm), None)
-        skipped_col = norm.get(wording.NOT_SCORED.lower())
+        skipped_col = next((norm[n.lower()] for n in wording.accepted("NOT_SCORED")
+                            if n.lower() in norm), None)
         if len(df) == 0:
             raise ValueError(wording.SHEET_HAS_NO_ROWS)
         in_batch = number_list(numbers)
@@ -4581,6 +4692,8 @@ class FoodOptimizer:
                     note = str(raw_note).strip()
             if int(number) in weighed:
                 note = wording.amounts_as_weighed_note(note)
+            # As a project keeps it: the app's own words in English.
+            note = stored_note(note)
             if skipped_col is not None and _is_ticked(sheet_row[skipped_col]):
                 # The box was ticked on the sheet: no result to read, and
                 # nothing wrong with the row.
@@ -4594,7 +4707,7 @@ class FoodOptimizer:
                         or str(val).strip() == ""):
                     continue
                 try:
-                    val = float(val)
+                    val = file_number(val)
                 except (TypeError, ValueError):
                     raise ValueError(
                         wording.formulation_value_not_a_number(number, name,
@@ -4759,7 +4872,9 @@ class FoodOptimizer:
         book.save(buffer)
         return buffer.getvalue()
 
-    def _premix_sheet_names(self, numbers, summary_name=None):
+    def _premix_sheet_names(self, numbers, summary_name=None, prefix=None):
+        """{pre-mix: its sheet name}. `prefix` names them as another
+        language does (workbook_flow.in_this_language); else this run's."""
         reserved = {str(summary_name or wording.batch_sheet_name(
             self.pending_batch_no)).lower()}
         reserved.update(wording.formulation_sheet_name(n).lower() for n in numbers)
@@ -4767,7 +4882,8 @@ class FoodOptimizer:
         for name in self.premix_grid_order():
             if self.premixes[name]['mode'] != PREMIX_PORTIONED:
                 continue
-            base = re.sub(r'[\\/*?:\[\]]', '-', wording.premix_sheet_name(name))
+            base = re.sub(r'[\\/*?:\[\]]', '-', wording.premix_sheet_name(name)
+                          if prefix is None else prefix + name)
             base = base.strip("'")[:31].rstrip("'")
             title, suffix = base, 1
             while title.lower() in reserved:
@@ -5196,7 +5312,7 @@ class FoodOptimizer:
         r += 1
         _write_cell(sheet, r, 1, wording.NOTE)
         for j, row in enumerate(rows):
-            _write_in_cell(sheet, r, column(j), row.get('note') or None,
+            _write_in_cell(sheet, r, column(j), display_note(row.get('note')) or None,
                            wrap=True)
         r += 1
         _write_cell(sheet, r, 1, wording.SUMMARY_TICK_NOTE)
@@ -5435,7 +5551,7 @@ class FoodOptimizer:
         _write_in_cell(sheet, r, 4, wording.TICK_BOX)
         r += 1
         _write_cell(sheet, r, 2, wording.NOTE)
-        note = str(row.get('note') or "").strip()
+        note = display_note(str(row.get('note') or "").strip())
         # ONE box, merged across the columns beside the label and two lines
         # high. Two unmerged cells side by side asked the bench which of
         # them to write in, and neither was wide enough for a sentence.
@@ -5512,7 +5628,8 @@ class FoodOptimizer:
         # workbook the app hands out, or the Round sheet of a printed pack.
         # `wanted` is the sheet the reader below is handed, which for the
         # Results layout is one the uploaded file does not have.
-        compact = wording.OVERVIEW_SHEET in as_uploaded.sheetnames
+        compact = any(title in as_uploaded.sheetnames
+                      for title in wording.accepted("OVERVIEW_SHEET"))
         written_on = wording.RESULTS_SHEET if compact else wanted
         try:
             book = pd.ExcelFile(source)
@@ -5541,7 +5658,7 @@ class FoodOptimizer:
                         continue
                     if not was_blank and str(previous).strip() != str(value).strip():
                         try:
-                            same = float(previous) == float(value)
+                            same = file_number(previous) == file_number(value)
                         except (TypeError, ValueError):
                             same = False
                         if not same:
@@ -5554,11 +5671,11 @@ class FoodOptimizer:
                     continue
                 grid = book.parse(title, header=None).values.tolist()
                 header = next((i for i, row in enumerate(grid)
-                               if row and str(row[0]).strip() == wording.PART_LABEL), None)
+                               if row and str(row[0]).strip() in wording.accepted("PART_LABEL")), None)
                 if header is None:
                     continue
                 column = next((c for c, value in enumerate(grid[header])
-                               if str(value).strip() == wording.LOT_COLUMN), None)
+                               if str(value).strip() in wording.accepted("LOT_COLUMN")), None)
                 if column is None:
                     continue
                 known = {p['name'] for p in self.premix_parts(group, self.pending_batch_no)}
@@ -5609,7 +5726,7 @@ class FoodOptimizer:
                     if cell.value is None or cell.protection.locked:
                         continue
                     value = str(cell.value).strip()
-                    if not value or value in (wording.TICK_BOX, wording.MADE_BY_FOOTER):
+                    if not value or value in (wording.TICK_BOX, *wording.accepted("MADE_BY_FOOTER")):
                         continue
                     label = next((str(c.value).strip() for c in cells[:cell.column - 1]
                                   if c.value is not None), cell.coordinate)
@@ -5643,7 +5760,7 @@ class FoodOptimizer:
         if header is None:
             return {}
         column = next((c for c, cell in enumerate(grid[header])
-                       if str(cell).strip() == wording.LOT_COLUMN), None)
+                       if str(cell).strip() in wording.accepted("LOT_COLUMN")), None)
         if column is None:
             return {}
         wanted = {}
@@ -5672,8 +5789,8 @@ class FoodOptimizer:
                 # A portioned pre-mix's Lot cell is a pointer at the page
                 # that makes it, printed by the app and locked; it is not a
                 # lot somebody wrote down.
-                if str(value).strip() in (wording.PREMIX_LOT_ON_ITS_PAGE,
-                                          wording.PREMIX_LOT_ON_PREPARATION,
+                if str(value).strip() in (*wording.accepted("PREMIX_LOT_ON_ITS_PAGE"),
+                                          *wording.accepted("PREMIX_LOT_ON_PREPARATION"),
                                           "see its page"):
                     continue
                 lots[name] = str(value).strip()
@@ -5706,8 +5823,13 @@ class FoodOptimizer:
             name_labels += [label.replace(f" · {wording.WORKED_OUT}", f" · {wording.OLD_CALCULATED_LABEL}") for label in name_labels]
             for label in name_labels:
                 labels[str(label).strip().lower()] = var['name']
-        headers = {self._actual_column_head().strip().lower(),
-                   wording.ACTUAL_COLUMN.strip().lower()}
+        # 'Actual (g)', or bare: as either language heads the column.
+        unit = self.one_amount_unit()
+        headers = {self._actual_column_head().strip().lower()}
+        for word in wording.accepted("ACTUAL_COLUMN"):
+            headers.add(word.strip().lower())
+            if unit:
+                headers.add(f"{word} ({unit})".strip().lower())
         out = {}
         for number in numbers:
             name = wording.formulation_sheet_name(number)
@@ -5727,7 +5849,7 @@ class FoodOptimizer:
                 if variable is None or value is None:
                     continue
                 try:
-                    amount = float(value)
+                    amount = file_number(value)
                 except (TypeError, ValueError):
                     raise ValueError(wording.workbook_actual_not_a_number(
                         number, variable))
@@ -5787,7 +5909,7 @@ class FoodOptimizer:
         about the bowl under a formulation with no result to hold it.
         """
         written = None if note is None else str(note).strip()
-        if written and written == str(prefill or "").strip():
+        if written and stored_note(written) == stored_note(str(prefill or "").strip()):
             written = ""        # the app's own note, printed and handed back
         if all(value is None for value in measured.values()) and not _is_ticked(ticked):
             if written:
@@ -5847,8 +5969,9 @@ class FoodOptimizer:
         # kinds of sheet; `Measured` is what the summary sheet said before
         # the two were brought into line, and a workbook downloaded then is
         # still on somebody's bench.
-        headings = {wording.MEASUREMENTS_SHEET_HEADING.lower(),
-                    wording.MEASURED_COLUMN.lower()}
+        headings = {word.lower() for name in ("MEASUREMENTS_SHEET_HEADING",
+                                              "MEASURED_COLUMN")
+                    for word in wording.accepted(name)}
         heading = next((i for i in range(len(lowered) - 1, -1, -1)
                         if lowered[i] in headings), None)
         # Where the write-in block's FIRST measurement sits, which is not
@@ -5859,8 +5982,9 @@ class FoodOptimizer:
         # Juiciness's label and its 8.0 came back as Firmness's 5.5,
         # silently. A sheet written before either row existed has neither,
         # so each is skipped only when it is there.
-        skippable = {wording.SHEET_WRITE_IN_NOTE.lower(),
-                     wording.MEASUREMENT_COLUMN.lower()}
+        skippable = {word.lower() for name in ("SHEET_WRITE_IN_NOTE",
+                                               "MEASUREMENT_COLUMN")
+                     for word in wording.accepted(name)}
         first_measurement = None
         if heading is not None:
             first_measurement = heading + 1
@@ -5876,6 +6000,13 @@ class FoodOptimizer:
                      str(obj['name']).strip().lower()}
             index = next((i for i in range(len(lowered) - 1, -1, -1)
                           if lowered[i] in names), None)
+            if index is None and first_measurement is not None:
+                # Written in the other language: the measurement's own label,
+                # then the goal in that language's words ('Firmness (N) ·
+                # Target 6 N'). Inside the write-in block only.
+                index = next((i for i in range(len(lowered) - 1, first_measurement - 1, -1)
+                              if lowered[i].split(wording.SHEET_GOAL_SEPARATOR.lower())[0]
+                              in names), None)
             if index is None and first_measurement is not None:
                 # The label was retyped on the sheet; inside the write-in
                 # block the measurements are still in importance order.
@@ -5922,9 +6053,9 @@ class FoodOptimizer:
             return fallback
 
         not_scored_row = under_the_measurements(
-            (wording.NOT_SCORED_CHECKBOX_SHEET, wording.NOT_SCORED),
+            (*wording.accepted("NOT_SCORED_CHECKBOX_SHEET"), *wording.accepted("NOT_SCORED")),
             last_row + 1)
-        note_row = under_the_measurements((wording.NOTE,), last_row + 2)
+        note_row = under_the_measurements(wording.accepted("NOTE"), last_row + 2)
 
         # What the app printed in each Note cell, so a sheet handed straight
         # back is not read as a technician's own note.
@@ -5976,9 +6107,9 @@ class FoodOptimizer:
                 written = self._cell(row, 3)
                 if label in measurement_names:
                     measured[measurement_names[label]] = written
-                elif label == wording.NOT_SCORED_CHECKBOX_SHEET.lower():
+                elif label in {w.lower() for w in wording.accepted("NOT_SCORED_CHECKBOX_SHEET")}:
                     ticked = written
-                elif label == wording.NOTE.lower():
+                elif label in {w.lower() for w in wording.accepted("NOTE")}:
                     # Two cells on this row: the app's own note, printed
                     # beside the label, and the box the bench writes in.
                     # What the bench wrote wins — the printed one says what
@@ -5996,7 +6127,7 @@ class FoodOptimizer:
         """The number out of a `Formulation 4` column header, or None for
         any other column (the `%` columns pandas names %, %.1, %.2 included)."""
         match = re.fullmatch(
-            "(?:" + re.escape(wording.FORMULATION_CAP) + "|" + re.escape(wording.TRIAL_CAP) + r")\s+(\d+)(\.\d+)?",
+            "(?:" + "|".join(re.escape(w) for w in (*wording.accepted("FORMULATION_CAP"), *wording.accepted("TRIAL_CAP"))) + r")\s+(\d+)(\.\d+)?",
             str(column).strip())
         return int(match.group(1)) if match else None
 
@@ -6032,7 +6163,7 @@ class FoodOptimizer:
             for obj in objs:
                 row[self._measurement_column(obj)] = results.get(obj['name'])
             row[wording.NOT_SCORED] = wording.TICKED_BOX if self.is_set_aside(i) else ""
-            row[wording.NOTE] = self.notes_history[i] if i < len(self.notes_history) else ""
+            row[wording.NOTE] = display_note(self.notes_history[i]) if i < len(self.notes_history) else ""
             rows.append(row)
         for left_out in self.skipped:
             batch = left_out.get(ROUND_FIELD)
@@ -6049,7 +6180,7 @@ class FoodOptimizer:
             for obj in objs:
                 row[self._measurement_column(obj)] = None
             row[wording.NOT_SCORED] = wording.TICKED_BOX
-            row[wording.NOTE] = left_out.get('note') or wording.NOT_SCORED
+            row[wording.NOTE] = display_note(left_out.get('note')) or wording.NOT_SCORED
             rows.append(row)
         columns = ([wording.FORMULATION_CAP, wording.ROUND_CAP,
                     wording.DATE_RECORDED_COLUMN,
@@ -7941,7 +8072,7 @@ class FoodOptimizer:
         reader with a note about a formulation that had moved."""
         if index < 0 or index >= len(self.notes_history):
             raise IndexError("There is no formulation at that position.")
-        self.notes_history[index] = "" if note is None else str(note)
+        self.notes_history[index] = "" if note is None else stored_note(str(note))
         self.save()
 
     def edit_amounts(self, index, recipe_dict):
@@ -9143,7 +9274,7 @@ class FoodOptimizer:
         self.timestamps_history.append(datetime.now(timezone.utc).isoformat())
         self.formulation_ids.append(int(formulation_no))
         self.batch_history.append(None if batch_no is None else int(batch_no))
-        self.notes_history.append("" if note is None else str(note))
+        self.notes_history.append("" if note is None else stored_note(str(note)))
         self.result_drafts.pop(int(formulation_no), None)
         # The total the open batch's sheets were printed to belongs with the
         # batch number, not with the row: the amounts stored are as generated,
@@ -9231,7 +9362,7 @@ class FoodOptimizer:
         table and in the note stored with the result."""
         row = {'formulation': int(number), 'recipe': dict(recipe)}
         if note:
-            row['note'] = str(note)
+            row['note'] = stored_note(str(note))
         return row
 
     def _number_batch(self, batch):
@@ -9281,7 +9412,7 @@ class FoodOptimizer:
             return None
 
     def record_skipped(self, formulation_no, batch_no, recipe,
-                       note=wording.NOT_SCORED):
+                       note=wording.EN.NOT_SCORED):
         """Store a formulation that was generated but never scored. It keeps
         its number and amounts, and stays out of the scored history and the
         model. score_skipped() moves it into the scored history if a result
@@ -9291,7 +9422,7 @@ class FoodOptimizer:
             'formulation': int(formulation_no),
             ROUND_FIELD: None if batch_no is None else int(batch_no),
             'recipe': dict(recipe),
-            'note': str(note) if note else wording.NOT_SCORED,
+            'note': stored_note(str(note)) if note else wording.EN.NOT_SCORED,
         })
         self._retire_formulation_no(formulation_no)
         self._retire_batch_no(batch_no)
@@ -9323,7 +9454,7 @@ class FoodOptimizer:
             raise
 
     def import_formulation(self, recipe_dict, results_dict,
-                           note=wording.IMPORTED_NOTE):
+                           note=wording.EN.IMPORTED_NOTE):
         """Record a formulation made before this project existed. It draws the
         next global number, its batch stays blank (it belongs to no batch this
         project generated), and the note says where it came from.
@@ -9649,7 +9780,7 @@ class FoodOptimizer:
             if recipe != row['recipe']:
                 row.setdefault('original_recipe', dict(row['recipe']))
                 row['recipe'] = recipe
-                row['note'] = row.get('note') or wording.EDITED_FORMULATION
+                row['note'] = row.get('note') or wording.EN.EDITED_FORMULATION
                 changed = True
         if changed:
             self.storage.archive(self.project_name, "pre_edit", copy=True)
@@ -9767,6 +9898,10 @@ class FoodOptimizer:
         done = set(self.formulation_ids) | {r['formulation'] for r in self.skipped}
         available = {r['formulation'] for r in self.pending_batch or []} - done
         drafts = {n: d for n, d in drafts.items() if n in available}
+        # A draft's note is kept as every stored note is (stored_note).
+        drafts = {n: (dict(d, note=stored_note(d['note']))
+                      if isinstance(d, dict) and isinstance(d.get('note'), str) else d)
+                  for n, d in drafts.items()}
         if drafts != self.result_drafts:
             self.result_drafts = drafts
             self.save()
@@ -10721,10 +10856,10 @@ class FoodOptimizer:
         per = self.per_amount_text()
         lo, hi = self._achievable_property(metric)
         if constr['min'] is not None and hi < constr['min']:
-            return wording.limit_unreachable_above(metric, wording.decimal_mark(f"{hi:.4g} {per}"),
+            return wording.limit_unreachable_above(metric, _per_unit_text(hi, per),
                                                    lead=lead)
         if constr['max'] is not None and lo > constr['max']:
-            return wording.limit_unreachable_below(metric, wording.decimal_mark(f"{lo:.4g} {per}"),
+            return wording.limit_unreachable_below(metric, _per_unit_text(lo, per),
                                                    lead=lead)
         return None
 
@@ -11105,6 +11240,11 @@ class FoodOptimizer:
             return text
         for stored, written in PREMIX_MADE_AS.items():
             if text == written.lower():
+                return stored
+        # As the other language writes it (a file from the other language).
+        for stored, name in ((PREMIX_PORTIONED, "PREMIX_MADE_AS_PORTIONED"),
+                             (PREMIX_WEIGHED, "PREMIX_MADE_AS_WEIGHED")):
+            if text in {word.lower() for word in wording.accepted(name)}:
                 return stored
         # The words the column showed before this wave, so a file written
         # then still reads.

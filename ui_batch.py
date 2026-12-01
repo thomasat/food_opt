@@ -22,7 +22,7 @@ import streamlit as st
 import wording
 import custom_records
 import sample_projects
-from food_bo import WORKBOOK_MIME, UploadedWorkbook, uploaded_parts
+from food_bo import WORKBOOK_MIME, UploadedWorkbook, display_note, uploaded_parts
 from storage import StorageError
 from ui_helpers import read_uploaded_csv
 from ui_helpers import (
@@ -1188,7 +1188,7 @@ def own_round_caption(rows):
     its own (the default note the app types does not count); else the
     entered line that points at the notes."""
     notes = {str(r.get('note') or "").strip() for r in rows}
-    if notes - {"", wording.OWN_FORMULATION_NOTE}:
+    if notes - {"", *wording.accepted("OWN_FORMULATION_NOTE")}:
         return wording.ENTERED_ROUND_CAPTION
     return wording.ONLY_OWN_FORMULATIONS_CAPTION
 
@@ -1345,7 +1345,7 @@ def _recorded_row(opt, number, ordered):
     index = opt.index_of_formulation(number)
     skipped = next((r for r in opt.skipped if r['formulation'] == number), None)
     if skipped is not None:
-        st.caption(skipped.get('note') or wording.NOT_SCORED)
+        st.caption(display_note(skipped.get('note')) or wording.NOT_SCORED)
         return
     results = opt.results_history[index] if index is not None else {}
     line = " · ".join(
@@ -1361,7 +1361,7 @@ def _recorded_row(opt, number, ordered):
         # Named, not "partial": the row has room to say which measurement
         # nobody took, and the reader would otherwise have to go and look.
         line = wording.recorded_line_partial(line, number_list(unmeasured))
-    note = (opt.notes_history[index] if index is not None
+    note = display_note(opt.notes_history[index] if index is not None
             and index < len(opt.notes_history) else "")
     if note:
         line = wording.recorded_line_note(line, note)
@@ -1385,7 +1385,7 @@ def _record_results(opt):
             for obj in ordered:
                 st.session_state[_result_key(number, obj['name'])] = (
                     draft.get('results', {}).get(obj['name']))
-            st.session_state[f'f{number}_note'] = draft.get('note', row.get('note') or '')
+            st.session_state[f'f{number}_note'] = display_note(draft.get('note', row.get('note') or ''))
             st.session_state[f'f{number}_leave_out'] = draft.get('not_scored', False)
         st.session_state['_result_draft_seed'] = seed
     else:
@@ -1403,7 +1403,7 @@ def _record_results(opt):
                 if key not in st.session_state:
                     st.session_state[key] = draft.get('results', {}).get(obj['name'])
             if f'f{number}_note' not in st.session_state:
-                st.session_state[f'f{number}_note'] = draft.get('note', row.get('note') or '')
+                st.session_state[f'f{number}_note'] = display_note(draft.get('note', row.get('note') or ''))
             if f'f{number}_leave_out' not in st.session_state:
                 st.session_state[f'f{number}_leave_out'] = draft.get('not_scored', False)
     st.caption(wording.RECORD_RESULTS_LINE, help=wording.RECORD_RESULTS_HELP)
@@ -1452,14 +1452,14 @@ def _record_results(opt):
             st.caption(problem)
         if row.get('note'):
             # A repeat of the best formulation arrives already saying so.
-            st.session_state.setdefault(f"f{number}_note", row['note'])
+            st.session_state.setdefault(f"f{number}_note", display_note(row['note']))
         # Note and Not scored behind one "More" per formulation (spec
         # 2026-09-30 §3, audit V11): the boxes the user came to fill come
         # first. The label says what is set inside, and the fold opens when
         # Not scored is ticked or a note was typed here (review M11).
         note = str(st.session_state.get(f"f{number}_note") or "").strip()
         with st.expander(wording.more_label(skip, bool(note)),
-                         expanded=skip or note not in ("", str(row.get('note') or "").strip())):
+                         expanded=skip or note not in ("", display_note(str(row.get('note') or "").strip()))):
             # Never disabled: why a formulation was not scored is the only
             # record of what went wrong, and a Note that greys out on the
             # tick can only be typed by someone who knew to type it first.
@@ -1483,7 +1483,7 @@ def _record_results(opt):
                   for o in ordered}
         values = {name: value for name, value in values.items() if value is not None}
         note = st.session_state.get(f'f{number}_note') or ''
-        if values or note != (row.get('note') or '') or number in left_out:
+        if values or note != display_note(row.get('note') or '') or number in left_out:
             drafts[number] = dict(results=values, note=note, not_scored=number in left_out)
     opt.save_result_drafts(drafts)
     if drafts and saved_ok(opt):
@@ -1614,12 +1614,12 @@ def _upload_preview(opt, parsed, left_out, weighed=None, lots=None):
     rows = [{wording.FORMULATION_CAP: int(no),
              **{label_with_unit(o['name'], o.get('unit')):
                 results.get(o['name']) for o in ordered},
-             wording.NOT_SCORED: "", wording.NOTE: note or ""}
+             wording.NOT_SCORED: "", wording.NOTE: display_note(note) or ""}
             for no, results, note in parsed]
     rows += [{wording.FORMULATION_CAP: int(no),
               **{label_with_unit(o['name'], o.get('unit')): None
                  for o in ordered},
-              wording.NOT_SCORED: wording.TICKED_BOX, wording.NOTE: note or ""}
+              wording.NOT_SCORED: wording.TICKED_BOX, wording.NOTE: display_note(note) or ""}
              for no, note in left_out]
     if not rows:
         return

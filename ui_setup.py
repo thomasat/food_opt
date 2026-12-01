@@ -1242,7 +1242,7 @@ def _calculation_columns(rows, saved):
     """For one row of the sheet, whether each cell is in the Calculation
     column (any of its headings), by the header row read first."""
     head = rows[0] if rows else saved
-    names = {wording.FORMULA_LABEL.lower(), "rule", "formula"}
+    names = {*(w.lower() for w in wording.accepted("FORMULA_LABEL")), "rule", "formula"}
     return [str(c or "").strip().lower() in names for c in head]
 
 
@@ -2026,6 +2026,12 @@ def _option_label(option):
     return wording.MODEL_OPTION_LABELS.get(option, option)
 
 
+def _prior_label(option):
+    """A lengthscale prior option as its dropdown shows it: its words agree
+    with the prior's own noun (feminine in Spanish)."""
+    return wording.LENGTHSCALE_PRIOR_OPTION_LABELS.get(option, _option_label(option))
+
+
 def _advanced(opt):
     """The bottom tier (spec 1.5): the model settings and the two
     explanations, in one small fold at the very foot of the tab.
@@ -2063,7 +2069,7 @@ def _advanced(opt):
                                       key="bo_kernel")
                 prior = st.selectbox(wording.LENGTHSCALE_PRIOR_LABEL,
                                      wording.LENGTHSCALE_PRIOR_OPTIONS,
-                                     format_func=_option_label,
+                                     format_func=_prior_label,
                                      key="bo_prior")
             with b2:
                 noise = st.selectbox(wording.NOISE_LABEL,

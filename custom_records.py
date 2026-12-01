@@ -68,7 +68,9 @@ def add_field(opt, name, scope):
     name = str(name).strip()
     if not name or len(name) > 80 or scope not in SCOPES:
         raise ValueError(wording.CUSTOM_FIELD_INVALID)
-    if name.casefold() in {str(v).casefold() for v in wording.RECORD_FIELD_LABELS.values()}:
+    # The built-in fields' names as either language writes them.
+    if name.casefold() in {str(v).casefold() for labels in wording.accepted("RECORD_FIELD_LABELS")
+                           for v in labels.values()}:
         raise ValueError(wording.custom_field_builtin(name))
     data = copy.deepcopy(state(opt))
     if any(f['name'].casefold() == name.casefold() and f['scope'] == scope for f in data['fields']):
@@ -173,7 +175,7 @@ def append_workbook(book, opt, rows, print_pack):
     """Write both optional scopes on an existing sheet, never add a round tab."""
     if not fields(opt):
         return
-    sheet = book[wording.batch_sheet_name(opt.pending_batch_no)] if print_pack else book['Results']
+    sheet = book[wording.batch_sheet_name(opt.pending_batch_no)] if print_pack else book[wording.RESULTS_SHEET]
     r = sheet.max_row + 3
     for scope, subjects in [('formulation', [str(row['formulation']) for row in rows]),
                              ('ingredient', ingredient_names(opt, opt.pending_batch_no))]:

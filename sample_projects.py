@@ -34,7 +34,7 @@ TEMPLATE_CSV = _ROOT / "data" / "ingredients_template.csv"
 OPEN_NEXT_KEY = "_open_sample_next"
 RESET_LABEL = "sample_reset"    # the archive label Start this sample over writes
 _ROUND6 = 6                     # the pilot's Round 6, open in the shipped file
-ENGINE_PICK = "Engine's pick"   # in the Note of every Round 3-10 batch (build.note_of)
+ENGINE_PICK = wording.EN.ENGINE_PICK_NOTE   # in the Note of every Round 3-10 batch (build.note_of)
 
 # Earlier shipped states of the yogurt pilot (release-080 builds before the
 # pilot's own limits and notes, commits 7b184dc and 29b1b24; and db0d6b7,

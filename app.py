@@ -1022,6 +1022,10 @@ if opt is None:
 # calls save(), so stop the editing UI until the user opens a saved copy or
 # hard-resets (both stay available in the sidebar).
 if getattr(st.session_state.optimizer, "load_error", None):
+    # The tab a relaunch asked for belonged to this project; the landing
+    # rule below never runs for it, so the next project opened must not
+    # land on it.
+    st.session_state.pop("_relaunch_tab", None)
     st.error(st.session_state.optimizer.load_error)
     st.info(wording.project_load_error_info(
         sample=sample_projects.is_sample(st.session_state.optimizer.project_name)))

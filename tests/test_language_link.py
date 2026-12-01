@@ -94,10 +94,6 @@ def test_link_in_spanish_reads_english():
 import json, os, tempfile
 from pathlib import Path
 from streamlit.testing.v1 import AppTest
-import food_bo
-# Task 10: the welcome panel's ingredients template still raises KeyError in
-# Spanish (see test_spanish_smoke); it is not what this checks.
-food_bo.ingredients_template_workbook = lambda path: b""
 app = str(Path("app.py").resolve())
 os.chdir(tempfile.mkdtemp())
 at = AppTest.from_file(app, default_timeout=300)
@@ -125,6 +121,32 @@ def test_open_tab_on_relaunch(monkeypatch):
     assert at.session_state["_loaded_project"] == sp.ROUND6
     assert at.session_state["main_tab"] == wording.TAB_RESULTS
     assert "foodopt_tab=2" in at.sidebar.markdown[0].value
+
+
+def test_open_tab_is_dropped_when_the_project_does_not_load(monkeypatch, tmp_path):
+    """The reopened project is damaged: the page stops on its error, and
+    the relaunch's tab must not wait for the next project opened."""
+    monkeypatch.setenv("FOODOPT_LANGUAGE", "en")
+    monkeypatch.setenv("FOODOPT_OPEN_TAB", "2")
+    storage = storage_backend.LocalStorage()
+    sp.ensure(storage)
+    (tmp_path / "Broken.pkl").write_text("not a project", encoding="utf-8")
+    storage.remember_opened("Broken")
+    at = AppTest.from_file(APP_PATH, default_timeout=600)
+    at.run()
+    assert not at.exception, [e.message for e in at.exception]
+    assert at.session_state["_loaded_project"] == "Broken"
+    assert at.session_state.optimizer.load_error
+    assert "_relaunch_tab" not in at.session_state
+    # The next project opened follows the landing rule.
+    at.session_state["_loaded_project"] = sp.ROUND6
+    at.session_state["_land_on_open"] = True
+    del at.session_state["optimizer"]
+    at.run()
+    assert not at.exception, [e.message for e in at.exception]
+    opt = FoodOptimizer(sp.ROUND6, storage=storage)
+    assert at.session_state["main_tab"] == ui_helpers.landing_tab(opt)
+    assert at.session_state["main_tab"] != wording.TAB_RESULTS
 
 
 def test_without_open_tab_the_landing_rule_stands(monkeypatch):

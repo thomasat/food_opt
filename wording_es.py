@@ -247,7 +247,8 @@ __all__ = [
     "project_opened", "YOGURT_SAMPLE_NAME", "BURGER_SAMPLE_NAME",
     "sample_unreadable", "sample_opened", "batch_line_open",
     "batch_line_recorded", "GENERATE_FORMULATIONS_DISABLED", "BACK_TO_SETUP",
-    "GENERATING_SPINNER", "GENERATE_FAILED", "repeat_of_formulation",
+    "GENERATING_SPINNER", "GENERATE_FAILED", "REPEAT_OF_FORMULATION",
+    "repeat_of_formulation",
     "batch_ready", "FORMULATIONS_TO_GENERATE", "ADD_OWN_EXPANDER",
     "ADD_OWN_NO_BATCH_CAPTION", "ADD_OWN_NO_BATCH_HELP",
     "OWN_NOTE_PLACEHOLDER", "ADD_TO_THIS_BATCH", "enter_amounts_for",
@@ -352,6 +353,7 @@ __all__ = [
     "USING_DEFAULT_MODEL_SETTINGS", "KERNEL_LABEL", "LENGTHSCALE_PRIOR_LABEL",
     "NOISE_LABEL", "ACQUISITION_LABEL", "KERNEL_OPTIONS",
     "LENGTHSCALE_PRIOR_OPTIONS", "NOISE_OPTIONS", "ACQUISITION_OPTIONS", "MODEL_OPTION_LABELS",
+    "LENGTHSCALE_PRIOR_OPTION_LABELS",
     "FIXED_TINY_NOISE_CAPTION", "APPLY_EXPERT_SETTINGS_BUTTON",
     "MODEL_SETTINGS_UPDATED", "PASTE_EXPERT_SETTINGS_CHECKBOX",
     "EXPERT_SETTINGS_JSON_LABEL", "APPLY_PASTED_SETTINGS_BUTTON",
@@ -390,7 +392,7 @@ __all__ = [
     "delete_formulation_warning", "delete_formulations_warning",
     "formulation_deleted", "formulations_deleted",
     "ADD_PAST_FORMULATION_LABEL", "ADD_PAST_FORMULATION_HEADING",
-    "TYPE_IT_IN", "UPLOAD_A_FILE", "IMPORTED_NOTE", "ADD_THIS_FORMULATION",
+    "TYPE_IT_IN", "UPLOAD_A_FILE", "IMPORTED_NOTE", "ENGINE_PICK_NOTE", "ADD_THIS_FORMULATION",
     "formulation_added", "EXTRA_COLUMNS_IGNORED", "import_columns_caption",
     "import_columns_caption_empty", "UPLOAD_FORMULATIONS_FILE_LABEL",
     "missing_columns", "blank_amount_columns", "past_file_unreadable",
@@ -495,7 +497,8 @@ __all__ = [
     "HAVE_ON_HAND_HEADING", "HAVE_ON_HAND_CAPTION", "ROUND_TOTAL_COLUMN",
     "PREMIX_LOT_LABEL", "PREMIX_BLENDED_BY_LABEL", "PREMIX_BLENDED_ON_LABEL",
     "PREMIX_BLEND_TIME_LABEL", "PREMIX_LOT_ON_ITS_PAGE",
-    "premix_write_in_note", "premix_sheet_title", "premix_sheet_name",
+    "premix_write_in_note", "premix_sheet_title", "PREMIX_SHEET_PREFIX",
+    "premix_sheet_name",
     "premix_group_line", "premix_group_total_line", "workbook_lot_conflict",
     "premix_needs_parts", "RESULT_DRAFT_SAVED", "SAVE_RESULTS_HELP",
     "UPLOAD_AMOUNTS_HEADING", "UPLOAD_LOTS_HEADING", "BENCH_RECORDS_SHEET",
@@ -1200,8 +1203,11 @@ GENERATE_FAILED = ("No se han podido crear formulaciones. Pide menos o amplía "
                    f"un {LIMIT} en Configurar.")
 
 
+REPEAT_OF_FORMULATION = f"Repetición de la {FORMULATION_CAP}"
+
+
 def repeat_of_formulation(no):
-    return f"Repetición de la {FORMULATION_CAP} {no}"
+    return f"{REPEAT_OF_FORMULATION} {no}"
 
 
 def batch_ready(no):
@@ -1485,17 +1491,16 @@ def not_scored_with_note(note):
     return f"{NOT_SCORED} · {note}"
 
 
-# Stored notes may carry the English marker (older projects, English runs).
-_ES_NOT_SCORED_EN = "Not scored"
-
-
 def note_reason(note):
+    # Stored notes carry the English marker (stored values stay English).
+    import wording
+    markers = (NOT_SCORED, wording.EN.NOT_SCORED)
     text = str(note or "").strip()
-    for marker in (NOT_SCORED, _ES_NOT_SCORED_EN):
+    for marker in markers:
         prefix = f"{marker} · "
         if text.startswith(prefix):
             return text[len(prefix):].strip()
-    return "" if text in (NOT_SCORED, _ES_NOT_SCORED_EN) else text
+    return "" if text in markers else text
 
 
 def batch_recorded_flash(no):
@@ -2176,6 +2181,9 @@ MODEL_OPTION_LABELS = {
     "low": "bajo", "fixed_tiny": "mínimo fijo",
     "qlognei": "qlognei", "qlogei": "qlogei", "qucb": "qucb",
 }
+# "Escala" is feminine: the prior's own options agree with it.
+LENGTHSCALE_PRIOR_OPTION_LABELS = {"default": "predeterminada", "long": "larga",
+                                   "short": "corta"}
 FIXED_TINY_NOISE_CAPTION = (
     f"Usa «{MODEL_OPTION_LABELS['fixed_tiny']}» solo para mediciones "
     "deterministas. Para paneles sensoriales, deja "
@@ -2469,6 +2477,7 @@ ADD_PAST_FORMULATION_HEADING = "##### " + ADD_PAST_FORMULATION_LABEL
 TYPE_IT_IN = "Introducirla a mano"
 UPLOAD_A_FILE = "Subir un archivo"
 IMPORTED_NOTE = "Preparada antes"
+ENGINE_PICK_NOTE = "Elegida por el motor"
 ADD_THIS_FORMULATION = f"Registrar esta {FORMULATION}"
 
 
@@ -3583,8 +3592,11 @@ def premix_sheet_title(name, total_text, need_text=""):
     return f"{line} (esta {ROUND} necesita {need_text})" if need_text else line
 
 
+PREMIX_SHEET_PREFIX = "Premezcla · "
+
+
 def premix_sheet_name(name):
-    return f"Premezcla · {name}"
+    return f"{PREMIX_SHEET_PREFIX}{name}"
 
 
 def premix_group_line(name):

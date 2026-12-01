@@ -53,25 +53,6 @@ import wording
 
 APP = str(Path("app.py").resolve())
 
-# Task 10: the shipped ingredients template has English headers, and
-# ingredients_template_workbook orders its columns by the (now Spanish)
-# wording labels, so it raises KeyError on the welcome panel and on 1 · Set up,
-# which stops every tab after it. Until Task 10, answer that one call with an
-# empty file and report that it failed.
-_template = food_bo.ingredients_template_workbook
-template_failed = []
-
-
-def _template_or_empty(path):
-    try:
-        return _template(path)
-    except KeyError as e:
-        template_failed.append(str(e))
-        return b""
-
-
-food_bo.ingredients_template_workbook = _template_or_empty
-
 # Texts shown as an element's value; labelled elements give their label,
 # their tooltip and (for choices) their options as shown.
 SHOWN = ("markdown", "caption", "header", "subheader", "title", "text",
@@ -181,10 +162,12 @@ out["user_data"] = sorted(
     {*sample_projects.NAMES, *(v["name"] for v in opt.variables),
      *(o["name"] for o in opt.objectives), *opt.property_names,
      *(c["name"] for c in opt.quantity_constraints),
-     # The notes the sample's formulations were recorded with.
+     # The notes the sample's formulations were recorded with, stored and
+     # as shown ("Engine's pick 4.1" is shown "Elegida por el motor 4.1":
+     # 4.1 is the pilot's batch label, not a decimal).
      *(n for n in opt.notes_history if n),
+     *(food_bo.display_note(n) for n in opt.notes_history if n),
      *(s["note"] for s in opt.skipped if s.get("note"))})
-out["template_failed"] = sorted(set(template_failed))
 os.chdir(here)
 shutil.rmtree(folder, ignore_errors=True)
 print(json.dumps(out))
@@ -240,12 +223,12 @@ def _check(screens, key, tabs=True):
     assert _leaks(screen["texts"], screens["user_data"]) == []
 
 
-def test_stubs_still_needed(screens):
-    """The stub in _SCREENS stands in for a fix still to come: Task 10
-    removes the template one. When an assert here fails, that fix has
-    landed: delete its stub and its assert."""
-    assert screens["template_failed"]
-    assert all("Nombre" in e for e in screens["template_failed"])
+def test_no_stubs_left():
+    """The screens are drawn by the app as it is: the Spanish run patches
+    nothing in food_bo (Task 10 removed the last stub, the ingredients
+    template's)."""
+    assert not re.search(r"(?m)^\s*food_bo\.\w+\s*=", _SCREENS)
+    assert "setattr(food_bo" not in _SCREENS and "monkeypatch" not in _SCREENS
 
 
 SCREEN_KEYS = ("welcome", "setup", "batch", "results", "review", "restore")

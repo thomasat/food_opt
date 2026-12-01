@@ -143,7 +143,9 @@ def test_run_in_spanish_takes_code_longer_than_a_windows_command_line():
 def test_en_and_accepted():
     assert wording.EN.APP_TITLE == wording.APP_TITLE
     assert wording.EN.NOT_SCORED == "Not scored"
-    assert wording.accepted("NOT_SCORED") == ("Not scored",)
+    # Either language's file reads in either run (spec §7, Task 10).
+    assert wording.accepted("NOT_SCORED") == ("Not scored", "Sin puntuar")
+    assert wording.accepted("APP_TITLE") == ("Food Optimizer",)
     got = run_in_spanish(
         "import wording, json; "
         "wording.NOT_SCORED = 'Sin puntuar'; "

@@ -6,6 +6,7 @@ existing readers and older workbooks; new downloads contain no machine comments.
 """
 import io
 import json
+import re
 from copy import copy
 
 from openpyxl import Workbook, load_workbook
@@ -293,6 +294,105 @@ def uploaded_book(source):
     return book
 
 
+# The app's own words on a Round workbook that the readers look for: the
+# sheet names, and the labels it prints in locked cells (spec 2026-11-30-
+# spanish-desktop §7). What the bench writes in is never touched.
+_SHEET_WORDS = ("OVERVIEW_SHEET", "PREPARATION_SHEET", "RESULTS_SHEET")
+# Only words no ingredient can be called (reserved, or whole sentences): the
+# short ones an ingredient might share (Lot, Part, Actual, Measurement) are
+# matched in either language by the readers themselves (wording.accepted).
+_CELL_WORDS = ("NOT_SCORED", "NOT_SCORED_CHECKBOX_SHEET", "NOTE",
+               "MEASURED_COLUMN", "SHEET_WRITE_IN_NOTE", "PREMIX_LOT_LABEL",
+               "PREMIX_LOT_ON_ITS_PAGE", "PREMIX_LOT_ON_PREPARATION",
+               "ACTUAL_SHEET_HEADING", "INGREDIENT_OR_SETTING_COLUMN")
+# 'Formulation 4', 'Trial 4', 'Round 6': a word and a number.
+_NUMBERED_WORDS = ("FORMULATION_CAP", "TRIAL_CAP", "ROUND_CAP")
+
+
+def _other_words(names):
+    """{a word another language writes: this run's word}, for `names`."""
+    out = {}
+    for name in names:
+        here, *others = wording.accepted(name)
+        for word in others:
+            out.setdefault(word, here)
+    return out
+
+
+def _numbered(text):
+    """'Formulation 4' in this run's word ('Formulación 4'), or None."""
+    for name in _NUMBERED_WORDS:
+        here, *others = wording.accepted(name)
+        for word in others:
+            match = re.fullmatch(re.escape(word) + r"(\s+\d+(?:\.\d+)?)", text)
+            if match:
+                return here + match.group(1)
+    return None
+
+
+def _cell_in_this_language(text, words):
+    """One locked label in this run's words: a word the readers look for,
+    'Formulation 4', or a calculated row's 'Water · calculated
+    (g)'. Anything else (an ingredient's name) is left as it is."""
+    if text in words:
+        return words[text]
+    numbered = _numbered(text)
+    if numbered is not None:
+        return numbered
+    here_mark, *other_marks = wording.accepted("WORKED_OUT")
+    for word in other_marks:
+        match = re.fullmatch(r"(.+ · )" + re.escape(word) + r"( \(.*\))?", text, re.DOTALL)
+        if match:
+            return match.group(1) + here_mark + (match.group(2) or "")
+    return text
+
+
+def _premix_titles(opt):
+    """{a pre-mix sheet's name in any language: the name this run gives it}.
+    The 31-character cut falls in a different place in each language, so
+    each is worked out the way that language writes it."""
+    if opt is None:
+        return {}
+    numbers = [row['formulation'] for row in opt.pending_batch or []]
+    here = opt._premix_sheet_names(numbers)
+    out = {}
+    for prefix in wording.accepted("PREMIX_SHEET_PREFIX"):
+        for group, title in opt._premix_sheet_names(numbers, prefix=prefix).items():
+            out.setdefault(title, here[group])
+    return out
+
+
+def _title_in_this_language(title, sheets, premixes):
+    return sheets.get(title) or premixes.get(title) or _numbered(title) or title
+
+
+def in_this_language(book, opt=None):
+    """A Round workbook written in either language, its sheet names and the
+    app's own locked labels put in this run's words, so the readers find
+    them. Write-in cells (unlocked) are the bench's and stay as written; a
+    note the app prefilled there is matched by food_bo.stored_note."""
+    sheets, premixes = _other_words(_SHEET_WORDS), _premix_titles(opt)
+    words = _other_words(_CELL_WORDS)
+    for sheet in book.worksheets:
+        if sheet.title == METADATA_SHEET:
+            continue
+        title = _title_in_this_language(sheet.title, sheets, premixes)
+        if title != sheet.title and title not in book.sheetnames:
+            sheet.title = title
+        for row in sheet.iter_rows():
+            for cell in row:
+                if (isinstance(cell.value, str) and cell.protection.locked
+                        and cell.data_type == 's'):
+                    cell.value = _cell_in_this_language(cell.value, words)
+                if cell.comment and cell.comment.text.startswith(PREP):
+                    # The pre-mix page a block of Preparation came from.
+                    old = cell.comment.text[len(PREP):]
+                    new = _title_in_this_language(old, sheets, premixes)
+                    if new != old:
+                        cell.comment = Comment(PREP + new, 'Food Opt')
+    return book
+
+
 def prepare_import(source, opt, batch_no):
     """Verify issued plans, then expand compact sheets for the legacy reader."""
     if hasattr(source, 'seek'):
@@ -312,6 +412,7 @@ def prepare_import(source, opt, batch_no):
                 raise ValueError(wording.workbook_calculation_without_value(
                     title, address))
             cell.value = value
+    in_this_language(book, opt)
     marker = next((cell.comment.text[len(MARKER):] for sheet in book
                    for cell in [sheet['A1']] if cell.comment and cell.comment.text.startswith(MARKER)), None)
     if marker:
