@@ -583,7 +583,7 @@ def _copy_day(when):
         return wording.COPIES_TODAY
     if (today - made).days == 1:
         return wording.COPIES_YESTERDAY
-    return f"{when:%d %b}".lstrip("0")
+    return wording.day_month(when)
 
 
 def _safety_copy_row(when, name, reason):

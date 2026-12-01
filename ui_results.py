@@ -89,7 +89,7 @@ def _amount_rows(opt, recipe):
                wording.AMOUNT_COLUMN: amount(name, value)}
         if opt.has_ingredients():
             row[wording.RESULT_PERCENT_COLUMN] = (
-                f"{100 * value / total:.2f}" if comparable and category.get(name) != 'process'
+                wording.num(100 * value / total, 2) if comparable and category.get(name) != 'process'
                 else "" if category.get(name) == 'process' else "—")
         rows.append(row)
     return rows
@@ -296,7 +296,7 @@ BREAKDOWN_KEY = "score_breakdown"
 
 def _rating_text(value):
     """12, 4.5, 12.25: a rating as it was entered, never 12.000000."""
-    return f"{round(float(value), 2):g}"
+    return wording.num(round(float(value), 2))
 
 
 def _scales(opt):
@@ -477,8 +477,8 @@ def score_breakdown_frame(opt, index):
                       else "" if part['rating'] is None else _rating_text(part['rating'])),
             cols[2]: target,
             cols[3]: ("" if part['share_of_score'] is None
-                      else f"{round(part['share_of_score'], 1):g}"),
-            cols[4]: "" if part['points'] is None else f"{part['points']:.1f}"})
+                      else wording.num(round(part['share_of_score'], 1))),
+            cols[4]: "" if part['points'] is None else wording.num(part['points'], 1)})
         # Only the rating carries the direction; Points earned stays
         # neutral (owner, v3 final cleanup).
         if _direction(part):
@@ -486,7 +486,7 @@ def score_breakdown_frame(opt, index):
     total = sum(p['points'] for p in parts if p['points'] is not None)
     shares = sum(p['share_of_score'] for p in parts if p['share_of_score'] is not None)
     rows.append({cols[0]: wording.OVERALL_SCORE_COLUMN, cols[1]: "", cols[2]: "",
-                 cols[3]: f"{round(shares, 1):g}", cols[4]: f"{total:.1f}"})
+                 cols[3]: wording.num(round(shares, 1)), cols[4]: wording.num(total, 1)})
     common = _common_scale(opt)
     return {"frame": pd.DataFrame(rows, columns=list(cols)), "off": off, "total": total,
             "line": wording.score_point_line(None if common is None
@@ -1240,7 +1240,7 @@ def _measurement_boxes(ordered, key_of, current=None):
             # holds a bare number (answer-key read-through).
             typed[name] = st.number_input(
                 f"{entry_label(name, obj.get('unit'))} · {goal_shown(obj)}",
-                placeholder=f"{obj['min_val']:g}–{obj['max_val']:g}",
+                placeholder=f"{wording.num(obj['min_val'])}–{wording.num(obj['max_val'])}",
                 key=key_of(name))
     return typed
 
@@ -1912,6 +1912,9 @@ def _import(opt):
             if caution:
                 cautions.append(wording.row_error(position, caution))
     imported, nothing_measured, failure, reached = 0, 0, None, 0
+    # The file's Note column, in either language (the download writes this
+    # language's header).
+    note_col = next((c for c in wording.accepted("NOTE") if c in rows.columns), None)
     try:
         for position, (_, row) in enumerate(rows.iterrows(), start=1):
             reached = position
@@ -1931,8 +1934,8 @@ def _import(opt):
             # in the project into "Made earlier". A blank cell still means
             # the row came from before this project, and says so.
             note = ""
-            if "Note" in rows.columns and not pd.isna(row["Note"]):
-                note = str(row["Note"]).strip()
+            if note_col is not None and not pd.isna(row[note_col]):
+                note = str(row[note_col]).strip()
             opt.import_formulation(
                 {name: float(row[col_for[name]]) for name in variables},
                 results, note=note or wording.IMPORTED_NOTE)

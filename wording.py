@@ -89,13 +89,20 @@ FORMULATION_CAP = "Formulation"
 BATCH_SIZE_NOUN = "batch size"
 BATCH_SIZE_NAME = "Batch size"
 
-# Plain nouns handed to ui_helpers.plural(n, word) at more than one call
-# site, so the word is spelled once.
+# Plain nouns handed to plural(n, word) at more than one call site, so the
+# word is spelled once.
 INGREDIENT = "ingredient"
 PROCESS_SETTING = "process setting"
 LIMIT = "limit"
 MEASUREMENT = "measurement"
 ROW = "row"
+
+
+def plural(n, word):
+    """'1 formulation', '3 formulations' — never '1 formulation(s)'. `word`
+    is one of the nouns above (or FORMULATION): each language has its own
+    plural rule."""
+    return f"{n} {word}" if n == 1 else f"{n} {word}s"
 
 # "Note" is both a table column header (food_bo's own dataframes carry the
 # same header) and a form field label; one spelling serves both.
@@ -178,6 +185,13 @@ NEED_A_MEASUREMENT = "Add at least one measurement."
 # does not.
 YOUR_RANGE = "your range"
 ALLOWED_AMOUNTS = "its allowed amounts"
+
+
+def value_outside(value_text, what, reach_text):
+    """'Salt 2.5 g is outside its allowed amounts of 0.5 to 1.5 g.' — the
+    one out-of-bounds sentence (food_bo.outside_message); `what` names the
+    bounds, as ALLOWED_AMOUNTS does."""
+    return f"{value_text} is outside {what} of {reach_text}."
 # The half of the scaled caution that names what was exceeded. One spelling,
 # whether the line lists the ingredients or counts them.
 AMOUNTS_YOU_ALLOWED = "the amounts you allowed"
@@ -461,6 +475,16 @@ def copies_by_day(day_text):
 
 COPIES_TODAY = "Today"
 COPIES_YESTERDAY = "Yesterday"
+
+
+def day_month(moment):
+    """'12 Sep' — the day a copy or a save fell on, when it is not today."""
+    return f"{moment:%d %b}".lstrip("0")
+
+
+def date_shown(day):
+    """'2026-09-12' — a date in a table or on a printed sheet."""
+    return f"{day:%Y-%m-%d}"
 DELETE_OLD_COPIES = "Delete copies older than a week"
 
 
@@ -1344,6 +1368,12 @@ def range_text(low, high):
     return f"{float(low):g} to {float(high):g}"
 
 
+def span_text(low_text, high_text):
+    """'0.00 to 3.00 g' — two numbers already written, joined as range_text
+    joins them."""
+    return f"{low_text} to {high_text}"
+
+
 LIMIT_KEPT = (f"Formulations already made are kept. The next {ROUND_CAP} will "
              "respect this limit.")
 NO_FORMULATION_FITS_LIMIT = "No formulation you have made fits this limit."
@@ -2180,6 +2210,11 @@ KERNEL_OPTIONS = ["matern52", "matern32", "rbf", "linear", "poly2"]
 LENGTHSCALE_PRIOR_OPTIONS = ["default", "long", "short"]
 NOISE_OPTIONS = ["default", "low", "fixed_tiny"]
 ACQUISITION_OPTIONS = ["qlognei", "qlogei", "qucb"]
+# What each option reads as in its dropdown. The stored value is always the
+# id; English shows the id itself.
+MODEL_OPTION_LABELS = {option: option for option in (
+    KERNEL_OPTIONS + LENGTHSCALE_PRIOR_OPTIONS + NOISE_OPTIONS
+    + ACQUISITION_OPTIONS)}
 # No backticks: the dropdown beside this line shows the same words in plain
 # text, and a caption is not a code block.
 FIXED_TINY_NOISE_CAPTION = 'Use fixed_tiny only for deterministic measurements. For sensory panels, keep default unless your study requires another setting.'
@@ -4440,6 +4475,13 @@ COMPOSITION_ENTRY_LABEL = 'Enter ingredient amounts instead'
 COMPOSITION_PERCENTAGES = 'Percentages'
 def composition_basis_caption(basis):
     return f"Composition is expressed as percentages {basis}. Weighing amounts are calculated below."
+
+# The `basis` above: a pre-mix in a unit of mass, or in any other one unit.
+BY_MASS = "by mass"
+
+
+def shared_unit_basis(unit):
+    return f"on a shared {unit} basis"
 
 def premix_quantity_label(unit):
     return f"Pre-mix quantity to prepare ({unit})"

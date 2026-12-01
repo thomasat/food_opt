@@ -192,6 +192,8 @@ Glossary:
 | waiting (cell) / waiting for | pendiente / a la espera de |
 | workbook | libro |
 """
+import re
+
 # Shared, not language: defined in `wording` before it loads this module.
 from wording import SUPPORT_EMAIL, on_windows, num, decimal_mark  # noqa: F401
 
@@ -199,11 +201,11 @@ from wording import SUPPORT_EMAIL, on_windows, num, decimal_mark  # noqa: F401
 __all__ = [
     "ROUND", "ROUND_CAP", "FORMULATION", "FORMULATION_CAP", "BATCH_SIZE_NOUN",
     "BATCH_SIZE_NAME", "INGREDIENT", "PROCESS_SETTING", "LIMIT",
-    "MEASUREMENT", "ROW", "NOTE", "NOT_SCORED", "APP_TITLE", "STARTING_APP",
+    "MEASUREMENT", "ROW", "plural", "NOTE", "NOT_SCORED", "APP_TITLE", "STARTING_APP",
     "TAB_SETUP", "TAB_BATCH_NAME", "TAB_BATCH", "TAB_RESULTS", "COPY_KEPT",
     "NAME_RULE", "name_reserved", "name_not_allowed", "NAME_EMPTY",
     "YES_CONTINUE", "CANCEL", "NEED_A_VARIABLE", "NEED_A_MEASUREMENT",
-    "YOUR_RANGE", "ALLOWED_AMOUNTS", "AMOUNTS_YOU_ALLOWED",
+    "YOUR_RANGE", "ALLOWED_AMOUNTS", "value_outside", "AMOUNTS_YOU_ALLOWED",
     "WIDEN_RANGE_HINT", "SCORE_WORD_UNITS", "outside_scale",
     "SMALLER_TOTAL_HINT", "SMALLER_TOTAL_OR_LIMIT_HINT",
     "scaled_limit_caution", "scaled_amounts_note", "scaled_amounts_caution",
@@ -225,7 +227,7 @@ __all__ = [
     "SAVE_A_COPY", "OPEN_A_SAVED_COPY", "OPEN_SAVED_COPY_CAPTION",
     "OPEN_SAVED_COPY_HELP", "CHECK_THIS_COPY", "SAFETY_COPIES_CAPTION",
     "SAFETY_COPY_REASONS", "OPEN_SAFETY_COPY", "older_copies_fold",
-    "copies_by_day", "COPIES_TODAY", "COPIES_YESTERDAY", "DELETE_OLD_COPIES",
+    "copies_by_day", "COPIES_TODAY", "COPIES_YESTERDAY", "day_month", "date_shown", "DELETE_OLD_COPIES",
     "delete_old_copies_question", "old_copies_deleted", "NO_OLD_COPIES",
     "copy_when", "safety_copy_line", "prefilled_outside_caption",
     "copy_downloaded", "COPY_DAMAGED", "NOT_A_COPY",
@@ -277,7 +279,7 @@ __all__ = [
     "DOWNLOAD_ROUND6_RESULTS", "CHECK_THIS_FILE", "file_unreadable",
     "upload_found_caption", "SAVE_UPLOADED_RESULTS", "UPLOAD_PREVIEW_CAPTION",
     "upload_partial_flash", "KIND_INGREDIENT", "KIND_SETTING",
-    "setting_unit_hint", "GOAL_LABELS", "target_value", "range_text",
+    "setting_unit_hint", "GOAL_LABELS", "target_value", "range_text", "span_text",
     "LIMIT_KEPT", "NO_FORMULATION_FITS_LIMIT", "unscaled_tail",
     "HOW_IT_WORKS", "HOW_CLOSENESS_HEADING", "HOW_CLOSENESS",
     "VARIABLES_HEADER", "made_before_units_caption",
@@ -348,7 +350,7 @@ __all__ = [
     "EXPERT_SELECTED_OPTION", "REVERT_TO_STANDARD_BUTTON",
     "USING_DEFAULT_MODEL_SETTINGS", "KERNEL_LABEL", "LENGTHSCALE_PRIOR_LABEL",
     "NOISE_LABEL", "ACQUISITION_LABEL", "KERNEL_OPTIONS",
-    "LENGTHSCALE_PRIOR_OPTIONS", "NOISE_OPTIONS", "ACQUISITION_OPTIONS",
+    "LENGTHSCALE_PRIOR_OPTIONS", "NOISE_OPTIONS", "ACQUISITION_OPTIONS", "MODEL_OPTION_LABELS",
     "FIXED_TINY_NOISE_CAPTION", "APPLY_EXPERT_SETTINGS_BUTTON",
     "MODEL_SETTINGS_UPDATED", "PASTE_EXPERT_SETTINGS_CHECKBOX",
     "EXPERT_SETTINGS_JSON_LABEL", "APPLY_PASTED_SETTINGS_BUTTON",
@@ -502,7 +504,8 @@ __all__ = [
     "EDITABLE_TABLE_HELP", "EDITABLE_AMOUNT_HELP", "READ_ONLY_AMOUNT_HELP",
     "PRINT_PACK_CHECKBOX", "FINISH_FORMULATION_EDITS", "COMPOSITION_AMOUNTS",
     "SETUP_INTRO", "COMPOSITION_AMOUNTS_HELP", "COMPOSITION_ENTRY_LABEL",
-    "COMPOSITION_PERCENTAGES", "composition_basis_caption",
+    "COMPOSITION_PERCENTAGES", "composition_basis_caption", "BY_MASS",
+    "shared_unit_basis",
     "premix_quantity_label", "OLD_WEIGHED_MODE", "OLD_SINGLE_MODE",
     "OLD_COMPOSITION_LABEL", "OLD_COMPOSITION_LABEL_UNHYPHENATED",
     "EDIT_ONLY_PENDING", "EDIT_BALANCE_HELP", "EDITED_FORMULATION",
@@ -622,6 +625,31 @@ def _es_n(n, one, many):
     return f"{n} {one}" if n == 1 else f"{n} {many}"
 
 
+def _es_plural(word):
+    """The plural of one of our own nouns: 'formulación' → 'formulaciones',
+    'límite' → 'límites', 'luz' → 'luces', and the first word of a noun
+    with a complement ('parámetro de proceso' → 'parámetros de proceso')."""
+    head, sep, tail = word.partition(" de ")
+    if sep:
+        return _es_plural(head) + sep + tail
+    last = word[-1:].lower()
+    if last in "aeiouáéó":
+        return word + "s"
+    if last == "z":
+        return word[:-1] + "ces"
+    # A consonant takes -es, and an accent on the last syllable is no
+    # longer needed once the word has one more ('medición' → 'mediciones').
+    stressed = re.search(r"[áéíóú](?=[^aeiouáéíóú]*$)", word)
+    if stressed:
+        i = stressed.start()
+        word = word[:i] + "aeiou"["áéíóú".index(word[i])] + word[i + 1:]
+    return word + "es"
+
+
+def plural(n, word):
+    return f"{n} {word}" if n == 1 else f"{n} {_es_plural(word)}"
+
+
 def _es_join(items, word="y"):
     """'a, b y c' (or 'a, b o c' with word="o"). "y" turns to "e" before
     the i sound (i-, hi-, but not hia-/hie-/hio-/hiu-); "o" turns to "u"
@@ -695,6 +723,10 @@ NEED_A_MEASUREMENT = "Añade al menos una medición."
 
 YOUR_RANGE = "tu rango"
 ALLOWED_AMOUNTS = "sus cantidades permitidas"
+
+
+def value_outside(value_text, what, reach_text):
+    return f"{value_text} está fuera de {what} ({reach_text})."
 AMOUNTS_YOU_ALLOWED = "las cantidades que permitiste"
 # Must name the same words as LOWEST_/HIGHEST_MEASURABLE_LABEL (defined later).
 WIDEN_RANGE_HINT = (" Comprueba el valor o ajusta el Mínimo de la escala o el "
@@ -890,6 +922,18 @@ def copies_by_day(day_text):
 
 COPIES_TODAY = "Hoy"
 COPIES_YESTERDAY = "Ayer"
+
+# Spain's month abbreviations (RAE), with their full stop.
+_ES_MONTHS = ("ene.", "feb.", "mar.", "abr.", "may.", "jun.", "jul.", "ago.",
+              "sept.", "oct.", "nov.", "dic.")
+
+
+def day_month(moment):
+    return f"{moment.day} {_ES_MONTHS[moment.month - 1]}"
+
+
+def date_shown(day):
+    return f"{day:%d/%m/%Y}"
 DELETE_OLD_COPIES = "Eliminar copias de más de una semana"
 
 
@@ -1514,6 +1558,10 @@ def range_text(low, high):
     return f"{num(float(low))} a {num(float(high))}"
 
 
+def span_text(low_text, high_text):
+    return f"{low_text} a {high_text}"
+
+
 LIMIT_KEPT = (f"Las formulaciones ya preparadas se conservan. La próxima "
               f"{ROUND} respetará este límite.")
 NO_FORMULATION_FITS_LIMIT = "Ninguna formulación que hayas preparado cumple este límite."
@@ -2114,7 +2162,20 @@ KERNEL_OPTIONS = ["matern52", "matern32", "rbf", "linear", "poly2"]
 LENGTHSCALE_PRIOR_OPTIONS = ["default", "long", "short"]
 NOISE_OPTIONS = ["default", "low", "fixed_tiny"]
 ACQUISITION_OPTIONS = ["qlognei", "qlogei", "qucb"]
-FIXED_TINY_NOISE_CAPTION = 'Usa fixed_tiny solo para mediciones deterministas. Para paneles sensoriales, deja default salvo que tu estudio requiera otra configuración.'
+# What the dropdowns show; the stored value stays the id. Kernel and
+# acquisition names are the specialist's own and read the same.
+MODEL_OPTION_LABELS = {
+    "matern52": "matern52", "matern32": "matern32", "rbf": "rbf",
+    "linear": "lineal", "poly2": "poly2",
+    "default": "predeterminado", "long": "larga", "short": "corta",
+    "low": "bajo", "fixed_tiny": "mínimo fijo",
+    "qlognei": "qlognei", "qlogei": "qlogei", "qucb": "qucb",
+}
+FIXED_TINY_NOISE_CAPTION = (
+    f"Usa «{MODEL_OPTION_LABELS['fixed_tiny']}» solo para mediciones "
+    "deterministas. Para paneles sensoriales, deja "
+    f"«{MODEL_OPTION_LABELS['default']}» salvo que tu estudio requiera otra "
+    "configuración.")
 APPLY_EXPERT_SETTINGS_BUTTON = "Aplicar configuración experta"
 MODEL_SETTINGS_UPDATED = "Configuración del modelo actualizada."
 PASTE_EXPERT_SETTINGS_CHECKBOX = "O pegar la configuración experta como JSON"
@@ -3584,6 +3645,12 @@ COMPOSITION_ENTRY_LABEL = 'Introducir cantidades de ingredientes en su lugar'
 COMPOSITION_PERCENTAGES = 'Porcentajes'
 def composition_basis_caption(basis):
     return f"La composición se expresa en porcentajes {basis}. Las cantidades que hay que pesar se calculan abajo."
+
+BY_MASS = "en masa"
+
+
+def shared_unit_basis(unit):
+    return f"sobre una base común en {unit}"
 
 def premix_quantity_label(unit):
     return f"Cantidad de premezcla que preparar ({unit})"

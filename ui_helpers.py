@@ -492,8 +492,37 @@ def open_rows(opt):
 
 
 def plural(n, word):
-    """'1 formulation', '3 formulations' — never '1 formulation(s)'."""
-    return f"{n} {word}" if n == 1 else f"{n} {word}s"
+    """'1 formulation', '3 formulations' — never '1 formulation(s)'. The
+    plural rule is the language's own (wording.plural)."""
+    return wording.plural(n, word)
+
+
+def number_format(printf):
+    """A grid NumberColumn's `format`: `printf` ("%.2f") in English. In
+    Spanish "localized", because a printf format always writes a point; the
+    webview's own locale then writes "1,5" (spec §8)."""
+    return "localized" if wording.LANGUAGE == "es" else printf
+
+
+# Vega's number locale for Spain: a decimal comma and a point every three
+# digits, as the webview writes them in the grids.
+_SPANISH_CHART_LOCALE = {"number": {"decimal": ",", "thousands": ".",
+                                    "grouping": [3], "currency": ["", " €"]}}
+
+
+def localize_chart(chart):
+    """`chart` with the language's number format for its axes, tooltips and
+    format() labels. English: the same chart. Spanish: a decimal comma,
+    added beside whatever config the chart already has (Altair's own
+    configure() would replace it)."""
+    if wording.LANGUAGE != "es":
+        return chart
+    import altair as alt
+    out = chart.copy(deep=["config"])
+    if out.config is alt.Undefined:
+        out.config = alt.Config()
+    out.config["locale"] = _SPANISH_CHART_LOCALE
+    return out
 
 
 def blank_amounts_message(opt, blank):
@@ -550,7 +579,7 @@ def saved_line(saved_at):
     if saved_at.date() == now.date():
         when = f"{saved_at:%H:%M}"
     else:
-        when = saved_at.strftime("%d %b %H:%M").lstrip("0")
+        when = f"{wording.day_month(saved_at)} {saved_at:%H:%M}"
     return wording.saved_line(when)
 
 

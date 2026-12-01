@@ -9,7 +9,11 @@ the reader sees is collected:
 - the labels, tooltips and shown options of buttons, download buttons, file
   uploaders, popovers, folds and input widgets;
 - the column headers of tables, dataframes and editable grids, with their
-  column labels, tooltips and choice options.
+  column labels, tooltips and choice options, and their cells' text: a
+  styled table's cells as drawn, and every other table's text cells (number
+  cells are drawn by the webview, whose grid columns must be "localized");
+- with a saved copy waiting to replace the project, the question that counts
+  what each holds (plurals with n of 2 or more).
 
 User data is taken out first: the sample's project, ingredient, measurement,
 property and limit names are English and stay so. Then a text leaks English
@@ -37,12 +41,7 @@ STOP_WORDS = ("the", "and", "of", "your", "to", "with", "is", "are", "this",
 
 # English that reaches a Spanish screen from outside wording.py, by the whole
 # collected text it is found in, and the task that fixes it.
-KNOWN_OUTSIDE_WORDING = {
-    # food_bo.history_frame's literal "Note" column (All formulations grid).
-    "Note": "Task 10",
-    # ui_batch formats the best score with a point before wording.best_column.
-    "La mejor hasta ahora (F10 · 95.0)": "Task 9",
-}
+KNOWN_OUTSIDE_WORDING = {}
 
 _SCREENS = r'''
 import json, os, re, shutil, tempfile
@@ -73,24 +72,6 @@ def _template_or_empty(path):
 
 food_bo.ingredients_template_workbook = _template_or_empty
 
-# Task 9: history_frame names its number column with the literal
-# "Formulation", while 3 · Results looks it up as wording.FORMULATION_CAP
-# ("Formulación"): KeyError, which stops 4 · Review from being drawn. Until
-# Task 9, rename the column and report that it had to.
-_history_frame = food_bo.FoodOptimizer.history_frame
-history_renamed = []
-
-
-def _history_frame_shown(self, *args, **kwargs):
-    frame = _history_frame(self, *args, **kwargs)
-    if "Formulation" in frame.columns and wording.FORMULATION_CAP not in frame.columns:
-        history_renamed.append(True)
-        frame = frame.rename(columns={"Formulation": wording.FORMULATION_CAP})
-    return frame
-
-
-food_bo.FoodOptimizer.history_frame = _history_frame_shown
-
 # Texts shown as an element's value; labelled elements give their label,
 # their tooltip and (for choices) their options as shown.
 SHOWN = ("markdown", "caption", "header", "subheader", "title", "text",
@@ -112,6 +93,21 @@ def visible_html(body):
     return re.sub(r"<[^>]+>", " ", body)
 
 
+formats = []   # every grid number column's format, as (column, format)
+
+
+def cells(el):
+    """The text cells as the reader sees them: a styled table's cells as
+    the Styler wrote them, otherwise the cells that hold text."""
+    styler = getattr(getattr(el.proto, "arrow_data", None), "styler", None)
+    if styler is not None and styler.display_values:
+        from streamlit import dataframe_util
+        frame = dataframe_util.convert_arrow_bytes_to_pandas_df(styler.display_values)
+    else:
+        frame = el.value
+    return [v for v in frame.to_numpy().ravel().tolist() if isinstance(v, str)]
+
+
 def grid_texts(el):
     out = [str(c) for c in el.value.columns]
     config = json.loads(getattr(el.proto, "columns", "") or "{}")
@@ -120,8 +116,11 @@ def grid_texts(el):
             out = [c for c in out if c != column]
             continue
         out += [cfg.get("label"), cfg.get("help")]
-        out += [str(o) for o in (cfg.get("type_config") or {}).get("options") or []]
-    return out
+        type_config = cfg.get("type_config") or {}
+        out += [str(o) for o in type_config.get("options") or []]
+        if type_config.get("format"):
+            formats.append((cfg.get("label") or column, type_config["format"]))
+    return out + cells(el)
 
 
 def texts(at):
@@ -148,9 +147,11 @@ def texts(at):
 
 
 def screen(at):
+    formats.clear()
+    found = texts(at)
     return {"exceptions": [str(e.value) for e in at.exception],
             "tabs": [t.label for t in at.tabs],
-            "texts": texts(at)}
+            "texts": found, "formats": sorted(set(formats))}
 
 
 out = {}
@@ -166,14 +167,24 @@ for key, tab in (("setup", wording.TAB_SETUP), ("batch", wording.TAB_BATCH),
     at.session_state["main_tab"] = tab
     at.run()
     out[key] = screen(at)
+# A saved copy offered back (Manage project): the question counts what the
+# copy and the open project hold.
+copy = json.loads(sample_projects._shipped_path(sample_projects.ROUND6)
+                  .read_text(encoding="utf-8"))
+at.session_state["_restore_candidate"] = copy
+at.run()
+out["restore"] = screen(at)
+at.session_state["_restore_candidate"] = None
 # The sample's own names: user data, English in every language.
 opt = food_bo.FoodOptimizer(sample_projects.ROUND6)
 out["user_data"] = sorted(
     {*sample_projects.NAMES, *(v["name"] for v in opt.variables),
      *(o["name"] for o in opt.objectives), *opt.property_names,
-     *(c["name"] for c in opt.quantity_constraints)})
+     *(c["name"] for c in opt.quantity_constraints),
+     # The notes the sample's formulations were recorded with.
+     *(n for n in opt.notes_history if n),
+     *(s["note"] for s in opt.skipped if s.get("note"))})
 out["template_failed"] = sorted(set(template_failed))
-out["history_renamed"] = bool(history_renamed)
 os.chdir(here)
 shutil.rmtree(folder, ignore_errors=True)
 print(json.dumps(out))
@@ -230,12 +241,55 @@ def _check(screens, key, tabs=True):
 
 
 def test_stubs_still_needed(screens):
-    """The two stubs in _SCREENS stand in for fixes still to come: Task 9
-    removes the history_frame one, Task 10 the template one. When an assert
-    here fails, that fix has landed: delete its stub and its assert."""
+    """The stub in _SCREENS stands in for a fix still to come: Task 10
+    removes the template one. When an assert here fails, that fix has
+    landed: delete its stub and its assert."""
     assert screens["template_failed"]
     assert all("Nombre" in e for e in screens["template_failed"])
-    assert screens["history_renamed"] is True
+
+
+SCREEN_KEYS = ("welcome", "setup", "batch", "results", "review", "restore")
+
+
+def test_known_outside_wording_is_not_stale(screens):
+    """Every exemption is still seen on some screen: an entry whose English
+    has been fixed must be removed, or it would hide the next leak."""
+    seen = {t for key in SCREEN_KEYS for t in screens[key]["texts"]}
+    assert [t for t in KNOWN_OUTSIDE_WORDING if t not in seen] == []
+
+
+def test_grid_numbers_are_localized_in_spanish(screens):
+    """A printf format ("%.2f") always writes a point: in Spanish every grid
+    number column is "localized" (ui_helpers.number_format)."""
+    printf = [(key, column, fmt) for key in SCREEN_KEYS
+              for column, fmt in screens[key]["formats"] if "%" in fmt]
+    assert printf == []
+
+
+def test_results_numbers_in_spanish(screens):
+    """Round 6's Results show decimal commas, and no decimal point outside
+    user-typed names."""
+    texts = screens["results"]["texts"]
+    assert any(re.search(r"\d,\d", t) for t in texts)
+    user = sorted(screens["user_data"], key=len, reverse=True)
+    points = []
+    for text in texts:
+        bare = text
+        for name in user:
+            bare = _whole(name).sub(" ", bare)
+        if _POINT.search(bare):
+            points.append(text)
+    assert points == []
+
+
+def test_plurals_in_spanish(screens):
+    """The saved-copy question counts with Spanish plurals (n of 2 or more):
+    never English "s" on a Spanish noun."""
+    _check(screens, "restore")
+    texts = " ".join(screens["restore"]["texts"])
+    assert re.search(r"\b\d+ formulaciones\b", texts)
+    assert re.search(r"\b\d+ ingredientes\b", texts)
+    assert "formulacións" not in texts and "formulacions" not in texts
 
 
 def test_leak_check_sees_english():
@@ -246,7 +300,7 @@ def test_leak_check_sees_english():
                    ["Coconut cream", "Ingredient total"])
     assert {text for _, text in leaks} == {
         "Save changes", "Pulsa Save changes ya", "Abre the libro",
-        "Puntuación 95.0"}   # "Note" is in KNOWN_OUTSIDE_WORDING
+        "Puntuación 95.0", "Note"}
 
 
 def test_welcome_renders_in_spanish(screens):

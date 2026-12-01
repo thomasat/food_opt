@@ -139,7 +139,7 @@ def _preview(opt, plan, name):
             return
         low, high = opt._form_reach(opt._linear_form(name), opt._batch_size())
         unit = opt.unit_of(name)
-        st.caption(wording.calculated_range_caption(f"{low:.2f}", f"{high:.2f}", unit))
+        st.caption(wording.calculated_range_caption(wording.num(low, 2), wording.num(high, 2), unit))
 
 
 def _stage(frame, name=""):

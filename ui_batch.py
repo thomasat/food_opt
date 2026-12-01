@@ -30,7 +30,8 @@ from ui_helpers import (
     blank_amounts_message,
     best_formulation_no, bounds_caution, confirm_action, confirmation_open, flash,
     flash_waiting, fmt_setting, go_to_tab, goal_shown, clear_scale_total, entry_label,
-    join_unit, label_with_unit, number_list, open_rows, park_clear, preserve_tab_forms,
+    join_unit, label_with_unit, number_format, number_list, open_rows, park_clear,
+    preserve_tab_forms,
     readiness, saved_ok, scale_error, table_height, typed_batch_size,
     unit_after_number,
 )
@@ -834,7 +835,7 @@ def _number(opt, var, value):
     """An amount to two decimals; a setting as its dial reads (fmt_setting)."""
     if var.get('category') == 'process':
         return fmt_setting(value)
-    return f"{float(value):.2f}"
+    return wording.num(float(value), 2)
 
 
 def _as_float(value):
@@ -884,14 +885,14 @@ def round_compare(opt, scale_to=None):
             # 100 g project reads "set to 250.00 g" over its 250.00s.
             k = opt.amount_scale(scale_to)
             total_label = wording.total_row(
-                None if limit[0] is None else f"{float(limit[0]) * k:.2f}",
-                None if limit[1] is None else f"{float(limit[1]) * k:.2f}", one)
+                None if limit[0] is None else wording.num(float(limit[0]) * k, 2),
+                None if limit[1] is None else wording.num(float(limit[1]) * k, 2), one)
         else:
             total_label = wording.total_row(unit=one or "")
 
     def total_cell(recipe):
         value = opt._total_cell(recipe)
-        return CompareCell(f"{value:.2f}" if isinstance(value, (int, float)) else str(value))
+        return CompareCell(wording.num(value, 2) if isinstance(value, (int, float)) else str(value))
 
     ref = ref_total = None
     if best is not None:
@@ -899,7 +900,7 @@ def round_compare(opt, scale_to=None):
         ref = opt.scaled_recipe(made, scale_to) if scale_to is not None else made
         ref_total = insights.start_recipe(opt, best)
         score = float(opt.Y_history[best])
-        columns.append(wording.best_column(int(opt.formulation_ids[best]), f"{score:.1f}"))
+        columns.append(wording.best_column(int(opt.formulation_ids[best]), wording.num(score, 1)))
         col = []
         for v in variables:
             x = _as_float(ref.get(v['name']))
@@ -1127,7 +1128,7 @@ def _batch_table(opt, scale_to, tab_open=False, table=None):
         editable_numbers = {row["formulation"] for row in open_rows(opt)}
         # v3: amounts only; the role words are not on this screen.
         frame = frame.drop(columns=[opt.compared_with_column()], errors="ignore")
-        frame = frame[frame["Formulation"].isin(editable_numbers)].reset_index(drop=True)
+        frame = frame[frame[wording.FORMULATION_CAP].isin(editable_numbers)].reset_index(drop=True)
         independent = {opt._amount_column(v['name'], mark=True): v['name']
                        for v in opt.variables if not opt.has_formula(v)}
         columns = {c: st.column_config.NumberColumn(c, help=wording.EDITABLE_AMOUNT_HELP)
@@ -1141,13 +1142,13 @@ def _batch_table(opt, scale_to, tab_open=False, table=None):
                                disabled=[c for c in frame if c not in independent],
                                key=edit_key + "_grid", width="stretch", placeholder="")
         save, cancel = st.columns(2)
-        if save.button("Save changes", key=edit_key + "_save", type="primary"):
+        if save.button(wording.SAVE_CHANGES_BUTTON, key=edit_key + "_save", type="primary"):
             changes = {}
             for i, row in edited.iterrows():
                 values = {name: row[col] for col, name in independent.items()
                           if col in frame and row[col] != frame.loc[i, col]}
                 if values:
-                    changes[int(row["Formulation"])] = values
+                    changes[int(row[wording.FORMULATION_CAP])] = values
             try:
                 opt.edit_pending_formulations(changes)
             except (ValueError, OSError, StorageError) as exc:
@@ -1159,7 +1160,7 @@ def _batch_table(opt, scale_to, tab_open=False, table=None):
                     flash("success", wording.FORMULATIONS_SAVED_NEW_WORKBOOK)
                     preserve_tab_forms()
                     st.rerun()
-        if cancel.button("Cancel", key=edit_key + "_cancel"):
+        if cancel.button(wording.CANCEL, key=edit_key + "_cancel"):
             st.session_state[edit_key] = False
             st.session_state.pop(edit_key + "_grid", None)
             preserve_tab_forms()
@@ -1348,7 +1349,7 @@ def _recorded_row(opt, number, ordered):
     results = opt.results_history[index] if index is not None else {}
     line = " · ".join(
         join_unit(f"{label_with_unit(o['name'], o.get('unit'))} "
-                  f"{float(results[o['name']]):g}",
+                  f"{wording.num(float(results[o['name']]))}",
                   unit_after_number(o.get('unit')))
         for o in ordered if o['name'] in results
     )
@@ -1435,7 +1436,7 @@ def _record_results(opt):
                 value = st.number_input(
                     f"{entry_label(obj['name'], obj.get('unit'))} · "
                     f"{goal_shown(obj)}",
-                    placeholder=f"{obj['min_val']:g}–{obj['max_val']:g}",
+                    placeholder=f"{wording.num(obj['min_val'])}–{wording.num(obj['max_val'])}",
                     key=_result_key(number, obj['name']), disabled=skip,
                 )
                 typed += value is not None
@@ -1669,7 +1670,7 @@ def _upload_preview(opt, parsed, left_out, weighed=None, lots=None):
                         c: f'{c} ({unit})' for c in
                         (wording.AMOUNT_COLUMN, wording.ACTUAL_COLUMN)})
                 st.dataframe(frame, hide_index=True, key='upload_amounts_preview',
-                    column_config={c: st.column_config.NumberColumn(c, format='%.2f')
+                    column_config={c: st.column_config.NumberColumn(c, format=number_format('%.2f'))
                         for c in frame.columns if c not in
                         (wording.FORMULATION_CAP, wording.NAME_LABEL, wording.UNIT_LABEL)}, placeholder="")
     if lots:
@@ -1686,7 +1687,7 @@ def _blank_or_number(value):
     """
     if value is None or pd.isna(value):
         return ""
-    return f"{float(value):g}"
+    return wording.num(float(value))
 
 
 _SHEETS_DOWNLOADED = "_sheets_downloaded"

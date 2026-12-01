@@ -44,7 +44,8 @@ from ui_helpers import (
     best_move_sentence, clear_formulation_total_box, clear_grid, grid_key,
     clear_scale_total, confirm_action, confirmation_open,
     disarm, flash,
-    go_to_tab, note_premix_grids, number_list, other_confirmation, park_clear,
+    go_to_tab, note_premix_grids, number_format, number_list, other_confirmation,
+    park_clear,
     park_grid, parked_grid, plural, premix_errors_key, premix_grid_key,
     premix_save_key,
     open_rows, parked_grid_key, preserve_tab_forms, readiness, rekey_grid, reset_grids,
@@ -387,7 +388,8 @@ _PROP_ERRORS = PROP_ERRORS_KEY
 def _number_column(label, help=None, width=None):
     """Every number on these grids is an amount, and an amount is written to
     two decimal places everywhere else in the app."""
-    return st.column_config.NumberColumn(label, format="%.2f", help=help, width=width)
+    return st.column_config.NumberColumn(label, format=number_format("%.2f"),
+                                         help=help, width=width)
 
 
 def _ingredient_columns(opt, frame):
@@ -477,7 +479,7 @@ def _measurement_columns():
         wording.SHARE_COLUMN: st.column_config.NumberColumn(
             wording.SHARE_COLUMN, min_value=0.0, max_value=100.0,
             # As stored, to one decimal (D5, review M11).
-            format="%.1f", help=wording.SHARE_HELP, width=145),
+            format=number_format("%.1f"), help=wording.SHARE_HELP, width=145),
     }
 
 
@@ -991,7 +993,7 @@ def _premix_columns(opt, name):
             wording.HIGHEST_LABEL)
     else:
         columns[wording.PREMIX_SHARE_LABEL] = st.column_config.NumberColumn(
-            wording.PREMIX_SHARE_LABEL, min_value=0.0, format="%.2f")
+            wording.PREMIX_SHARE_LABEL, min_value=0.0, format=number_format("%.2f"))
     columns[wording.UNIT_LABEL] = (st.column_config.TextColumn(
         wording.UNIT_LABEL, default=opt.amount_unit or "g") if weighed else None)
     if opt.records("vendor"):
@@ -1058,7 +1060,8 @@ def _premix_grid(opt, storage, name):
         quantity = 100.0
         unit = opt.unit_of(name) or opt.amount_unit or "g"
         if portioned:
-            basis = "by mass" if unit.lower() in ("g", "kg", "mg", "oz", "lb") else f"on a shared {unit} basis"
+            basis = (wording.BY_MASS if unit.lower() in ("g", "kg", "mg", "oz", "lb")
+                     else wording.shared_unit_basis(unit))
             st.caption(wording.composition_basis_caption(basis))
             amount_entry = st.checkbox(wording.COMPOSITION_ENTRY_LABEL, key=grid + "_amount_entry")
             mode = wording.COMPOSITION_AMOUNTS if amount_entry else wording.COMPOSITION_PERCENTAGES
@@ -1077,7 +1080,8 @@ def _premix_grid(opt, storage, name):
             shares = pd.to_numeric(display[wording.PREMIX_SHARE_LABEL], errors="coerce").fillna(0)
             display[wording.PREMIX_SHARE_LABEL] = shares * quantity / (shares.sum() or 100)
             config[wording.PREMIX_SHARE_LABEL] = st.column_config.NumberColumn(
-                f"Amount ({unit})", min_value=0.0, format="%.2f")
+                f"{wording.AMOUNT_COLUMN} ({unit})", min_value=0.0,
+                format=number_format("%.2f"))
         st.caption(wording.EDITABLE_TABLE_HELP)
         edited = st.data_editor(
             display, key=grid_key(grid), num_rows="dynamic",
@@ -1090,11 +1094,13 @@ def _premix_grid(opt, storage, name):
         if portioned:
             shares = pd.to_numeric(edited[wording.PREMIX_SHARE_LABEL], errors="coerce").fillna(0)
             if shares.sum() > 0:
-                preview = pd.DataFrame({"Ingredient": edited[wording.PART_LABEL],
-                                        "Composition (%)": shares / shares.sum() * 100,
-                                        f"Amount ({unit})": shares / shares.sum() * quantity})
-                st.dataframe(preview.style.format({"Composition (%)": "{:.2f}",
-                                                  f"Amount ({unit})": "{:.2f}"}), hide_index=True, placeholder="")
+                amount = f"{wording.AMOUNT_COLUMN} ({unit})"
+                preview = pd.DataFrame({wording.PROPERTIES_ROW_COLUMN: edited[wording.PART_LABEL],
+                                        wording.PREMIX_SHARE_LABEL: shares / shares.sum() * 100,
+                                        amount: shares / shares.sum() * quantity})
+                two = lambda value: wording.num(value, 2)  # noqa: E731
+                st.dataframe(preview.style.format({wording.PREMIX_SHARE_LABEL: two,
+                                                  amount: two}), hide_index=True, placeholder="")
         slot = st.empty()
         _grid_errors(slot, premix_errors_key(name),
                      names=_row_names(edited, wording.PART_LABEL))
@@ -1119,7 +1125,7 @@ def _share_text(total):
     """A share as the app writes one: two decimals, and no trailing pair of
     zeros on a number that has none to write."""
     text = f"{float(total):.2f}".rstrip("0").rstrip(".")
-    return f"{text} %"
+    return f"{wording.decimal_mark(text)} %"
 
 
 def _save_premix(opt, storage, name, edited):
@@ -2015,6 +2021,11 @@ def _limits(opt, storage):
                           lambda i=i: opt.remove_quantity_constraint(i))
 
 
+def _option_label(option):
+    """A model option as its dropdown shows it; the value kept is the id."""
+    return wording.MODEL_OPTION_LABELS.get(option, option)
+
+
 def _advanced(opt):
     """The bottom tier (spec 1.5): the model settings and the two
     explanations, in one small fold at the very foot of the tab.
@@ -2048,15 +2059,19 @@ def _advanced(opt):
             with b1:
                 kernel = st.selectbox(wording.KERNEL_LABEL,
                                       wording.KERNEL_OPTIONS,
+                                      format_func=_option_label,
                                       key="bo_kernel")
                 prior = st.selectbox(wording.LENGTHSCALE_PRIOR_LABEL,
                                      wording.LENGTHSCALE_PRIOR_OPTIONS,
+                                     format_func=_option_label,
                                      key="bo_prior")
             with b2:
                 noise = st.selectbox(wording.NOISE_LABEL,
-                                     wording.NOISE_OPTIONS, key="bo_noise")
+                                     wording.NOISE_OPTIONS,
+                                     format_func=_option_label, key="bo_noise")
                 acq = st.selectbox(wording.ACQUISITION_LABEL,
                                    wording.ACQUISITION_OPTIONS,
+                                   format_func=_option_label,
                                    key="bo_acq")
             st.caption(wording.FIXED_TINY_NOISE_CAPTION)
             if st.button(wording.APPLY_EXPERT_SETTINGS_BUTTON, key="bo_apply"):
