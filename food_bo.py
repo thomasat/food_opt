@@ -334,6 +334,15 @@ def _is_rest_word(word):
 
 
 def _scan_formula(body, names, has_batch_size=True, lenient=False):
+    """_formula_tokens, told the kind of the token before each one: another
+    language's 'of' is that word only straight after a '%'."""
+    last = [None]
+    for token in _formula_tokens(body, names, has_batch_size, lenient, last):
+        last[0] = token[0]
+        yield token
+
+
+def _formula_tokens(body, names, has_batch_size, lenient, last):
     """The text after the Formula cell's leading '=' has been stripped, cut
     into the grammar's tokens: numbers, 'batch size', the given names
     (longest first, case-insensitive), brackets, the four operators and the
@@ -344,8 +353,12 @@ def _scan_formula(body, names, has_batch_size=True, lenient=False):
     The built-in words are read in every language the app speaks (spec
     §17). The English ones come first, exactly as they always have; another
     language's 'batch size' and 'of' yield to a row of that name, so no
-    English project's formula changes meaning (the rest is _is_rest_word's). A decimal comma is read in Spanish only: the grammar
-    gives the comma no other meaning (a name starts with a letter).
+    English project's formula changes meaning (the rest is
+    _is_rest_word's). Another language's 'of' is read only straight after
+    a '%' (`last[0]`, the kind of the token before), so a name starting
+    'De' is still named whole in a refusal. A decimal comma is read in
+    Spanish only: the grammar gives the comma no other meaning (a name
+    starts with a letter).
 
     Raises FormulaError as soon as a token cannot be placed: a character
     the grammar has no use for, a name nothing in the project wears, or
@@ -355,7 +368,7 @@ def _scan_formula(body, names, has_batch_size=True, lenient=False):
     words = _formula_words()
     ordered_names = sorted({str(nm) for nm in names}, key=len, reverse=True)
     batch_english, batch_others = words['batch']
-    of_words = (words['of'][0],) + words['of'][1]
+    of_english, of_others = words['of']
     # The words a refusal can name back: English, and this run's own.
     rest_words = {words['rest'][0], wording.REST_TOKEN}
     decimal_marks = '.,' if wording.LANGUAGE == 'es' else '.'
@@ -430,8 +443,11 @@ def _scan_formula(body, names, has_batch_size=True, lenient=False):
                 i += 1
                 continue
             # The second half of a percentage, and only ever that: a row
-            # really called 'of' is matched above, as a name.
-            word = next((w for w in of_words
+            # really called 'of' is matched above, as a name. Another
+            # language's word ('de') only where a percentage has just
+            # been written: anywhere else it starts a name ('De Cecco').
+            candidates = (of_english,) + (of_others if last[0] == '%' else ())
+            word = next((w for w in candidates
                          if lowered.startswith(w.lower(), i)
                          and _formula_word_ends(body, i + len(w))), None)
             if word is not None:

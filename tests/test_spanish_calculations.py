@@ -64,6 +64,29 @@ def test_spanish_words_typed_in_english_are_stored_english():
     assert canonical_formula("=  Tamaño de lote - Water", NAMES) == "=  batch size - Water"
 
 
+@pytest.mark.parametrize("text, named", [
+    ("= De Cecco pasta * 2", "De Cecco pasta"),
+    ("= de + Flour", "de"),
+    ("= De * 2", "De"),
+    ("= 10 % of de", "de"),
+])
+def test_a_name_starting_with_de_is_named_whole(text, named):
+    """Spanish 'de' is the percentage word only straight after '%': anywhere
+    else it starts a name, and the English refusal names that name whole,
+    exactly as before Spanish existed."""
+    with pytest.raises(FormulaError) as e:
+        parse_formula(text, NAMES, True)
+    assert str(e.value) == wording.formula_unknown_name(named)
+
+
+def test_de_after_a_percentage_still_reads():
+    assert (parse_formula("= 10 % de Flour", NAMES, True)
+            == food_bo.LinearForm(terms={"Flour": 0.1}))
+    assert (parse_formula("= 10% de tamaño de lote", NAMES, True)
+            == food_bo.LinearForm(batch=0.1))
+    assert canonical_formula("= De Cecco pasta * 2") == "= De Cecco pasta * 2"
+
+
 def test_english_still_refuses_a_decimal_comma():
     with pytest.raises(FormulaError) as e:
         parse_formula("= 1,5 % of batch size", NAMES, True)
@@ -168,6 +191,15 @@ out["parse_rest"] = [parse_formula(t, NAMES, True).rest
 out["parse_comma"] = parse_formula("= 1,5 % de tamaño de lote", NAMES, True).batch
 out["parse_point"] = parse_formula("= 1.5 % of batch size", NAMES, True).batch
 out["parse_half"] = parse_formula("= 0,5 * Flour", NAMES, True).terms
+out["refusals"] = []
+for text in ("= De Cecco pasta * 2", "= de + Flour"):
+    try:
+        parse_formula(text, NAMES, True)
+        out["refusals"].append(None)
+    except FormulaError as e:
+        out["refusals"].append(str(e))
+out["unknown"] = [wording.formula_unknown_name(n) for n in ("De Cecco pasta", "de")]
+out["shown_de_name"] = display_formula("= De Cecco pasta * 2 + 10 % of Flour")
 
 opt = FoodOptimizer("calc", robust=False)
 opt.add_ingredient("Flour", 10, 90, unit="g")
@@ -256,6 +288,13 @@ def test_decimal_comma_in_formula(spanish):
     assert spanish["parse_comma"] == pytest.approx(0.015)
     assert spanish["stored_comma"] == "= 1.5 % of batch size"
     assert spanish["parse_half"] == {"Flour": 0.5}
+
+
+def test_a_name_starting_with_de_is_named_whole_in_spanish(spanish):
+    assert spanish["refusals"] == spanish["unknown"]
+    assert spanish["unknown"][0] == ("No hay ningún ingrediente llamado "
+                                     "De Cecco pasta; comprueba cómo se escribe.")
+    assert spanish["shown_de_name"] == "= De Cecco pasta * 2 + 10 % de Flour"
 
 
 def test_user_name_containing_rest_untouched_in_spanish(spanish):
