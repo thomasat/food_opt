@@ -218,6 +218,7 @@ def _selected_formulation(opt):
 
     chosen = st.selectbox(wording.for_project(opt, wording.RESULT_VIEW_LABEL), options,
                           format_func=labels.__getitem__, key=key,
+                          placeholder=wording.CHOOSE_AN_OPTION_PLACEHOLDER,
                           help=wording.for_project(opt, wording.RESULT_VIEW_HELP))
     return best_no if chosen in (None, BEST_CHOICE) else chosen
 
@@ -582,7 +583,8 @@ def _score_breakdown(opt, table):
         number = st.selectbox(
             wording.for_project(opt, wording.SCORE_WORKED_OUT_PICK), sorted(scored),
             format_func=lambda n: wording.for_project(
-                opt, wording.result_view_option(n, rounds.get(n))), key=key)
+                opt, wording.result_view_option(n, rounds.get(n))),
+            placeholder=wording.CHOOSE_AN_OPTION_PLACEHOLDER, key=key)
         index = opt.index_of_formulation(number)
         if index is None:
             return
@@ -1051,6 +1053,7 @@ def _all_formulations(opt, said_partial=False):
         # The three options are a protocol with food_bo.history_frame, which
         # compares them verbatim; both modules read the one list in wording.
         order = st.selectbox(wording.SORT_LABEL, wording.SORT_OPTIONS,
+                             placeholder=wording.CHOOSE_AN_OPTION_PLACEHOLDER,
                              key="results_order")
     with o2:
         show_amounts = st.toggle(wording.SHOW_AMOUNTS_TOGGLE, key="show_amounts")

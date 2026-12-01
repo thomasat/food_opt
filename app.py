@@ -805,6 +805,7 @@ with st.sidebar:
             st.session_state["project_select"] = (
                 _active if _active in existing_projects else existing_projects[0])
         selected = st.selectbox(wording.OPEN_PROJECT_LABEL, existing_projects,
+                                placeholder=wording.CHOOSE_AN_OPTION_PLACEHOLDER,
                                 key="project_select")
         # The one sidebar control that ever lights up, and only while it would
         # do something: choosing a project in the box does not open it.

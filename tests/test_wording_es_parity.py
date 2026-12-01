@@ -248,7 +248,7 @@ LABEL_LENGTH_ALLOWED = {
 
 def _label_names():
     return [n for n in _translated()
-            if (n.endswith(("_LABEL", "_BUTTON")) or n.startswith("TAB_"))
+            if (n.endswith(("_LABEL", "_BUTTON")) or n.startswith(("TAB_", "REVIEW_KEY_")))
             and isinstance(wording.EN.__dict__[n], str)]
 
 
@@ -258,9 +258,10 @@ def _too_long(name):
 
 def test_spanish_label_lengths():
     """Review Focus 5, the wording part: a Spanish label much longer than
-    the English crowds its button, tab or field. Each *_LABEL, *_BUTTON and
-    TAB_* text is at most 1.3 x its English length + 4 characters, or
-    allowed above. (The installer's part lives in
+    the English crowds its button, tab or field. Each *_LABEL, *_BUTTON,
+    TAB_* and REVIEW_KEY_* (a chart key's entry: a key wider than its chart
+    is cut at the edge, Mac walk-through D2) text is at most 1.3 x its
+    English length + 4 characters, or allowed above. (The installer's part lives in
     tests/test_windows_installer.py.)"""
     names = _label_names()
     assert len(names) > 100

@@ -1046,9 +1046,9 @@ def targets_chart(opt, view):
         if "" in ways:
             entries.append((wording.REVIEW_KEY_ON, blue, "circle"))
         if "above" in ways:
-            entries.append((wording.ABOVE_TARGET, direction_colour("above"), "circle"))
+            entries.append((wording.REVIEW_KEY_ABOVE, direction_colour("above"), "circle"))
         if "below" in ways:
-            entries.append((wording.BELOW_TARGET, direction_colour("below"), "circle"))
+            entries.append((wording.REVIEW_KEY_BELOW, direction_colour("below"), "circle"))
     if any(r["target"] is None for r in rows):
         entries.append((wording.REVIEW_KEY_NO_TARGET, grey, "circle"))
     # S5: three to a row; in one row "Best, no target" was cut to "Best, no t".

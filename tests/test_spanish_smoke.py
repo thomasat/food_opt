@@ -7,7 +7,8 @@ the reader sees is collected:
 - markdown, captions, headers, plain text, html (its visible text), tab
   labels and info / success / warning / error bodies;
 - the labels, tooltips and shown options of buttons, download buttons, file
-  uploaders, popovers, folds and input widgets;
+  uploaders, popovers, folds and input widgets, and the input widgets'
+  placeholders (a picker with none shows Streamlit's English default);
 - the column headers of tables, dataframes and editable grids, with their
   column labels, tooltips and choice options, and their cells' text: a
   styled table's cells as drawn, and every other table's text cells (number
@@ -104,6 +105,21 @@ def grid_texts(el):
     return out + cells(el)
 
 
+def placeholder(el, kind):
+    """The placeholder the webview draws: the widget's own, or for a picker
+    with none, the English default Streamlit 1.55's frontend writes in its
+    place (getSelectPlaceholder), which no language setting reaches."""
+    own = getattr(el.proto, "placeholder", "")
+    if own or kind not in ("selectbox", "multiselect"):
+        return own
+    many, new = kind == "multiselect", el.proto.accept_new_options
+    if not el.proto.options:
+        return ("Add options" if many else "Add an option") if new else "No options to select"
+    if new:
+        return "Choose or add options" if many else "Choose or add an option"
+    return "Choose options" if many else "Choose an option"
+
+
 def texts(at):
     out = []
     for kind in SHOWN:
@@ -111,7 +127,7 @@ def texts(at):
             out += [el.value, getattr(el, "help", None)]
     for kind in LABELLED:
         for el in at.get(kind):
-            out += [el.label, getattr(el, "help", None)]
+            out += [el.label, getattr(el, "help", None), placeholder(el, kind)]
             out += [str(o) for o in (getattr(el, "options", None) or [])]
     for kind in ("dataframe", "table"):
         for el in at.get(kind):
@@ -299,6 +315,24 @@ def test_plurals_in_spanish(screens):
     assert re.search(r"\b\d+ formulaciones\b", texts)
     assert re.search(r"\b\d+ ingredientes\b", texts)
     assert "formulacións" not in texts and "formulacions" not in texts
+
+
+def test_every_picker_names_its_placeholder():
+    """A select box or multiselect without placeholder= shows Streamlit's
+    English default ("Choose options", Mac walk-through D1). The smoke run
+    does not draw every picker (the calculation editor, the expert
+    settings), so the source is read as well."""
+    import ast
+    from pathlib import Path
+    root = Path(__file__).parent.parent
+    files = [root / "app.py", root / "calculation_editor.py",
+             root / "custom_records.py", *sorted(root.glob("ui_*.py"))]
+    bare = [f"{f.name}:{node.lineno}" for f in files
+            for node in ast.walk(ast.parse(f.read_text(encoding="utf-8")))
+            if isinstance(node, ast.Call)
+            and getattr(node.func, "attr", None) in ("selectbox", "multiselect")
+            and "placeholder" not in {k.arg for k in node.keywords}]
+    assert bare == []
 
 
 def test_leak_check_sees_english():

@@ -206,6 +206,7 @@ def open_editor(opt, frame):
         return
     index = st.selectbox(wording.KIND_INGREDIENT, eligible,
                          format_func=lambda i: str(frame.at[i, wording.NAME_LABEL]),
+                         placeholder=wording.CHOOSE_AN_OPTION_PLACEHOLDER,
                          key=f'calculation_row_{opt.project_name}')
     row = frame.loc[index]
     name = str(row[wording.NAME_LABEL])

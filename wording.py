@@ -431,6 +431,13 @@ ALSO_RECORD_HELP = ("These options add entry fields in the app or "
                     "own fields for each formulation or each ingredient. "
                     "Saved values are retained when an option is "
                     "turned off.")
+# A picker with no placeholder of its own shows Streamlit's, which no
+# language setting reaches ("Choose options" in a Spanish run, Mac walk-
+# through D1). Every select box and multiselect passes one of these, or a
+# placeholder of its own; the English is Streamlit 1.55's default, word for
+# word, so English screens are unchanged.
+CHOOSE_OPTIONS_PLACEHOLDER = "Choose options"
+CHOOSE_AN_OPTION_PLACEHOLDER = "Choose an option"
 RECORD_FIELD_LABELS = {
     'vendor': "Vendor",
     'sku': "SKU",
@@ -5482,6 +5489,12 @@ def review_targets_axis(label, low, high):
 REVIEW_KEY_TARGET = "Target"
 REVIEW_KEY_ON = "Best, on target"
 REVIEW_KEY_NO_TARGET = "Best, no target"
+# The strip's key names the above and below colours beside its Target entry,
+# so a language may drop the word target there. In Spanish "Por encima del
+# objetivo" ran past the chart's edge, cut to "Por encim" (Mac walk-through
+# D2). Results' caption key keeps ABOVE_TARGET and BELOW_TARGET.
+REVIEW_KEY_ABOVE = "Above target"
+REVIEW_KEY_BELOW = "Below target"
 REVIEW_HIGHER = "higher is better"
 REVIEW_LOWER = "lower is better"
 

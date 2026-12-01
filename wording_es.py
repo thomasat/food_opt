@@ -224,7 +224,8 @@ __all__ = [
     "BURGER_NO_RESULTS", "MORE_SETTINGS_EXPANDER",
     "sample_provenance_caption", "SAMPLE_PROVENANCE_CAPTION",
     "SAMPLE_PROVENANCE_HELP", "SAMPLE_PROVENANCE_HELP_ALL10", "no_such_field",
-    "ALSO_RECORD_LABEL", "ALSO_RECORD_HELP", "RECORD_FIELD_LABELS",
+    "ALSO_RECORD_LABEL", "ALSO_RECORD_HELP", "CHOOSE_OPTIONS_PLACEHOLDER",
+    "CHOOSE_AN_OPTION_PLACEHOLDER", "RECORD_FIELD_LABELS",
     "METHOD_LABEL", "METHOD_HELP", "METHOD_PLACEHOLDER", "METHOD_SAVED",
     "METHOD_CLEARED", "METHOD_SHEET_HEADING",
     "PROJECT_LOAD_ERROR_SIDEBAR_NOTE", "SAVED_COPIES_HEADING",
@@ -596,7 +597,8 @@ __all__ = [
     "REVIEW_SCORE_CAPTION", "review_score_help", "review_score_title_help",
     "review_cost_example", "review_targets_title", "REVIEW_PANEL_MEDIAN",
     "REVIEW_MEASURED", "review_targets_axis", "REVIEW_KEY_TARGET",
-    "REVIEW_KEY_ON", "REVIEW_KEY_NO_TARGET", "REVIEW_HIGHER", "REVIEW_LOWER",
+    "REVIEW_KEY_ON", "REVIEW_KEY_NO_TARGET",
+    "REVIEW_KEY_ABOVE", "REVIEW_KEY_BELOW", "REVIEW_HIGHER", "REVIEW_LOWER",
     "review_target_value", "REVIEW_TOP_COUNT", "review_top_rule",
     "review_amounts_title", "review_amounts_help", "review_amounts_linked",
     "REVIEW_ALLOWED", "review_tried", "review_top_key", "review_best_key",
@@ -876,6 +878,8 @@ ALSO_RECORD_HELP = ("Estas opciones añaden campos en la aplicación o en el "
                     "propios campos para cada formulación o cada "
                     "ingrediente. Los valores guardados se conservan al "
                     "desactivar una opción.")
+CHOOSE_OPTIONS_PLACEHOLDER = "Elige opciones"
+CHOOSE_AN_OPTION_PLACEHOLDER = "Elige una opción"
 RECORD_FIELD_LABELS = {
     'vendor': "Proveedor",
     'sku': "SKU",
@@ -4395,6 +4399,8 @@ def review_targets_axis(label, low, high):
 REVIEW_KEY_TARGET = "Objetivo"
 REVIEW_KEY_ON = "Mejor, en el objetivo"
 REVIEW_KEY_NO_TARGET = "Mejor, sin objetivo"
+REVIEW_KEY_ABOVE = "Por encima"
+REVIEW_KEY_BELOW = "Por debajo"
 REVIEW_HIGHER = "cuanto más alto, mejor"
 REVIEW_LOWER = "cuanto más bajo, mejor"
 
