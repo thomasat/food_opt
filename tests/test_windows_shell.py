@@ -141,6 +141,8 @@ def test_a_missing_start_here_says_so():
     case = case[:case.index("case MenuIds.GetHelp:")]
     assert 'Text("error.start_here_missing.title"), _messages.Text("error.start_here_missing.body")' in case, case
     assert "missing_part" not in case
+    # Spanish: the Start Here of the app's current language.
+    assert "_layout.StartHereFor(_language)" in case, case
 
 
 def _method(source: str, signature: str) -> str:
