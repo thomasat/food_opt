@@ -3027,6 +3027,10 @@ OLD_VARIABLE_BLEND_MODE = "ingredients varied separately"
 # refusal can never drift apart. On screen it is always "= rest": "the
 # balance" is the instrument the bench weighs on.
 REST_TOKEN = "rest"
+# The word between a percentage and what it is of in a Calculation cell
+# ('1.5 % of batch size'). Stored formulas keep the English words (rest,
+# batch size, of); food_bo.display_formula shows this run's.
+PERCENT_OF_WORD = "of"
 # What the same idea is called wherever a reader meets it — the grid cell,
 # the calculation editor, the printed sheet. `= rest` is the stored spelling
 # and what an older file carries; this is the only word said out loud.

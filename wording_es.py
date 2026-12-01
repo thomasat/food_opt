@@ -3,6 +3,9 @@
 When the app runs with FOODOPT_LANGUAGE=es, `wording` loads the names in
 `__all__` over its English ones, so every module keeps writing `wording.X`.
 Import `wording`, never this module: it is loaded by `wording` itself.
+(One read-only exception: food_bo._formula_words reads REST_TOKEN,
+BATCH_SIZE_NOUN and PERCENT_OF_WORD here, because a Calculation cell is
+read in both languages whatever the run's language; spec §17.)
 
 How a name is added:
 - Same name, same kind as the English: a str for a str, a list or tuple of
@@ -418,7 +421,7 @@ __all__ = [
     "CALCULATED_ROW_HAS_NO_BASELINE", "FORMULA_IN_RANGE", "WORKED_OUT",
     "CALCULATED_RANGE", "RULE_GUIDE_LABEL", "INGREDIENT_MIN_HELP",
     "INGREDIENT_MAX_HELP", "MEASUREMENT_MIN_HELP", "MEASUREMENT_MAX_HELP",
-    "OLD_VARIABLE_BLEND_MODE", "REST_TOKEN", "FILL_TO_TOTAL",
+    "OLD_VARIABLE_BLEND_MODE", "REST_TOKEN", "PERCENT_OF_WORD", "FILL_TO_TOTAL",
     "LIMIT_KIND_LABEL", "LIMIT_KIND_AT_LEAST", "LIMIT_KIND_AT_MOST",
     "LIMIT_KIND_BETWEEN", "LIMIT_KIND_EXACTLY", "LIMIT_KINDS",
     "LIMIT_WRITTEN_AS_LABEL", "LIMIT_NUMBER_NEEDED_ERROR",
@@ -2712,6 +2715,7 @@ MEASUREMENT_MAX_HELP = "Extremo superior de la escala de medición con la que se
 OLD_VARIABLE_BLEND_MODE = "ingredients varied separately"
 
 REST_TOKEN = "resto"
+PERCENT_OF_WORD = "de"
 FILL_TO_TOTAL = "Completar hasta el total"
 
 
@@ -4637,7 +4641,6 @@ def method_definitions(top="100", span="15", count=REVIEW_TOP_COUNT, once=True, 
 # OLD_VARIABLE_BLEND_MODE, OLD_MADE_AS_LABEL, OLD_CALCULATED_LABEL, OLD_CALCULATED_RANGE, PREMIX_MADE_AS_PORTIONED_WAS, OLD_VARIABLE_RATIO_MODE, OLD_WEIGHED_MODE, OLD_SINGLE_MODE, OLD_COMPOSITION_LABEL, OLD_COMPOSITION_LABEL_UNHYPHENATED — stored/read-back legacy English spellings of old files, never shown: deliberately left identical to English (needs the identical-string allow-list); readers should probably also accept the English current values (e.g. "Pre-mix: keep proportions fixed")
 # INGREDIENTS_TEMPLATE_FILE_NAME — translated file name; harmless unless something matches on it
 # LIMIT_KIND_*, PERCENT_OF_BATCH_SIZE_UNIT — compared in ui_setup within a run only
-# EXACTLY_ONE_INGREDIENT, CALCULATION_TERMS_TABLE, CALCULATION_SYNTAX_DETAILS, FORMULA_UNREADABLE — calculation examples use "1,5"/"0,5" and "% de tamaño de lote"; correct only if the Spanish parser accepts the decimal comma and "% de" (spec §17 leaves the comma to the builder). Example ingredient names translated (Harina, Almidón, Agua)
 # BLEND_OILS_EXAMPLE — keeps the sample's English row names (Fats and oils, Coconut oil, Sunflower oil) because the caption only shows when those exact stored names exist
 # composition_basis_caption — `basis` is an English literal built in ui_setup.py:1061 ("by mass" / "on a shared … basis"); needs moving into wording to translate
 # for_project — replaces Spanish phrases; relies on VARIABLES_HEADER, INGREDIENT_OR_SETTING_LABEL, AMOUNTS_TO_MAKE_IT_HEADING, KIND_SETTING from other ranges; "pesar las formulaciones" mirrors a dead English replacement
@@ -4679,7 +4682,6 @@ def method_definitions(top="100", span="15", count=REVIEW_TOP_COUNT, once=True, 
 # UNSURE: score_shown — now "98,3"; ui_results.py keeps it as text (line 983), check nothing parses it with float()
 # UNSURE: WORKBOOK_TABS_HELP — quotes the start of PRINT_PACK_CHECKBOX literally (“Incluir una página por formulación”), as English does; keep the two in step
 # UNSURE: CALCULATION_USE_FILL_BUTTON — same text as FILL_TO_TOTAL (the mode option); English differs ("Use fill to total")
-# UNSURE: CALCULATION_BATCH_SIZE_BUTTON — the editor's JS still inserts the English token 'batch size' and draws a literal " % of " (calculation_editor.py:77,94,111), not wording
 # UNSURE: _contiguous, _es_span, _es_dm — private helpers defined here; _es_span uses section A's _es_join, import_spreadsheet_formula uses section B's _cell_text
 # UNSURE: ENTERED_ROUND_CAPTION (×3), ONLY_OWN_FORMULATIONS_CAPTION (×2 here, ×1 in A) — redefined, as in English; the last one wins
 # PUBLIC NAMES: 171 (168 unique; ENTERED_ROUND_CAPTION ×3 and ONLY_OWN_FORMULATIONS_CAPTION ×2, as in English)
