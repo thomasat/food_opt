@@ -563,6 +563,13 @@ def prefilled_outside_caption(no):
             "typed.")
 
 
+def saved_copy_file_name(project, when):
+    """'burger copy 2026-09-15.json': the file Save a copy downloads. The
+    word is the reader's language; Open a saved copy reads what is inside a
+    file, never its name, so a copy saved in either language opens in both."""
+    return f"{project} copy {when:%Y-%m-%d}.json"
+
+
 def copy_downloaded(file_name):
     """'Saved as "burger copy 2026-09-15.json".'
 
@@ -995,13 +1002,16 @@ OWN_FORMULATION_KIND = f"your own {FORMULATION}"
 # The cold start has no best to compare with, so the column header names what
 # the formulations ARE spread across.
 COMPARED_WITH_ALLOWED = "Compared with the allowed amounts"
+# ...and once there is a best, the header's words before its number. A
+# constant, so the reserved names can hold it in both languages.
+COMPARED_WITH_FORMULATION = f"Compared with {FORMULATION_CAP}"
 
 
 def compared_with_column(best_no):
     """The batch table's header for the what-is-it-trying column. It names the
     formulation the changes are measured from once, at the top, so no cell
     under it has to repeat it."""
-    return f"Compared with {FORMULATION_CAP} {best_no}"
+    return f"{COMPARED_WITH_FORMULATION} {best_no}"
 
 
 # v3 (final-v3/2-make-round.png, wording.md §2): the open Round as one
@@ -5615,6 +5625,11 @@ EN = types.SimpleNamespace(**{name: value for name, value in globals().items()
                               and not isinstance(value, types.ModuleType)})
 
 # The Spanish overlay. It must stay the last statement of this file, so
-# every English name exists before wording_es loads over them.
+# every English name exists before wording_es loads over them. wording_es
+# imported first would be only half loaded here, its Spanish not yet
+# written, and the run would go on in English: that is refused out loud.
 if LANGUAGE == "es":
+    if "wording_es" in sys.modules and not hasattr(sys.modules["wording_es"], "__all__"):
+        raise ImportError("wording_es was imported before wording: import wording "
+                          "first, never wording_es (its Spanish would not load).")
     from wording_es import *  # noqa: E402,F401,F403

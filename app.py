@@ -442,8 +442,7 @@ def _saved_copies(opt):
         # would be an empty file wearing the project's name.
         st.caption(wording.COPY_UNAVAILABLE)
     else:
-        _copy_name = (f"{opt.project_name} copy "
-                      f"{datetime.now():%Y-%m-%d}.json")
+        _copy_name = wording.saved_copy_file_name(opt.project_name, datetime.now())
         st.download_button(
             wording.SAVE_A_COPY,
             data=json.dumps(opt.export_json(), indent=2),
@@ -1041,7 +1040,8 @@ if getattr(st.session_state.optimizer, "save_error", None):
     with b1:
         st.download_button(wording.SAVE_COPY_NOW,
                            data=json.dumps(_err_opt.export_json(), indent=2),
-                           file_name=f"{_err_opt.project_name} copy {datetime.now():%Y-%m-%d}.json",
+                           file_name=wording.saved_copy_file_name(_err_opt.project_name,
+                                                                    datetime.now()),
                            mime="application/json", width="stretch",
                            key="download_after_save_error")
     with b2:

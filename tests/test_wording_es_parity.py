@@ -240,6 +240,9 @@ LABEL_LENGTH_ALLOWED = {
     "SEE_EXAMPLE_SETUP_LABEL",
     # The glossary's technical term, shown only in Advanced model settings.
     "LENGTHSCALE_PRIOR_LABEL",
+    # Three characters over; the button names the whole mode, FILL_TO_TOTAL,
+    # and "Usar" tells it apart from the mode's own name (final review).
+    "CALCULATION_USE_FILL_BUTTON",
 }
 
 

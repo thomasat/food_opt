@@ -417,7 +417,7 @@
       "text": {
         "mac": "Starting the app",
         "es": {
-          "mac": "Iniciando la app"
+          "mac": "Iniciando la aplicación"
         }
       },
       "mac": "launcher.sh:status",

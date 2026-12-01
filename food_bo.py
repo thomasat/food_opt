@@ -103,10 +103,13 @@ _FILE_COLUMNS = {'Name': wording.NAME_LABEL, 'Min': wording.LOWEST_LABEL,
 # or with the allowed amounts while the cold start is still spreading them
 # out. An ingredient of either name collides with that column exactly as one
 # named 'Total (g)' collides with the total, so both headers are read off the
-# wording that writes them rather than spelled out a second time here.
+# wording that writes them rather than spelled out a second time here — in
+# both languages, as every reserved name is (wording.accepted).
 _COMPARED_COLUMN_RE = re.compile(
-    "^(" + re.escape(wording.compared_with_column("").strip()) + r"\s*\d+"
-    + "|" + re.escape(wording.COMPARED_WITH_ALLOWED) + ")$", re.IGNORECASE)
+    "^(" + "|".join(re.escape(words) + r"\s*\d+"
+                    for words in wording.accepted("COMPARED_WITH_FORMULATION"))
+    + "|" + "|".join(re.escape(words) for words in wording.accepted("COMPARED_WITH_ALLOWED"))
+    + ")$", re.IGNORECASE)
 
 
 def is_reserved_name(name):
@@ -2331,7 +2334,12 @@ class FoodOptimizer:
         name = str(name).strip()
         if not name:
             raise ValueError(wording.NAME_REQUIRED_ERROR)
-        if is_reserved_name(name):
+        # Re-adding a row the project already has is an edit, never refused
+        # for its name: a project from before Spanish may hold an
+        # ingredient named "Nota".
+        edit = any(v['name'] == name and v.get('category', 'ingredient') == category
+                   for v in self.variables)
+        if not edit and is_reserved_name(name):
             raise ValueError(_reserved_name_message(name))
         # Equal is allowed, and is how a row is FIXED: one amount, in every
         # formulation. Only Lowest ABOVE Highest is a range with nothing in
@@ -12267,7 +12275,10 @@ class FoodOptimizer:
         name = str(entry.get('name', "") or "").strip()
         if not name:
             raise ValueError(wording.NAME_REQUIRED_ERROR)
-        if is_reserved_name(name):
+        # A part the pre-mix already has keeps its name, as a row of the
+        # ingredients grid does; only a new name is refused.
+        kept = any(p['name'] == name for p in self.premixes[group]['parts'])
+        if not kept and is_reserved_name(name):
             raise ValueError(_reserved_name_message(name))
         if name.lower() == group.lower():
             raise ValueError(wording.PART_IS_ITS_OWN_PREMIX)
@@ -13279,7 +13290,12 @@ class FoodOptimizer:
         name = _text_cell(row, wording.NAME_LABEL)
         if not name:
             return None, wording.NAME_REQUIRED_ERROR
-        if is_reserved_name(name):
+        # A row keeping the name it already has is not refused: a project
+        # from before Spanish may hold an ingredient named "Nota", and its
+        # grid must still save. A new or renamed row is (as the measurement
+        # grid does).
+        kept = (var is not None or premix_was is not None) and name == row_id
+        if not kept and is_reserved_name(name):
             return None, _reserved_name_message(name)
         made_as = ""
         typed_mode = _made_as_cell(row)

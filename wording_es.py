@@ -235,7 +235,7 @@ __all__ = [
     "copies_by_day", "COPIES_TODAY", "COPIES_YESTERDAY", "day_month", "date_shown", "DELETE_OLD_COPIES",
     "delete_old_copies_question", "old_copies_deleted", "NO_OLD_COPIES",
     "copy_when", "safety_copy_line", "prefilled_outside_caption",
-    "copy_downloaded", "COPY_DAMAGED", "NOT_A_COPY",
+    "saved_copy_file_name", "copy_downloaded", "COPY_DAMAGED", "NOT_A_COPY",
     "COPY_FROM_A_NEWER_VERSION", "copy_refused", "copy_missing",
     "open_saved_copy_warning", "YES_REPLACE", "copy_apply_failed",
     "copy_reason", "copy_kept_line", "restored_flash", "MANAGE_PROJECT",
@@ -262,6 +262,7 @@ __all__ = [
     "ONLY_OWN_FORMULATIONS_CAPTION", "batch_discarded_caption", "change_text",
     "SUGGESTION_CLOSE", "SUGGESTION_BALANCED", "SUGGESTION_DIFFERENT",
     "SUGGESTION_SPREAD", "OWN_FORMULATION_KIND", "COMPARED_WITH_ALLOWED",
+    "COMPARED_WITH_FORMULATION",
     "compared_with_column", "short_no", "improve_on_caption",
     "improve_on_help", "CHOSEN_IN_PILOT", "COVER_CAPTION", "best_column",
     "best_tied_help", "LESS_TRIED", "less_tried_help", "AT_UPPER_LIMIT",
@@ -981,6 +982,10 @@ def prefilled_outside_caption(no):
             "añadirla tal como está.")
 
 
+def saved_copy_file_name(project, when):
+    return f"{project} copia {when:%Y-%m-%d}.json"
+
+
 def copy_downloaded(file_name):
     return f"Guardado como '{file_name}'."
 COPY_DAMAGED = "Esta copia está dañada y no se puede abrir."
@@ -1288,10 +1293,11 @@ SUGGESTION_SPREAD = "cubre las cantidades permitidas"
 OWN_FORMULATION_KIND = f"tu propia {FORMULATION}"
 
 COMPARED_WITH_ALLOWED = "Comparada con las cantidades permitidas"
+COMPARED_WITH_FORMULATION = f"Comparada con la {FORMULATION_CAP}"
 
 
 def compared_with_column(best_no):
-    return f"Comparada con la {FORMULATION_CAP} {best_no}"
+    return f"{COMPARED_WITH_FORMULATION} {best_no}"
 
 
 def short_no(no):
@@ -3871,7 +3877,7 @@ CALCULATION_FILL_CAPTION = (
 CALCULATION_FILL_EXAMPLE = (
     f"Ejemplo: {BATCH_SIZE_NOUN} 100 g − otros ingredientes 72 g = 28 g.")
 # FILL_TO_TOTAL is already an infinitive ("Completar hasta el total"): "Usar completar…" reads wrong.
-CALCULATION_USE_FILL_BUTTON = f"{FILL_TO_TOTAL}"
+CALCULATION_USE_FILL_BUTTON = f"Usar {FILL_TO_TOTAL.lower()}"
 CALCULATION_BATCH_SIZE_CAPTION = (
     f"El {BATCH_SIZE_NOUN} es la cantidad total de ingredientes de una "
     f"{FORMULATION}, incluido este {INGREDIENT}.")
@@ -4498,194 +4504,9 @@ def method_definitions(top="100", span="15", count=REVIEW_TOP_COUNT, once=True, 
 
 
 # ------------------------------------------------------------------ #
-# Translator notes
+# Translator notes: only what is still true; delete a line once it is not.
 # ------------------------------------------------------------------ #
-# The drafters' notes, one block per wording.py range (line numbers as
-# drafted). UNSURE lines marked stored/read-back are for Task 10, which
-# keeps stored values English and makes readers accept both languages.
-#
-# wording.py lines 71–1310:
-# NEW TERMS: english → español (one per line; unified across the four drafts; see the glossary above)
-# set-up (noun) / Set up (tab, in prose) → configuración / Configurar
-# workbook → libro
-# sheet → hoja
-# app → la aplicación
-# pilot (the yogurt pilot) → piloto (el piloto de yogur)
-# example (burger example) → ejemplo (el ejemplo de la hamburguesa)
-# tasting → cata
-# records (Preparation and records) → registros
-# record (verb, results) → registrar; Recorded → Registrada
-# trial → prueba
-# engine → motor
-# delete → eliminar
-# clear (project contents, a cell) → vaciar; Method cleared → Método borrado (a text field)
-# Start … over (sample) → reiniciar
-# Saved copies (sidebar heading) → Copias guardadas
-# Reload project → Recargar el proyecto
-# enter (a value) → introducir; type → escribir
-# allowed amounts → cantidades permitidas
-# Less-tried area → Zona menos probada
-# tied → empate / empatada
-# Vendor / SKU / Lot / Actual amounts → Proveedor / SKU / Lote / Cantidades reales
-# partly filled → rellenada(s) en parte
-# not measured → sin medir
-# waiting for → a la espera de
-# list joiner → _es_join (here; the only one in the module): "y"→"e" before i/hi, "o"→"u" before o/ho
-# UNSURE: NOT_SCORED — stored/read-back (workbook column header, note marker; ui_batch, food_bo:5574)
-# UNSURE: NOTE — stored/read-back (workbook column header food_bo:5185/5425/5788, dataframe key)
-# UNSURE: OWN_FORMULATION_NOTE — stored/read-back (saved as a row's note; ui_batch:1189 compares notes with it)
-# UNSURE: repeat_of_formulation — stored (prefills the note box, saved as the note)
-# UNSURE: not_scored_with_note — stored (note written to the project); note_reason here strips both "Sin puntuar ·" and "Not scored ·"
-# UNSURE: note_reason — reads stored notes; hard-codes the English marker in _ES_NOT_SCORED_EN (could use wording.EN.NOT_SCORED instead)
-# UNSURE: RECORD_FIELD_LABELS — read-back (custom_records:71 refuses user field names equal to these labels; should accept both languages)
-# UNSURE: METHOD_SHEET_HEADING — workbook text; check it is not read back
-# UNSURE: SAFETY_COPY_REASONS — keys are file-name suffixes (kept); values display only
-# UNSURE: SCORE_WORD_UNITS — compared with user-typed units; Spanish words replace English, so a unit "points" in an English project is no longer left off in Spanish (union of both would need a longer tuple)
-# UNSURE: WIDEN_RANGE_HINT — literal (defined before LOWEST_/HIGHEST_MEASURABLE_LABEL, as in English); its words equal those labels now — keep them pinned together
-# UNSURE: TOTAL_ROW, TOTAL_LABEL, DOES_NOT_APPLY — identical to English by nature ("Total", "—"); need IDENTICAL_OK entries in the parity test
-# UNSURE: compare_key_help — row default "ingredient" kept English: ui_batch passes internal "ingredient"/"setting"
-# UNSURE: ui_helpers.plural(n, word) appends "s": breaks "formulación"→"formulacions", "medición", "parámetro de proceso" in held_text/holds/count_text passed into this section
-# UNSURE: wording.for_project replaces English "formulations"→"trials"; the Spanish for_project (section C) handles Spanish text
-# UNSURE: _SAMPLE_PROVENANCE_FACTS — sample ingredient names (soy protein isolate, tricalcium phosphate) translated in prose; project name "Yogurt pilot - all 10 Rounds" kept English
-# PUBLIC NAMES: 245
-#
-# wording.py lines 1311–2714:
-# NEW TERMS: english → español (one per line; unified across the four drafts; see the glossary above)
-# delete → eliminar
-# record / recorded → registrar / registrada
-# made (a formulation) → preparada (from "Preparar una ronda")
-# enter (a value) → introducir ("Introduce un número."); set (a value) → indicar / fijar
-# clear (a cell) → vaciar
-# correct (a formulation) → corregir
-# discard → descartar
-# goal → meta (GOAL_LABEL = SCORE_TARGET_COLUMN = "Meta"); target → objetivo
-# overall score → puntuación global
-# share (of score, bare) → peso
-# range (Range column) → rango
-# baseline → valor base
-# vendor → proveedor
-# SKU → SKU
-# at least / at most → como mínimo / como máximo (labels, limit kinds and sentences alike)
-# finished-product limit → límite del producto terminado
-# default batch size → tamaño de lote predeterminado
-# (model) settings / recommended settings → configuración / configuración recomendada
-# advanced → avanzado
-# kernel / lengthscale prior / noise / acquisition → kernel / prior de la escala de longitud / ruido / adquisición
-# measured (column) → medido
-# off by → desviación
-# points earned → puntos obtenidos
-# higher / lower is better → cuanto más alto / más bajo, mejor
-# above / below target → por encima / por debajo del objetivo
-# panel median → mediana del panel
-# new best (tied) → nueva mejor (empate)
-# workbook → libro
-# app → la aplicación
-# row → fila
-# Status (Set-up sheet column) → Estado
-# Fixed at → Fijo en
-# Ingredient properties (fold, section C) → Propiedades de los ingredientes
-# UNSURE: NAME_LABEL, LOWEST_LABEL, HIGHEST_LABEL, UNIT_LABEL, TYPE_LABEL, BASELINE_LABEL, VENDOR_LABEL, SKU_LABEL — stored/read-back: ingredients file and Set-up sheet headers read back by food_bo
-# UNSURE: KIND_INGREDIENT, KIND_SETTING — stored/read-back: Type cell values read back (food_bo `kind == wording.KIND_SETTING`)
-# UNSURE: GOAL_LABELS (values), GOAL_LABEL, MEASUREMENT_COLUMN, SHARE_COLUMN, LOWEST_MEASURABLE_LABEL, HIGHEST_MEASURABLE_LABEL, TARGET_LABEL — stored/read-back: measurements grid/sheet values mapped back to keys
-# UNSURE: OVERALL_SCORE_COLUMN, BEST_SO_FAR_COLUMN, DATE_RECORDED_COLUMN, MEASURED_COLUMN, AMOUNT_COLUMN, STATUS_LABEL, fixed_status — stored/read-back: workbook headers; also in food_bo's reserved-name list (food_bo.py ~65–78)
-# UNSURE: PROPERTIES_ROW_COLUMN — stored/read-back + reserved name (a project may not name an ingredient/property "Ingredient"; Spanish "Ingrediente" must also be refused?)
-# UNSURE: IMPORTED_NOTE — stored/read-back: written into project files as the note of imported rows
-# UNSURE: KERNEL_OPTIONS, LENGTHSCALE_PRIOR_OPTIONS, NOISE_OPTIONS, ACQUISITION_OPTIONS — kept English on purpose (validated against stored config); byte-identical, needs allow-list; also KERNEL_LABEL "Kernel"
-# UNSURE: SORT_OPTIONS / SORT_* — matched in food_bo.history_frame(order=…); fine while both read wording, but the default arg is bound at import
-# UNSURE: saved, added, deleted — take number_list() of one or many names; "Guardado: X." form avoids agreement
-# UNSURE: rows_before_saved, loaded, imported, limit_went_with_it — detect "1 …" in the count text from ui_helpers.plural to agree in number
-# PUBLIC NAMES: 307 (English range: 307). DELETE_FORMULATIONS_HEADING, FORMULATIONS_TO_DELETE_LABEL, UPLOAD_FORMULATIONS_FILE_LABEL spell "formulaciones" literally: English builds the plural as FORMULATION + "s".
-#
-# wording.py lines 2716–4636:
-# NEW TERMS: english → español (one per line; unified across the four drafts; see the glossary above)
-# the app → la aplicación
-# workbook → libro
-# sheet (workbook) → hoja
-# grid → tabla
-# Enter (a value) → Introduce; Type → Escribe
-# delete → eliminar; clear (a cell) → vaciar
-# tick (a box) → marcar; Tick (column) → Marca
-# Lot / Lots → Lote / Lotes
-# Actual (column) → Real
-# Made by → Preparado por (make a formulation → preparar)
-# At least / At most / Between / Exactly → Como mínimo / Como máximo / Entre / Exactamente
-# Write it as → Expresar como
-# calculated (WORKED_OUT) → calculado; "is calculated" in sentences → se calcula
-# a calculation in an Excel cell → una fórmula (the app's own calculations stay "cálculo")
-# goal → meta
-# baseline → valor base
-# loosen (a limit) → relajar
-# blend → mezcla; Blend compositions → Composición de las mezclas
-# Composition (%) / make-up → Composición (%) / composición
-# Part / Part of → Parte / Parte de
-# Single ingredient → Ingrediente individual
-# Pre-mix: keep proportions fixed → Premezcla: proporciones fijas
-# Blend: vary each ingredient → Mezcla: variar cada ingrediente
-# trial (process-only project) → prueba (feminine, matches formulación)
-# bench records → registros de laboratorio
-# Additional records → Registros adicionales
-# Recorded amounts → Cantidades registradas
-# Actual amounts (note marker) → Cantidades reales
-# Edit calculation → Editar cálculo
-# Calculation help → Ayuda para cálculos
-# On target / too high / too low → En el objetivo / por encima / por debajo
-# Vendor → Proveedor
-# Round with no number → ronda (lower case); with a number → Ronda 3
-# UNSURE:
-# TICK_COLUMN, PERCENT_COLUMN, SETTINGS_SHEET_HEADING, MEASUREMENTS_SHEET_HEADING, LIMITS_SHEET_HEADING, PROPERTY_LIMITS_SHEET_HEADING — stored/read-back (workbook headings; MEASUREMENTS_SHEET_HEADING is matched in food_bo/workbook_flow)
-# SHEET_NONE, TICK_BOX, TICKED_BOX, MADE_BY_FOOTER, RECORDED_AMOUNTS — stored/read-back (cell values compared on upload; TICK_BOX/TICKED_BOX unchanged symbols)
-# ALL_FORMULATIONS_SHEET, SET_UP_SHEET, INGREDIENTS_SHEET, LOTS_SHEET, BENCH_RECORDS_SHEET, CUSTOM_RECORDS_HEADING — stored/read-back (sheet names); ALL_FORMULATIONS_SHEET no longer built from FORMULATION (plural)
-# batch_sheet_name, formulation_sheet_name, premix_sheet_name, sheet_measurement_label, worked_out_label — stored/read-back (sheet names / row labels matched on upload); "Premezcla · " is 2 chars longer than "Pre-mix · " against Excel's 31-char sheet-name limit
-# FORMULA_LABEL, PART_OF_LABEL, MADE_AS_LABEL, PREMIX_SHARE_LABEL, PART_LABEL — stored/read-back (grid columns and ingredients-file headers)
-# LOT_COLUMN, ACTUAL_COLUMN, MADE_BY_COLUMN, ROUND_TOTAL_COLUMN, PREMIX_LOT_LABEL, PREMIX_BLENDED_BY_LABEL, PREMIX_BLENDED_ON_LABEL, PREMIX_BLEND_TIME_LABEL, BENCH_RECORD_COLUMNS, CUSTOM_SCOPE_LABEL, CUSTOM_SUBJECT, CUSTOM_FIELD_NAME-related headers — stored/read-back (workbook headers)
-# WORKED_OUT, CALCULATED_RANGE, SUM_OF_ITS_PARTS — stored/read-back (range-cell placeholders compared in food_bo)
-# PREMIX_MADE_AS_BOUGHT_IN, PREMIX_MADE_AS_PORTIONED, PREMIX_MADE_AS_WEIGHED — stored/read-back (select values, ingredients file, premix_mode compared against them)
-# AMOUNTS_AS_WEIGHED, EDITED_FORMULATION — stored/read-back (written into a formulation's stored note)
-# REST_TOKEN — stored/read-back (calculation built-in word; spec §17 keeps stored formulas English)
-# OLD_VARIABLE_BLEND_MODE, OLD_MADE_AS_LABEL, OLD_CALCULATED_LABEL, OLD_CALCULATED_RANGE, PREMIX_MADE_AS_PORTIONED_WAS, OLD_VARIABLE_RATIO_MODE, OLD_WEIGHED_MODE, OLD_SINGLE_MODE, OLD_COMPOSITION_LABEL, OLD_COMPOSITION_LABEL_UNHYPHENATED — stored/read-back legacy English spellings of old files, never shown: deliberately left identical to English (needs the identical-string allow-list); readers should probably also accept the English current values (e.g. "Pre-mix: keep proportions fixed")
-# INGREDIENTS_TEMPLATE_FILE_NAME — translated file name; harmless unless something matches on it
-# LIMIT_KIND_*, PERCENT_OF_BATCH_SIZE_UNIT — compared in ui_setup within a run only
-# BLEND_OILS_EXAMPLE — keeps the sample's English row names (Fats and oils, Coconut oil, Sunflower oil) because the caption only shows when those exact stored names exist
-# composition_basis_caption — `basis` is an English literal built in ui_setup.py:1061 ("by mass" / "on a shared … basis"); needs moving into wording to translate
-# for_project — replaces Spanish phrases; relies on VARIABLES_HEADER, INGREDIENT_OR_SETTING_LABEL, AMOUNTS_TO_MAKE_IT_HEADING, KIND_SETTING from other ranges; "pesar las formulaciones" mirrors a dead English replacement
-# reserved_name_message — suggests "{name} 2" instead of an English-style "{name}s" plural
-# premix_needs_parts — names the tab "Configurar" literally where English reuses SET_UP_SHEET (the Spanish sheet is "Configuración")
-# AND_JOIN — " y " (food_bo joins with it directly, so the "e" before i/hi rule does not apply there; _es_join in section A does apply it)
-# PUBLIC NAMES: 363
-#
-# wording.py lines 4589–5462:
-# NEW TERMS: english → español (one per line; unified across the four drafts; see the glossary above)
-# the app → la aplicación
-# workbook → libro (Round workbook → libro de la ronda)
-# sheet / sheet tab → hoja / pestaña
-# enter (data, results) → introducir
-# goal (of a measurement) → meta  (Target stays Objetivo)
-# Range (measurement column) / calculated range → Rango / rango
-# waiting (cell value) → pendiente; waiting for (sentence) → a la espera de
-# Repeat / Repeats → Repetición / Repeticiones
-# tick / untick (checkbox) → marcar la casilla / desmarcar la casilla
-# Top (formulations, ties included) → mejores (… con empates)
-# tied → empatada(s)
-# made / tasted → preparadas / catadas (in order made → en orden de preparación)
-# a calculation in an Excel cell → una fórmula
-# Play / Stop (replay) → Reproducir / Detener
-# headline → titular
-# blends → mezclas
-# pair / pairs → par / pares
-# at upper / lower limit → en el límite superior / inferior
-# Definitions → Definiciones
-# Next best → Siguiente mejor
-# Select (a button by name) → Selecciona
-# UNSURE: OVERVIEW_SHEET, PREPARATION_SHEET, RESULTS_SHEET — stored/read-back (food_bo.py:5503 and ui_batch.py:1265 look sheets up by name)
-# UNSURE: ACTUAL_SHEET_HEADING — stored/read-back (workbook_flow.py:351 finds the block by this text)
-# UNSURE: INGREDIENT_OR_SETTING_COLUMN — workbook header, possibly read back
-# UNSURE: PREMIX_LOT_ON_PREPARATION — stored/read-back (the reader skips this text, food_bo.py:5664)
-# UNSURE: FILL_TO_TOTAL_IMPORT_ALIASES — stored/read-back; built from Spanish FILL_TO_TOTAL/REST_TOKEN, so the English aliases must be added by the reader (§17)
-# UNSURE: own_source — compares a stored note with OWN_FORMULATION_NOTE; stored notes are English
-# UNSURE: plot_point_name — compares with IMPORTED_NOTE; fine only while ui_insights passes the display constant (it does, ui_insights.py:1470)
-# UNSURE: score_shown — now "98,3"; ui_results.py keeps it as text (line 983), check nothing parses it with float()
-# UNSURE: WORKBOOK_TABS_HELP — quotes the start of PRINT_PACK_CHECKBOX literally (“Incluir una página por formulación”), as English does; keep the two in step
-# UNSURE: CALCULATION_USE_FILL_BUTTON — same text as FILL_TO_TOTAL (the mode option); English differs ("Use fill to total")
-# UNSURE: _contiguous, _es_span, _es_dm — private helpers defined here; _es_span uses section A's _es_join, import_spreadsheet_formula uses section B's _cell_text
-# UNSURE: ENTERED_ROUND_CAPTION (×3), ONLY_OWN_FORMULATIONS_CAPTION (×2 here, ×1 in A) — redefined, as in English; the last one wins
-# PUBLIC NAMES: 171 (168 unique; ENTERED_ROUND_CAPTION ×3 and ONLY_OWN_FORMULATIONS_CAPTION ×2, as in English)
+# AND_JOIN is always " y ": food_bo joins with it directly, so _es_join's "e" before i/hi does not apply there.
+# WORKBOOK_TABS_HELP quotes the start of PRINT_PACK_CHECKBOX literally, as English does; keep the two in step.
+# BLEND_OILS_EXAMPLE keeps the sample's English row names: the caption shows only when those stored names exist.
+# ENTERED_ROUND_CAPTION and ONLY_OWN_FORMULATIONS_CAPTION are defined three times, as in English; the last one wins.

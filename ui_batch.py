@@ -1602,6 +1602,28 @@ def _read_results_file(opt, uploaded):
     return UploadedWorkbook(read_uploaded_csv(uploaded), {}, {})
 
 
+def _upload_preview_rows(opt, parsed, left_out):
+    """The preview's rows, in formulation order: a measurement's column,
+    then Not scored and Note — headed as every table of this project heads
+    them (FoodOptimizer._sheet_column_word), so a unitless measurement named
+    "Nota" keeps its own column."""
+    ordered = opt.measurements_by_importance()
+    not_scored = opt._sheet_column_word("NOT_SCORED")
+    note_column = opt._sheet_column_word("NOTE")
+    rows = [{wording.FORMULATION_CAP: int(no),
+             **{label_with_unit(o['name'], o.get('unit')):
+                results.get(o['name']) for o in ordered},
+             not_scored: "", note_column: display_note(note) or ""}
+            for no, results, note in parsed]
+    rows += [{wording.FORMULATION_CAP: int(no),
+              **{label_with_unit(o['name'], o.get('unit')): None
+                 for o in ordered},
+              not_scored: wording.TICKED_BOX, note_column: display_note(note) or ""}
+             for no, note in left_out]
+    rows.sort(key=lambda r: r[wording.FORMULATION_CAP])
+    return rows
+
+
 def _upload_preview(opt, parsed, left_out, weighed=None, lots=None):
     """The numbers the file was read as, before anything is saved.
 
@@ -1610,20 +1632,9 @@ def _upload_preview(opt, parsed, left_out, weighed=None, lots=None):
     anybody seeing the number. One row per formulation, in the columns the
     grid above uses.
     """
-    ordered = opt.measurements_by_importance()
-    rows = [{wording.FORMULATION_CAP: int(no),
-             **{label_with_unit(o['name'], o.get('unit')):
-                results.get(o['name']) for o in ordered},
-             wording.NOT_SCORED: "", wording.NOTE: display_note(note) or ""}
-            for no, results, note in parsed]
-    rows += [{wording.FORMULATION_CAP: int(no),
-              **{label_with_unit(o['name'], o.get('unit')): None
-                 for o in ordered},
-              wording.NOT_SCORED: wording.TICKED_BOX, wording.NOTE: display_note(note) or ""}
-             for no, note in left_out]
+    rows = _upload_preview_rows(opt, parsed, left_out)
     if not rows:
         return
-    rows.sort(key=lambda r: r[wording.FORMULATION_CAP])
     frame = pd.DataFrame(rows)
     st.caption(wording.UPLOAD_PREVIEW_CAPTION)
     st.dataframe(frame.style.format(
