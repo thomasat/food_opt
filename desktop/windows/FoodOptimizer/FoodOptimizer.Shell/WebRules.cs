@@ -8,7 +8,9 @@ namespace FoodOptimizer.Shell;
 /// server and page, web links open in the default browser, nothing loads
 /// from the internet, the page's alert/confirm/prompt are native Food
 /// Optimizer dialogs and the right-click menu keeps only editing commands.
-/// Attached again to each new web view after a browser-process crash.
+/// The app's language link is a switch request, never loaded: it raises
+/// <see cref="LanguageRequested"/>. Attached again to each new web view
+/// after a browser-process crash.
 /// The addresses it logs leave out the base path (M3).</summary>
 sealed class WebRules
 {
@@ -29,6 +31,18 @@ sealed class WebRules
     }
 
     NavContext Context => new(_launch.Port, _launch.Loaded, _page.ExpectingPage);
+
+    /// <summary>The app asked for a language (and the tab to reopen).</summary>
+    public event Action<string, int>? LanguageRequested;
+
+    /// <summary>True when <paramref name="uri"/> is a language switch
+    /// request, which is then raised.</summary>
+    bool IsLanguageRequest(string uri)
+    {
+        if (_launch.Port is not { } port || NavigationRules.LanguageRequest(uri, port) is not { } request) return false;
+        LanguageRequested?.Invoke(request.Lang, request.Tab);
+        return true;
+    }
 
     public void Attach(CoreWebView2 core, CoreWebView2Environment env)
     {
@@ -51,6 +65,11 @@ sealed class WebRules
     void OnNavigationStarting(object? sender, CoreWebView2NavigationStartingEventArgs e)
     {
         var history = e.NavigationKind == CoreWebView2NavigationKind.BackOrForward;
+        if (!history && IsLanguageRequest(e.Uri))
+        {
+            e.Cancel = true;
+            return;
+        }
         switch (NavigationRules.ForMainFrame(e.Uri, history, Context))
         {
             case NavDecision.Allow:
@@ -77,6 +96,7 @@ sealed class WebRules
     void OnNewWindowRequested(object? sender, CoreWebView2NewWindowRequestedEventArgs e)
     {
         e.Handled = true;
+        if (IsLanguageRequest(e.Uri)) return;
         if (NavigationRules.ForNewWindow(e.Uri) == NavDecision.OpenExternally) OpenExternally(e.Uri);
         else _log.Write("window.blocked", LogRedaction.Redact(e.Uri, _launch.Base));
     }

@@ -20,6 +20,7 @@ public sealed record UserPaths(string StateDir, string ProjectsDir)
     public string ShellLogPath => Path.Combine(StateDir, StateFiles.ShellLog);
     public string SettingsPath => Path.Combine(StateDir, StateFiles.Settings);
     public string WebViewData => Path.Combine(StateDir, StateFiles.WebViewData);
+    public string BusyFile => Path.Combine(StateDir, StateFiles.Busy);
 }
 
 /// <summary>The install folder: the exe's folder, holding the bundled
@@ -70,4 +71,18 @@ public static class LauncherCommand
         "--app", l.App,
         "--stdin-lifeline",
     ];
+
+    /// <summary>The variables the launcher passes on to the app: the
+    /// language, the file that exists while a round generates, and on the
+    /// relaunch after a switch, the tab to reopen.</summary>
+    public static IReadOnlyDictionary<string, string> Environment(string lang, string busyFile, int? openTab)
+    {
+        var env = new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            [Relaunch.LanguageVariable] = lang,
+            [Relaunch.BusyFileVariable] = busyFile,
+        };
+        if (openTab is { } tab) env[Relaunch.OpenTabVariable] = tab.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        return env;
+    }
 }

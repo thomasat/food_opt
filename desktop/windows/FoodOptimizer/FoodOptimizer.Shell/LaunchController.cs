@@ -15,6 +15,7 @@ sealed class LaunchController : IDisposable
     readonly UserPaths _paths;
     readonly ShellSettings _settings;
     readonly ShellLog _log;
+    readonly IReadOnlyDictionary<string, string> _launcherEnv;
     readonly HealthProbe _probe = new();
     readonly System.Windows.Forms.Timer _poll = new() { Interval = 500 };
     readonly System.Windows.Forms.Timer _watch = new() { Interval = 10_000 };
@@ -25,8 +26,10 @@ sealed class LaunchController : IDisposable
     bool _watchInFlight;
     bool _disposed;
 
+    /// <param name="launcherEnv">The variables the launcher passes on to
+    /// the app (LauncherCommand.Environment).</param>
     public LaunchController(Control ui, PageHost page, InstallLayout layout, UserPaths paths,
-                            ShellSettings settings, ShellLog log)
+                            ShellSettings settings, ShellLog log, IReadOnlyDictionary<string, string> launcherEnv)
     {
         _ui = ui;
         _page = page;
@@ -34,6 +37,7 @@ sealed class LaunchController : IDisposable
         _paths = paths;
         _settings = settings;
         _log = log;
+        _launcherEnv = launcherEnv;
         _poll.Tick += (_, _) => Poll();
         _watch.Tick += async (_, _) => await WatchAsync();
         Microsoft.Win32.SystemEvents.PowerModeChanged += OnPowerModeChanged;
@@ -62,6 +66,9 @@ sealed class LaunchController : IDisposable
         _machine = machine;
         AppUri = null;
         Execute(machine.Begin());
+        // No round is generating before the app starts: a marker left by an
+        // app that was stopped mid-round would block the language for good.
+        BusyMarker.Clear(_paths.BusyFile);
 
         var missing = _layout.MissingForLaunch();
         if (missing.Count > 0)
@@ -82,7 +89,8 @@ sealed class LaunchController : IDisposable
             // The exit is handled on the UI thread, after this method has
             // set _session (an exit before Start returns is still reported).
             LauncherSession? session = null;
-            session = LauncherSession.Start(_layout.Python, LauncherCommand.Arguments(_layout, _paths), _layout.Root, _log,
+            session = LauncherSession.Start(_layout.Python, LauncherCommand.Arguments(_layout, _paths), _launcherEnv,
+                _layout.Root, _log,
                 code => OnUi(() =>
                 {
                     if (_session == session && _machine == machine) Execute(machine.OnLauncherExited(code));
