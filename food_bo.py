@@ -6139,38 +6139,69 @@ class FoodOptimizer:
             return None
         return value
 
-    def _write_in_block(self, lowered):
+    def _write_in_block(self, rows, label_column):
         """(first measurement row, Not scored row, Note row) of a sheet's
-        write-in block, from its row labels lower-cased; None for each one
-        the sheet does not have.
+        write-in block, as positions in `rows` (the sheet's rows, labels in
+        `label_column`); None for each one the sheet does not have.
 
-        Anchored on the block's heading, the last one on the sheet:
-        `Measurements` now, on both kinds of sheet, or `Measured`, what the
-        summary sheet said before the two were brought into line. Between
-        the heading and the first measurement sit one line of instruction
-        ("Write what you measured…") and the row that heads the block's
-        columns; a sheet written before either row existed has neither, so
-        each is skipped only when it is there. A fallback that counted from
-        the heading landed rows too high — rename Juiciness's label and its
-        8.0 came back as Firmness's 5.5, silently.
+        Every row is told by its label AND by what stands beside it, so a
+        measurement named like any of the block's own rows (Measurements,
+        Medición, Nota, …: names a project saved before they were reserved
+        may hold) is never taken for one, nor one for it:
+        - the heading is the last row whose label is a heading word
+          (`Measurements` now, on both kinds of sheet, or `Measured`, what
+          the summary sheet said before the two were brought into line) and
+          that has nothing else on it. A measurement row never stands alone:
+          on a formulation page its goal is beside it, on the round sheet in
+          its label ("Taste · Target 5");
+        - after it, once each and in this order, the line of instruction
+          ("Write what you measured…") and the row that heads the block's
+          columns, which is the Measurement word with the columns' own
+          headers beside it (Goal and Measured, or the formulation names).
+          A sheet written before either row existed has neither, so each is
+          skipped only when it is there. A fallback that counted from the
+          heading landed rows too high — rename Juiciness's label and its
+          8.0 came back as Firmness's 5.5, silently;
+        - the Not scored row is the first one with that label AFTER the
+          block of measurement rows (one per measurement), and the Note row
+          the first Note after it: by position, so a measurement called
+          "Nota" or "Note" is never the Note row. A row a technician
+          inserted in the block only moves them down."""
+        def label(i):
+            row = rows[i]
+            value = row[label_column] if len(row) > label_column else None
+            return "" if self._cell([value], 0) is None else str(value).strip().lower()
 
-        The Not scored row is the first one with that label AFTER the block
-        of measurement rows (one per measurement), and the Note row the
-        first Note after it: by position, so a measurement called "Nota" or
-        "Note" is never taken for the Note row, nor the Note row for it. A
-        row a technician inserted in the block only moves them down."""
-        headings = {word.lower() for name in ("MEASUREMENTS_SHEET_HEADING",
-                                              "MEASURED_COLUMN")
-                    for word in wording.accepted(name)}
-        heading = next((i for i in range(len(lowered) - 1, -1, -1)
-                        if lowered[i] in headings), None)
+        def others(i):
+            return [str(v).strip() for c, v in enumerate(rows[i])
+                    if c != label_column and self._cell(rows[i], c) is not None]
+
+        def words(*names):
+            return {w.lower() for name in names for w in wording.accepted(name)}
+
+        lowered = [label(i) for i in range(len(rows))]
+        headings = words("MEASUREMENTS_SHEET_HEADING", "MEASURED_COLUMN")
+        heading = next((i for i in range(len(rows) - 1, -1, -1)
+                        if lowered[i] in headings and not others(i)), None)
+        if heading is None:
+            # A sheet whose heading row carries more than its word (an old
+            # layout): the last one that is not a measurement's own label.
+            names = {n.lower() for obj in self.objectives
+                     for n in (str(obj['name']).strip(),
+                               entry_label(obj['name'], obj.get('unit')),
+                               label_with_unit(obj['name'], obj.get('unit')))}
+            heading = next((i for i in range(len(rows) - 1, -1, -1)
+                            if lowered[i] in headings and lowered[i] not in names), None)
         if heading is None:
             return None, None, None
-        skippable = {word.lower() for name in ("SHEET_WRITE_IN_NOTE",
-                                               "MEASUREMENT_COLUMN")
-                     for word in wording.accepted(name)}
         first = heading + 1
-        while first < len(lowered) and lowered[first] in skippable:
+        if first < len(rows) and lowered[first] in words("SHEET_WRITE_IN_NOTE"):
+            first += 1
+        column_heads = words("GOAL_LABEL", "MEASURED_COLUMN")
+        if (first < len(rows) and lowered[first] in words("MEASUREMENT_COLUMN")
+                and any(text.lower() in column_heads
+                        or self._formulation_column_number(text) is not None
+                        for text in others(first))):
             first += 1
         ticks = {word.lower() for name in ("NOT_SCORED_CHECKBOX_SHEET", "NOT_SCORED")
                  for word in wording.accepted(name)}
@@ -6216,19 +6247,25 @@ class FoodOptimizer:
         lowered = [label.lower() for label in labels]
 
         by_measurement, last_row, guessed = {}, -1, {}
-        first_measurement, block_tick, block_note = self._write_in_block(lowered)
-        # Measurement labels are looked for only above the Not scored row:
-        # the Note row below it is never a measurement, even one called
-        # "Nota" or "Note".
+        first_measurement, block_tick, block_note = self._write_in_block(grid[header + 1:], 0)
+        # With a block, measurement labels are looked for inside it only:
+        # under the heading and its two header rows, above the Not scored
+        # row. The Note row is never a measurement, nor the heading or the
+        # column header, even for a measurement called "Nota", "Measurements"
+        # or "Measurement".
         end = block_tick if block_tick is not None else len(lowered)
-        for position, obj in enumerate(self.measurements_by_importance()):
+        start = (first_measurement if block_tick is not None
+                 and first_measurement is not None else 0)
+        ordered = self.measurements_by_importance()
+        found = {}
+        for obj in ordered:
             names = {self._measurement_sheet_label(obj).lower(),
                      self._measurement_sheet_label(obj).replace(obj['name'],
                          f"{obj['name']} ({obj.get('unit')})", 1).lower(),
                      label_with_unit(obj['name'], obj.get('unit')).lower(),
                      entry_label(obj['name'], obj.get('unit')).lower(),
                      str(obj['name']).strip().lower()}
-            index = next((i for i in range(end - 1, -1, -1)
+            index = next((i for i in range(end - 1, start - 1, -1)
                           if lowered[i] in names), None)
             if index is None and first_measurement is not None:
                 # Written in the other language: the measurement's own label,
@@ -6237,14 +6274,29 @@ class FoodOptimizer:
                 index = next((i for i in range(end - 1, first_measurement - 1, -1)
                               if lowered[i].split(wording.SHEET_GOAL_SEPARATOR.lower())[0]
                               in names), None)
+            if index is not None:
+                found[obj['name']] = index
+        # Every row found by its label is that measurement's; a guess may
+        # take only a row of the block nobody else's label is on.
+        claimed = set(found.values())
+        unplaced = []
+        for position, obj in enumerate(ordered):
+            index = found.get(obj['name'])
             if index is None and first_measurement is not None:
                 # The label was retyped on the sheet; inside the write-in
                 # block the measurements are still in importance order.
                 # A guess, and recorded as one: if nothing was written where
                 # it points while the block holds numbers elsewhere, it is
                 # pointing at somebody else's row and the sheet is refused.
-                index = first_measurement + position
-                guessed[obj['name']] = index
+                # Never at or below the Not scored row, nor on another
+                # measurement's row: a row deleted from the block is a
+                # measurement the sheet no longer has, refused the same way.
+                guess = first_measurement + position
+                if guess < end and guess not in claimed:
+                    index = guess
+                    guessed[obj['name']] = index
+                else:
+                    unplaced.append(obj['name'])
             if index is not None and index < len(labels):
                 by_measurement[obj['name']] = index
                 last_row = max(last_row, index)
@@ -6308,6 +6360,9 @@ class FoodOptimizer:
                         raise ValueError(
                             wording.workbook_measurement_missing(
                                 name, sheet_name))
+                if unplaced:
+                    raise ValueError(wording.workbook_measurement_missing(
+                        unplaced[0], sheet_name))
             item = self._result_item(number, measured,
                                      self._cell(values, not_scored_row),
                                      self._cell(values, note_row),
@@ -6340,7 +6395,7 @@ class FoodOptimizer:
             ticked, note, prefill = None, None, None
             lowered = [str(row[1]).strip().lower() if len(row) > 1 and row[1] is not None
                        else "" for row in grid]
-            first, tick, note_at = self._write_in_block(lowered)
+            first, tick, note_at = self._write_in_block(grid, 1)
             if tick is not None:
                 # By position (_write_in_block): measurements above the Not
                 # scored row only, then the tick, then the note. A

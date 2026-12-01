@@ -616,15 +616,55 @@ def measured_project(names):
     opt.ask(3)
 
 
+_ROUND_FILL = {0: ([9, 5], None, None), 1: ([7, 6.5], None, "lumpy"),
+               2: ([], wording.TICKED_BOX, None)}
+
+
+def fill_formulation_pages(data, numbers):
+    """The print pack filled on the formulation pages only (the round sheet
+    left empty), as fill_round_workbook fills the round sheet, whatever the
+    language. On each page the measurement cells are the write-in cells of
+    the Measured column between the row that heads it (Goal beside it) and
+    the Not scored box; the note box is the next one under the box."""
+    book = load_workbook(io.BytesIO(data))
+    goals = {wording.EN.GOAL_LABEL, wording_es.GOAL_LABEL}
+    for k, number in enumerate(numbers):
+        values, tick, note = _ROUND_FILL[k]
+        sheet = next(ws for ws in book.worksheets if ws.title in (
+            f"{wording.EN.FORMULATION_CAP} {number}",
+            f"{wording_es.FORMULATION_CAP} {number}"))
+        head = next(c.row for row in sheet.iter_rows() for c in row
+                    if c.column == 3 and c.value in goals)
+        box = next(r for r in range(head + 1, sheet.max_row + 1)
+                   if sheet.cell(r, 4).value == wording.TICK_BOX)
+        cells = [sheet.cell(r, 4) for r in range(head + 1, box)
+                 if not sheet.cell(r, 4).protection.locked]
+        for cell, value in zip(cells, values):
+            cell.value = value
+        if tick:
+            sheet.cell(box, 4).value = tick
+        if note:
+            next(sheet.cell(r, 4) for r in range(box + 1, sheet.max_row + 1)
+                 if not sheet.cell(r, 4).protection.locked).value = note
+    out = io.BytesIO()
+    book.save(out)
+    return out.getvalue()
+
+
 def measured_workbooks():
-    """This run's Round workbook, both layouts, filled (fill_round_workbook:
-    the first two formulations measured, the second with a note, the third's
-    Not scored ticked), saved as <language>_<print pack>.xlsx."""
+    """This run's Round workbook filled three ways (the first two
+    formulations measured, the second with a note, the third's Not scored
+    ticked): the compact workbook's Results sheet, the print pack's round
+    sheet, and the print pack's formulation pages only. Saved as
+    <language>_<way>.xlsx."""
     opt = FoodOptimizer("Measures")
     numbers = [r['formulation'] for r in opt.pending_batch]
-    for print_pack in (False, True):
-        Path(f"{wording.LANGUAGE}_{print_pack}.xlsx").write_bytes(fill_round_workbook(
-            opt.workbook_bytes(opt.pending_batch, None, print_pack=print_pack), numbers))
+    compact = opt.workbook_bytes(opt.pending_batch, None, print_pack=False)
+    pack = opt.workbook_bytes(opt.pending_batch, None, print_pack=True)
+    for way, data in (("compact", fill_round_workbook(compact, numbers)),
+                      ("round", fill_round_workbook(pack, numbers)),
+                      ("pages", fill_formulation_pages(pack, numbers))):
+        Path(f"{wording.LANGUAGE}_{way}.xlsx").write_bytes(data)
 
 
 def measured_reads():
@@ -643,14 +683,20 @@ def measured_reads():
     return out
 
 
-@pytest.mark.parametrize("names", [("Taste", "Nota"), ("Taste", "Note"),
-                                   ("Nota",), ("Note",)])
+@pytest.mark.parametrize("names", [
+    ("Taste", "Nota"), ("Taste", "Note"), ("Nota",), ("Note",),
+    # Named like the block's heading or its column header.
+    ("Measurements", "Taste"), ("Measurement", "Taste"),
+    ("Taste", "Mediciones"), ("Medición",)])
 def test_measurement_named_like_the_note_row_reads_back(tmp_path, names):
-    """A measurement called "Nota" or "Note" (a project saved before the
-    names were reserved), read back through results_from_workbook in both
-    runs, from both layouts and both languages' workbooks: every value, the
-    Not scored tick and the bench's note survive. With that one measurement
-    alone the file is read, not refused as empty."""
+    """A measurement named like one of the write-in block's own rows (Nota,
+    Note, Measurements, Medición, …: a project saved before the names were
+    reserved, or a name never reserved), read back through
+    results_from_workbook in both runs, from both languages' workbooks,
+    filled on the compact Results sheet, on the print pack's round sheet,
+    and on its formulation pages only: every value, the Not scored tick and
+    the bench's note survive. With that one measurement alone the file is
+    read, not refused as empty."""
     measured_project(names)
     measured_workbooks()                                   # English files
     spanish = _spanish(f"os.chdir({str(tmp_path)!r})\n"
@@ -661,11 +707,32 @@ def test_measurement_named_like_the_note_row_reads_back(tmp_path, names):
     expected = {"parsed": [[1, dict(zip(names, first)), ""],
                            [2, dict(zip(names, second)), "lumpy"]],
                 "skipped": [[3, ""]]}
-    files = ["en_False.xlsx", "en_True.xlsx", "es_False.xlsx", "es_True.xlsx"]
+    files = sorted(f"{lang}_{way}.xlsx" for lang in ("en", "es")
+                   for way in ("compact", "round", "pages"))
     assert sorted(english) == files and sorted(spanish) == files
     for name in files:
         assert english[name] == expected, (name, english[name])
         assert spanish[name] == expected, (name, spanish[name])
+
+
+def test_a_measurement_row_deleted_from_the_round_sheet_is_refused():
+    """A measurement row taken out of the round sheet's block is not read
+    off its neighbour or the tick row: the file is refused, naming it."""
+    measured_project(("Taste", "Firmness"))
+    opt = FoodOptimizer("Measures")
+    numbers = [r['formulation'] for r in opt.pending_batch]
+    book = load_workbook(io.BytesIO(fill_round_workbook(
+        opt.workbook_bytes(opt.pending_batch, None, print_pack=True), numbers)))
+    sheet = book.worksheets[0]
+    row = next(c.row for c in sheet["A"] if str(c.value or "").startswith("Firmness"))
+    sheet.delete_rows(row)
+    out = io.BytesIO()
+    book.save(out)
+    out.seek(0)
+    with pytest.raises(ValueError) as refused:
+        opt.results_from_workbook(out)
+    assert str(refused.value) == wording.workbook_measurement_missing(
+        "Firmness", sheet.title)
 
 
 def note_headers(names):
