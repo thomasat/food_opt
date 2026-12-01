@@ -1065,3 +1065,111 @@ def read_uploaded_csv(uploaded):
     # The export escapes its header cells the same way.
     df.columns = [_unescape_export(c) for c in df.columns]
     return df
+
+
+# ------------------------------------------------------------------ #
+#  Switching language (spec 2026-11-30-spanish-desktop §3, §4, §18)
+# ------------------------------------------------------------------ #
+# The desktop shells set FOODOPT_LANGUAGE (always), FOODOPT_OPEN_TAB (only on
+# the relaunch that follows a switch) and FOODOPT_BUSY_FILE. The web app sets
+# none of them, so it draws no link and writes no file.
+import contextlib  # noqa: E402
+import os  # noqa: E402
+
+_LINK_SLOT_KEY = "_language_link_slot"
+# Small, grey and underlined (the approved mock-up). Picked out by its href,
+# which nothing else in the app has; a style-only st.html takes no space.
+_LINK_STYLE = """<style>
+a[href^="?foodopt_language="] {
+  color: inherit !important; opacity: 0.6; font-size: 0.8rem;
+  text-decoration: underline; text-underline-offset: 2px;
+}
+</style>"""
+
+
+def _tab_labels():
+    """The four tabs, in the order the shells number them (0-3)."""
+    return [TAB_SETUP, TAB_BATCH, TAB_RESULTS, wording.TAB_INSIGHTS]
+
+
+def _open_tab_index():
+    """Where the reader is: the open tab's number, 0 with no project open."""
+    if not st.session_state.get("_loaded_project"):
+        return 0
+    labels = _tab_labels()
+    tab = st.session_state.get("main_tab")
+    return labels.index(tab) if tab in labels else 0
+
+
+def _draw_language_link(slot, busy=False):
+    to = "en" if wording.LANGUAGE == "es" else "es"
+    label = (wording.LANGUAGE_LINK_TO_ENGLISH if to == "en"
+             else wording.LANGUAGE_LINK_TO_SPANISH)
+    if busy:
+        # Greyed out, and no link to click, while a Round is generated (§18).
+        slot.markdown(f":gray[:small[{label}]]", text_alignment="right")
+    else:
+        slot.markdown(f"[{label}](?foodopt_language={to}&foodopt_tab={_open_tab_index()})",
+                      text_alignment="right")
+
+
+def language_link():
+    """The desktop apps' language link, at the very top of the sidebar:
+    'Español' in English, 'English' in Spanish. Nothing on the web app
+    (FOODOPT_LANGUAGE unset). Clicking it opens ?foodopt_language=..., which
+    the shell intercepts, never loads, and answers by relaunching in that
+    language on tab foodopt_tab."""
+    if not os.environ.get("FOODOPT_LANGUAGE"):
+        return
+    st.html(_LINK_STYLE)
+    slot = st.empty()
+    st.session_state[_LINK_SLOT_KEY] = slot
+    _draw_language_link(slot)
+
+
+def redraw_language_link():
+    """Draw the link again, in its place at the top of the sidebar, once this
+    run's tab is settled: the landing rule and a move go_to_tab asked for
+    both land after the sidebar is drawn."""
+    slot = st.session_state.get(_LINK_SLOT_KEY)
+    if slot is not None and os.environ.get("FOODOPT_LANGUAGE"):
+        _draw_language_link(slot)
+
+
+def relaunch_tab():
+    """The tab label FOODOPT_OPEN_TAB names (0-3), or None: the shell sets it
+    only on the relaunch that follows a switch of language."""
+    value = os.environ.get("FOODOPT_OPEN_TAB", "").strip()
+    labels = _tab_labels()
+    if value.isdigit() and int(value) < len(labels):
+        return labels[int(value)]
+    return None
+
+
+@contextlib.contextmanager
+def busy_marker():
+    """While a Round is generated: FOODOPT_BUSY_FILE exists, so the shell
+    ignores a switch of language, and the link is greyed out (§18). Best
+    effort: a file that cannot be written or removed never stops Generate."""
+    path = os.environ.get("FOODOPT_BUSY_FILE")
+    made = False
+    if path:
+        try:
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(str(os.getpid()))
+            made = True
+        except OSError:
+            pass
+    slot = st.session_state.get(_LINK_SLOT_KEY) if os.environ.get("FOODOPT_LANGUAGE") else None
+    if slot is not None:
+        _draw_language_link(slot, busy=True)
+    try:
+        yield
+    finally:
+        if made:
+            try:
+                os.remove(path)
+            except OSError:
+                pass
+        if slot is not None:
+            _draw_language_link(slot)

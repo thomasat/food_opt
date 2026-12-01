@@ -209,7 +209,8 @@ __all__ = [
     "WIDEN_RANGE_HINT", "SCORE_WORD_UNITS", "outside_scale",
     "SMALLER_TOTAL_HINT", "SMALLER_TOTAL_OR_LIMIT_HINT",
     "scaled_limit_caution", "scaled_amounts_note", "scaled_amounts_caution",
-    "saved_line", "best_moved", "PROJECTS_HEADER", "NEW_PROJECT_NAME_LABEL",
+    "saved_line", "best_moved", "LANGUAGE_LINK_TO_SPANISH",
+    "LANGUAGE_LINK_TO_ENGLISH", "PROJECTS_HEADER", "NEW_PROJECT_NAME_LABEL",
     "NEW_PROJECT_PLACEHOLDER", "CREATE_PROJECT", "name_taken",
     "name_used_by_copy", "OPEN_PROJECT_LABEL", "OPEN_YOGURT_LABEL",
     "OPEN_YOGURT_CAPTION", "OPEN_YOGURT_HELP", "SEE_EXAMPLE_SETUP_LABEL",
@@ -781,6 +782,10 @@ def best_moved(before, after):
 # ------------------------------------------------------------------ #
 # Sidebar
 # ------------------------------------------------------------------ #
+# Each language's own name, the same as in English.
+LANGUAGE_LINK_TO_SPANISH = "Español"
+LANGUAGE_LINK_TO_ENGLISH = "English"
+
 PROJECTS_HEADER = "Proyectos"
 
 NEW_PROJECT_NAME_LABEL = "Nombre del proyecto nuevo"
