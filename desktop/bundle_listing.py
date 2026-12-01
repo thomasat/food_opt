@@ -14,7 +14,7 @@ REPO = pathlib.Path(__file__).resolve().parent.parent
 # What the Mac bundle carries besides the manifest's files.
 MAC_ONLY_FILES = {"Info.plist", "MacOS/FoodOptimizer", "MacOS/uv",
                   "Resources/launcher.sh", "Resources/requirements.lock.txt",
-                  "Resources/icon.icns"}
+                  "Resources/icon.icns", "Resources/messages.json"}
 
 
 def read_manifest(repo=REPO):

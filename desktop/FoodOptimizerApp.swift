@@ -81,27 +81,256 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     // load step's label doubles as the prefix of the launcher's own line for
     // it, so the two stay consistent. Avoid duration promises: startup time
     // depends on the computer and whether components need downloading.
-    let downloadStepLabel = "Downloading the app's components"
+    var downloadStepLabel: String { t("steps.download", "Downloading the app's components") }
+    // The English prefix itself: the launcher writes English in every
+    // language. The row shows it through t() (stepLabels).
     let loadStepLabel = "Loading the app's components"
-    let openStepLabel = "Opening your projects"
-    let usualWaitLine = "Preparing the app. Please keep this window open."
-    let stillLoadingLine = "Still loading. Please keep this window open."
+    var openStepLabel: String { t("steps.open", "Opening your projects") }
+    var usualWaitLine: String { t("steps.note.usual", "Preparing the app. Please keep this window open.") }
+    var stillLoadingLine: String { t("steps.note.still_loading", "Still loading. Please keep this window open.") }
     // The one line that says what the app is for, so the wait has something
     // to read that is not about waiting.
-    let nextUpLine = "Define your ingredients, process settings, and measurements. Then generate your first set of formulations."
+    var nextUpLine: String { t("steps.next_up", "Define your ingredients, process settings, and measurements. Then generate your first set of formulations.") }
 
     let appVersion = Bundle.main.infoDictionary?["CFBundleShortVersionString"]
         as? String ?? ""
 
-    let supportDir = FileManager.default.homeDirectoryForCurrentUser
+    // launcher.sh builds its folders from $HOME, so this window does too (it
+    // is the user's home for any normal launch; a test may point it elsewhere).
+    static let home: URL = {
+        if let h = ProcessInfo.processInfo.environment["HOME"], !h.isEmpty {
+            return URL(fileURLWithPath: h, isDirectory: true)
+        }
+        return FileManager.default.homeDirectoryForCurrentUser
+    }()
+    let supportDir = AppDelegate.home
         .appendingPathComponent("Library/Application Support/FoodOptimizer")
-    let dataDir = FileManager.default.homeDirectoryForCurrentUser
+    let dataDir = AppDelegate.home
         .appendingPathComponent("FoodOptimizer")
 
     // Runtime files the launcher and this wrapper share.
     func supportPath(_ name: String) -> String {
         supportDir.appendingPathComponent(name).path
     }
+
+    // ---------- language ----------
+
+    // The choice saved in the language file, if one was made.
+    lazy var savedLanguage: String? = {
+        let file = supportDir.appendingPathComponent("language")
+        guard let saved = try? String(contentsOf: file, encoding: .utf8) else { return nil }
+        let choice = saved.trimmingCharacters(in: .whitespacesAndNewlines)
+        return ["en", "es"].contains(choice) ? choice : nil
+    }()
+
+    // The language of this run: the saved choice, else the system's (any
+    // es-* is Spanish), else English. Read once: switching relaunches the app.
+    lazy var language: String = {
+        if let saved = savedLanguage { return saved }
+        if let first = Locale.preferredLanguages.first, first.lowercased().hasPrefix("es") {
+            return "es"
+        }
+        return "en"
+    }()
+
+    // Spanish is the app's language for macOS too: its own menu items and
+    // dialogs, and the web view, whose language decides how typed numbers
+    // are read ("1,5" is 1.5 in Spanish). That is this app's AppleLanguages
+    // preference, set to Spanish only. English never sets it: the web view
+    // then follows the system, as it always has, and an English user's
+    // typed numbers are read as before.
+    func setSpanishOverride(_ on: Bool) {
+        if on {
+            UserDefaults.standard.set(["es-ES"], forKey: "AppleLanguages")
+        } else {
+            UserDefaults.standard.removeObject(forKey: "AppleLanguages")
+        }
+    }
+
+    // This app's own AppleLanguages (not a -AppleLanguages argument).
+    var appLanguagesOverride: [String]? {
+        guard let id = Bundle.main.bundleIdentifier else { return nil }
+        return UserDefaults.standard.persistentDomain(forName: id)?["AppleLanguages"] as? [String]
+    }
+
+    // Switching writes the file and the preference together; this mends the
+    // preference if the two disagree. It runs before the web view exists,
+    // which then follows it. Without a saved choice nothing is touched, so
+    // the app keeps following the system.
+    func applySavedLanguage() {
+        guard let saved = savedLanguage else { return }
+        let override = appLanguagesOverride
+        if saved == "es", override != ["es-ES"] {
+            setSpanishOverride(true)
+        } else if saved == "en", override?.first?.lowercased().hasPrefix("es") == true {
+            setSpanishOverride(false)
+        }
+    }
+
+    // id -> ["en": English Mac text, "es": Spanish Mac text], from the
+    // messages.json bundled in Resources. Empty if it is missing, and then
+    // everything shows in English.
+    lazy var messageTexts: [String: [String: String]] = {
+        guard let url = Bundle.main.url(forResource: "messages", withExtension: "json"),
+              let data = try? Data(contentsOf: url),
+              let doc = try? JSONSerialization.jsonObject(with: data) as? [String: Any]
+        else { return [:] }
+        var out: [String: [String: String]] = [:]
+        for list in ["messages", "menus"] {
+            for entry in doc[list] as? [[String: Any]] ?? [] {
+                guard let id = entry["id"] as? String,
+                      let text = entry["text"] as? [String: Any] else { continue }
+                var texts: [String: String] = [:]
+                texts["en"] = text["mac"] as? String
+                texts["es"] = (text["es"] as? [String: Any])?["mac"] as? String
+                out[id] = texts
+            }
+        }
+        return out
+    }()
+
+    // A screen text in the language of this run. The English is the literal
+    // itself (the mirror tests read it here); the Spanish is that message's
+    // Spanish Mac text, or the English when there is none.
+    func t(_ id: String, _ english: String) -> String {
+        if language == "en" { return english }
+        return messageTexts[id]?[language] ?? english
+    }
+
+    // `text` against an English template: the value of each {name}, or nil
+    // when the text is not that template filled in.
+    func matchTemplate(_ template: String, _ text: String) -> [String: String]? {
+        guard let placeholder = try? NSRegularExpression(pattern: "\\{([a-z_]+)\\}")
+        else { return nil }
+        let ns = template as NSString
+        var pattern = "^", names: [String] = [], at = 0
+        for m in placeholder.matches(in: template, range: NSRange(location: 0, length: ns.length)) {
+            pattern += NSRegularExpression.escapedPattern(
+                for: ns.substring(with: NSRange(location: at, length: m.range.location - at)))
+            pattern += "(.*?)"
+            names.append(ns.substring(with: m.range(at: 1)))
+            at = m.range.location + m.range.length
+        }
+        pattern += NSRegularExpression.escapedPattern(for: ns.substring(from: at)) + "$"
+        guard let re = try? NSRegularExpression(pattern: pattern),
+              let m = re.firstMatch(in: text, range: NSRange(text.startIndex..., in: text))
+        else { return nil }
+        var values: [String: String] = [:]
+        for (k, name) in names.enumerated() {
+            if let r = Range(m.range(at: k + 1), in: text) { values[name] = String(text[r]) }
+        }
+        return values
+    }
+
+    // A launcher line in the language of this run. The launcher writes
+    // English in every language (protocol and log), so the line is matched
+    // against each launcher.status.* English text and shown as that message,
+    // each {name} carried across: the step phrase ("step 2 of 3") in the
+    // language too, and a number without its English grouping comma ("1,750"
+    // reads as 1,75 in Spain). A line nothing matches is shown as it came.
+    // The shared page does the same (status.js shownLine).
+    func shownLauncherLine(_ text: String) -> String {
+        if language == "en" { return text }
+        func filled(_ template: String, _ values: [String: String]) -> String {
+            values.reduce(template) { $0.replacingOccurrences(of: "{\($1.key)}", with: $1.value) }
+        }
+        func shownValue(_ name: String, _ value: String) -> String {
+            if name == "step" {
+                let phrase = messageTexts["launcher.status.step"] ?? [:]
+                guard let english = phrase["en"], let shown = phrase[language],
+                      let parts = matchTemplate(english, value) else { return value }
+                return filled(shown, parts)
+            }
+            let grouped = value.range(of: "^[0-9]{1,3}(,[0-9]{3})+$",
+                                      options: .regularExpression) != nil
+            return grouped ? value.replacingOccurrences(of: ",", with: "") : value
+        }
+        for (id, texts) in messageTexts
+        where id.hasPrefix("launcher.status.") && id != "launcher.status.step" {
+            guard let english = texts["en"], let shown = texts[language], shown != english,
+                  let values = matchTemplate(english, text) else { continue }
+            var carried: [String: String] = [:]
+            for (name, value) in values { carried[name] = shownValue(name, value) }
+            return filled(shown, carried)
+        }
+        return text
+    }
+
+    // What the launcher runs with: this process's environment (which carries
+    // FOODOPT_OPEN_TAB after a switch) plus the language and the file the app
+    // keeps while a round is being generated.
+    func launcherEnvironment() -> [String: String] {
+        var env = ProcessInfo.processInfo.environment
+        env["FOODOPT_LANGUAGE"] = language
+        env["FOODOPT_BUSY_FILE"] = supportPath("busy")
+        return env
+    }
+
+    // A round is being generated: switching waits (spec: never mid-round).
+    // The app writes its pid into the file; a file whose process is gone was
+    // left by a crash and does not count. (startLauncher also removes it.)
+    var isBusy: Bool {
+        guard let text = try? String(contentsOfFile: supportPath("busy"), encoding: .utf8)
+        else { return FileManager.default.fileExists(atPath: supportPath("busy")) }
+        guard let pid = Int32(text.trimmingCharacters(in: .whitespacesAndNewlines)), pid > 0
+        else { return true }
+        return kill(pid, 0) == 0 || errno == EPERM
+    }
+    var switchingLanguage = false
+
+    // A switch request: a loopback URL whose query carries foodopt_language
+    // (the sidebar link), with the tab to reopen. Never loaded.
+    // Only the app's own server: plain http, a loopback host (the window
+    // loads localhost) and the port this launch's server is on.
+    func languageRequest(_ url: URL?) -> (language: String, tab: String?)? {
+        guard let url, url.scheme?.lowercased() == "http",
+              ["127.0.0.1", "localhost"].contains(url.host ?? ""),
+              let port = readServerPort(), url.port.map(String.init) == port,
+              let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems,
+              let lang = items.first(where: { $0.name == "foodopt_language" })?.value,
+              ["en", "es"].contains(lang)
+        else { return nil }
+        let tab = items.first(where: { $0.name == "foodopt_tab" })?.value
+        return (lang, tab.flatMap { ["0", "1", "2", "3"].contains($0) ? $0 : nil })
+    }
+
+    // Save the choice, set or drop the Spanish preference for macOS (menus,
+    // dialogs and the web view's numbers follow it; see setSpanishOverride),
+    // and start again in the new language, on the same tab. No question:
+    // anything typed and not yet saved is lost (spec 18).
+    func switchLanguage(to lang: String, tab: String?) {
+        guard !isBusy, !switchingLanguage, lang != language else { return }
+        switchingLanguage = true
+        try? FileManager.default.createDirectory(at: supportDir,
+                                                 withIntermediateDirectories: true)
+        try? lang.write(to: supportDir.appendingPathComponent("language"),
+                        atomically: true, encoding: .utf8)
+        setSpanishOverride(lang == "es")
+        UserDefaults.standard.synchronize()
+        // The same home goes along, so the new launch uses the same folders.
+        var env = ["HOME=" + AppDelegate.home.path]
+        if let tab { env.append("FOODOPT_OPEN_TAB=" + tab) }
+        relaunch(Bundle.main.bundlePath, env: env)
+    }
+
+    // The tab to reopen after a switch from the menu: the one the sidebar
+    // link names, else the selected one of the app's main tabs.
+    let currentTabScript = "(function(){var a=document.querySelector(\"a[href*='foodopt_tab=']\");"
+        + "var m=a&&/foodopt_tab=([0-3])/.exec(a.getAttribute('href'));if(m){return m[1];}"
+        + "var l=document.querySelector(\"[data-testid='stMain'] [role='tablist']\");"
+        + "var t=l?l.querySelectorAll(\"[role='tab']\"):[];"
+        + "for(var i=0;i<t.length&&i<4;i++){if(t[i].getAttribute('aria-selected')==='true'){return String(i);}}"
+        + "return null;})()"
+
+    @objc func chooseLanguage(_ sender: NSMenuItem) {
+        guard let lang = sender.representedObject as? String, lang != language, !isBusy
+        else { return }
+        guard loaded else { switchLanguage(to: lang, tab: nil); return }
+        webView.evaluateJavaScript(currentTabScript) { [weak self] result, _ in
+            self?.switchLanguage(to: lang, tab: result as? String)
+        }
+    }
+
     // No marker => the launcher is about to do the long one-time setup.
     var isFirstRun: Bool {
         !FileManager.default.fileExists(atPath: supportPath("setup_complete"))
@@ -116,6 +345,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
 
     func applicationDidFinishLaunching(_ note: Notification) {
+        applySavedLanguage()
         buildMenus()
 
         webView = WKWebView(frame: .zero)
@@ -128,7 +358,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             contentRect: NSRect(x: 0, y: 0, width: 1280, height: 860),
             styleMask: [.titled, .closable, .miniaturizable, .resizable],
             backing: .buffered, defer: false)
-        window.title = "Food Optimizer"
+        window.title = t("window.title", "Food Optimizer")
         window.minSize = NSSize(width: 700, height: 500)
         window.setFrameAutosaveName("FoodOptimizerMain")
         window.contentView = webView
@@ -158,73 +388,91 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         let appItem = NSMenuItem(); main.addItem(appItem)
         let appMenu = NSMenu()
         appMenu.addItem(NSMenuItem(
-            title: "About Food Optimizer",
+            title: t("menu.app.about", "About Food Optimizer"),
             action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)),
             keyEquivalent: ""))
         appMenu.addItem(.separator())
         appMenu.addItem(NSMenuItem(
-            title: "Quit Food Optimizer",
+            title: t("menu.app.quit", "Quit Food Optimizer"),
             action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
         appItem.submenu = appMenu
 
         let fileItem = NSMenuItem(); main.addItem(fileItem)
-        let fileMenu = NSMenu(title: "File")
+        let fileMenu = NSMenu(title: t("menu.file", "File"))
         fileMenu.addItem(NSMenuItem(
-            title: "Open Projects Folder",
+            title: t("menu.file.open_projects", "Open Projects Folder"),
             action: #selector(openProjectsFolder), keyEquivalent: "o"))
         fileMenu.addItem(.separator())
         fileMenu.addItem(NSMenuItem(
-            title: "Close Window",
+            title: t("menu.file.close_window", "Close Window"),
             action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w"))
         fileItem.submenu = fileMenu
 
         let editItem = NSMenuItem(); main.addItem(editItem)
-        let editMenu = NSMenu(title: "Edit")
-        editMenu.addItem(NSMenuItem(title: "Undo",
+        let editMenu = NSMenu(title: t("menu.edit", "Edit"))
+        editMenu.addItem(NSMenuItem(title: t("menu.edit.undo", "Undo"),
             action: Selector(("undo:")), keyEquivalent: "z"))
-        editMenu.addItem(NSMenuItem(title: "Redo",
+        editMenu.addItem(NSMenuItem(title: t("menu.edit.redo", "Redo"),
             action: Selector(("redo:")), keyEquivalent: "Z"))
         editMenu.addItem(.separator())
-        editMenu.addItem(NSMenuItem(title: "Cut",
+        editMenu.addItem(NSMenuItem(title: t("menu.edit.cut", "Cut"),
             action: #selector(NSText.cut(_:)), keyEquivalent: "x"))
-        editMenu.addItem(NSMenuItem(title: "Copy",
+        editMenu.addItem(NSMenuItem(title: t("menu.edit.copy", "Copy"),
             action: #selector(NSText.copy(_:)), keyEquivalent: "c"))
-        editMenu.addItem(NSMenuItem(title: "Paste",
+        editMenu.addItem(NSMenuItem(title: t("menu.edit.paste", "Paste"),
             action: #selector(NSText.paste(_:)), keyEquivalent: "v"))
-        editMenu.addItem(NSMenuItem(title: "Select All",
+        editMenu.addItem(NSMenuItem(title: t("menu.edit.select_all", "Select All"),
             action: #selector(NSText.selectAll(_:)), keyEquivalent: "a"))
         editItem.submenu = editMenu
 
         let viewItem = NSMenuItem(); main.addItem(viewItem)
-        let viewMenu = NSMenu(title: "View")
+        let viewMenu = NSMenu(title: t("menu.view", "View"))
         // Cmd+= is what people press; a "+" key equivalent only matches
         // Cmd+Shift+=. Keep the visible "+" item and add a hidden "=" twin
         // (allowsKeyEquivalentWhenHidden, macOS 13+) so both shortcuts zoom.
-        viewMenu.addItem(NSMenuItem(title: "Bigger Text",
+        viewMenu.addItem(NSMenuItem(title: t("menu.view.bigger", "Bigger Text"),
             action: #selector(zoomIn), keyEquivalent: "+"))
-        let zoomInEquals = NSMenuItem(title: "Bigger Text",
+        let zoomInEquals = NSMenuItem(title: t("menu.view.bigger", "Bigger Text"),
             action: #selector(zoomIn), keyEquivalent: "=")
         zoomInEquals.isHidden = true
         zoomInEquals.allowsKeyEquivalentWhenHidden = true
         viewMenu.addItem(zoomInEquals)
-        viewMenu.addItem(NSMenuItem(title: "Smaller Text",
+        viewMenu.addItem(NSMenuItem(title: t("menu.view.smaller", "Smaller Text"),
             action: #selector(zoomOut), keyEquivalent: "-"))
-        viewMenu.addItem(NSMenuItem(title: "Actual Size",
+        viewMenu.addItem(NSMenuItem(title: t("menu.view.actual", "Actual Size"),
             action: #selector(zoomReset), keyEquivalent: "0"))
+        // Language / Idioma reads the same in both languages, so it can be
+        // found in either; the current language is checked.
+        viewMenu.addItem(.separator())
+        let languageItem = NSMenuItem(title: t("menu.view.language", "Language / Idioma"),
+            action: nil, keyEquivalent: "")
+        let languageMenu = NSMenu(title: t("menu.view.language", "Language / Idioma"))
+        let english = NSMenuItem(title: t("menu.view.language.en", "English"),
+            action: #selector(chooseLanguage(_:)), keyEquivalent: "")
+        english.representedObject = "en"
+        english.state = language == "en" ? .on : .off
+        languageMenu.addItem(english)
+        let spanish = NSMenuItem(title: t("menu.view.language.es", "Español"),
+            action: #selector(chooseLanguage(_:)), keyEquivalent: "")
+        spanish.representedObject = "es"
+        spanish.state = language == "es" ? .on : .off
+        languageMenu.addItem(spanish)
+        languageItem.submenu = languageMenu
+        viewMenu.addItem(languageItem)
         viewItem.submenu = viewMenu
 
         let windowItem = NSMenuItem(); main.addItem(windowItem)
-        let windowMenu = NSMenu(title: "Window")
-        windowMenu.addItem(NSMenuItem(title: "Minimize",
+        let windowMenu = NSMenu(title: t("menu.window", "Window"))
+        windowMenu.addItem(NSMenuItem(title: t("menu.window.minimize", "Minimize"),
             action: #selector(NSWindow.performMiniaturize(_:)), keyEquivalent: "m"))
         windowItem.submenu = windowMenu
         NSApp.windowsMenu = windowMenu
 
         let helpItem = NSMenuItem(); main.addItem(helpItem)
-        let helpMenu = NSMenu(title: "Help")
-        helpMenu.addItem(NSMenuItem(title: "Get Help",
+        let helpMenu = NSMenu(title: t("menu.help", "Help"))
+        helpMenu.addItem(NSMenuItem(title: t("menu.help.get_help", "Get Help"),
             action: #selector(getHelp), keyEquivalent: ""))
-        helpMenu.addItem(NSMenuItem(title: "Show Log File",
+        helpMenu.addItem(NSMenuItem(title: t("menu.help.show_log", "Show Log File"),
             action: #selector(showLogFile), keyEquivalent: ""))
         helpItem.submenu = helpMenu
         NSApp.helpMenu = helpMenu
@@ -239,12 +487,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
     @objc func getHelp() {
         let alert = NSAlert()
-        alert.messageText = "Food Optimizer support"
-        alert.informativeText =
+        alert.messageText = t("help.get_help.title", "Food Optimizer support")
+        alert.informativeText = t("help.get_help.body",
             "Email sohum.patnaik@fsi.org. "
             + "Describe the problem and what you expected. "
             + "Attaching the app's log file helps — Help › Show Log File "
-            + "finds it for you."
+            + "finds it for you.")
         alert.runModal()
     }
     @objc func showLogFile() {
@@ -253,10 +501,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             NSWorkspace.shared.activateFileViewerSelecting([log])
         } else {
             let alert = NSAlert()
-            alert.messageText = "There is no log file yet"
-            alert.informativeText =
+            alert.messageText = t("help.no_log.title", "There is no log file yet")
+            alert.informativeText = t("help.no_log.body",
                 "The log is created when the app starts up. Quit and open "
-                + "Food Optimizer again, then try this menu item once more."
+                + "Food Optimizer again, then try this menu item once more.")
             alert.runModal()
         }
     }
@@ -279,12 +527,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         guard path.hasPrefix("/Volumes/") || path.contains("/AppTranslocation/")
         else { return false }
         let alert = NSAlert()
-        alert.messageText = "Copy Food Optimizer to your Applications folder?"
-        alert.informativeText =
+        alert.messageText = t("move.title", "Copy Food Optimizer to your Applications folder?")
+        alert.informativeText = t("move.body",
             "The app is running from the downloaded disk image. Copying it to "
-            + "Applications keeps it on your Mac so you can open it anytime."
-        alert.addButton(withTitle: "Copy to Applications")
-        alert.addButton(withTitle: "Not Now")
+            + "Applications keeps it on your Mac so you can open it anytime.")
+        alert.addButton(withTitle: t("move.copy", "Copy to Applications"))
+        alert.addButton(withTitle: t("move.not_now", "Not Now"))
         guard alert.runModal() == .alertFirstButtonReturn else { return false }
 
         let dest = "/Applications/Food Optimizer.app"
@@ -295,27 +543,35 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         do { try p.run() } catch { return false }
         p.waitUntilExit()
         guard p.terminationStatus == 0 else {
-            showStatus("The copy did not work",
-                       "Please drag Food Optimizer onto the Applications folder "
-                       + "in the installer window, then open it from Applications.")
+            showStatus(t("move.failed.title", "The copy did not work"),
+                       t("move.failed.body",
+                         "Please drag Food Optimizer onto the Applications folder "
+                         + "in the installer window, then open it from Applications."))
             return false
         }
-        // Relaunch via a detached helper. Opening the copy directly from this
-        // still-running instance can make Launch Services just activate THIS
-        // instance (same bundle id) instead of launching the copy — the app
-        // would quit and never come back. The helper waits for this process
-        // to exit (bounded at ~10s), then opens the fresh copy.
+        relaunch(dest)
+        return true
+    }
+
+    // Quit and open the app at `path` again, adding `env` (NAME=VALUE) to
+    // its environment. Through a detached helper: opening the app directly
+    // from this still-running instance can make Launch Services just
+    // activate THIS instance (same bundle id) instead of launching a new one
+    // — the app would quit and never come back. The helper waits for this
+    // process to exit (bounded at ~10s), then opens it; the path and the
+    // variables reach open as arguments, never as part of the script.
+    func relaunch(_ path: String, env: [String] = []) {
         let pid = ProcessInfo.processInfo.processIdentifier
         let helper = Process()
         helper.executableURL = URL(fileURLWithPath: "/bin/sh")
         helper.arguments = ["-c",
             "i=0; while /bin/kill -0 \(pid) 2>/dev/null && [ $i -lt 50 ]; do "
-            + "sleep 0.2; i=$((i+1)); done; /usr/bin/open \"\(dest)\""]
+            + "sleep 0.2; i=$((i+1)); done; exec /usr/bin/open \"$@\"", "sh"]
+            + env.flatMap { ["--env", $0] } + [path]
         do { try helper.run() } catch {
-            NSWorkspace.shared.open(URL(fileURLWithPath: dest))
+            NSWorkspace.shared.open(URL(fileURLWithPath: path))
         }
         NSApp.terminate(nil)
-        return true
     }
 
     // ---------- status pages ----------
@@ -344,20 +600,30 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     // word for word as it has always been.
     var setupBody: String {
         setupIsUpgrade
-            ? "Food Optimizer is downloading an update. "
-              + "Setup time depends on your connection and computer. Leave this window open."
-            : "The first time it opens, Food Optimizer downloads about 1 GB. "
-              + "Setup time depends on your connection and computer. Leave this window open."
+            ? t("steps.note.upgrade", "Food Optimizer is downloading an update. "
+              + "Setup time depends on your connection and computer. Leave this window open.")
+            : t("steps.note.first_run", "The first time it opens, Food Optimizer downloads about 1 GB. "
+              + "Setup time depends on your connection and computer. Leave this window open.")
     }
 
     var stepsPageTitle: String {
-        guard activeStep == .download else { return "Starting Food Optimizer" }
-        return setupIsUpgrade ? "Updating Food Optimizer" : "Setting up Food Optimizer"
+        guard activeStep == .download else {
+            return t("steps.title.starting", "Starting Food Optimizer")
+        }
+        return setupIsUpgrade ? t("steps.title.updating", "Updating Food Optimizer")
+                              : t("steps.title.setting_up", "Setting up Food Optimizer")
     }
 
     var stepLabels: [String] {
-        stepsHasDownload ? [downloadStepLabel, loadStepLabel, openStepLabel]
-                         : [loadStepLabel, openStepLabel]
+        let load = t("steps.load", loadStepLabel)
+        return stepsHasDownload ? [downloadStepLabel, load, openStepLabel]
+                                : [load, openStepLabel]
+    }
+
+    // The line at the foot of every page.
+    var footerText: String {
+        let name = t("footer.name", "Food Optimizer")
+        return appVersion.isEmpty ? name : name + " " + appVersion
     }
 
     // Which row a step is drawn in: without the download row every step
@@ -473,7 +739,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
               \(elapsedOnActiveStep) s</p>
             <p style="margin-top:34px;font-size:13px;color:#7c867e">\(nextUpLine)</p>
             <p style="margin-top:26px;font-size:12px;color:#9aa39b">
-              \(appVersion.isEmpty ? "Food Optimizer" : "Food Optimizer " + appVersion)</p>
+              \(footerText)</p>
           </div>
         </body></html>
         """
@@ -532,10 +798,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     // different about this particular give-up, said before the shared advice.
     func showCouldNotStartStatus(detail: String? = nil) {
         let body = (detail.map { $0 + " " } ?? "")
-            + "Click Try again. If the problem persists, email "
+            + t("error.could_not_start.body", "Click Try again. If the problem persists, email "
             + "sohum.patnaik@fsi.org and attach the file from Help › Show "
-            + "Log File."
-        showStatus("The app could not start", body, retry: true)
+            + "Log File.")
+        showStatus(t("error.could_not_start.title", "The app could not start"), body, retry: true)
     }
 
     // `indeterminate` draws a looping bar for work with no measurable
@@ -580,10 +846,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         } else {
             barHTML = indeterminate ? indeterminateHTML : ""
         }
+        let tryAgain = t("button.try_again", "Try again")
         let retryHTML = retry ? """
             <p style="margin-top:28px"><a href="foodopt://retry"
                style="display:inline-block;padding:10px 22px;background:#2E6E4E;color:#fff;
-                      border-radius:6px;text-decoration:none;font-weight:600">Try again</a></p>
+                      border-radius:6px;text-decoration:none;font-weight:600">\(tryAgain)</a></p>
             """ : ""
         let html = """
         <html><head><meta charset="utf-8"></head>
@@ -597,7 +864,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             <p style="font-size:15px;line-height:1.5;color:#556">\(body)</p>
             \(retryHTML)
             <p style="margin-top:36px;font-size:12px;color:#9aa39b">
-              \(appVersion.isEmpty ? "Food Optimizer" : "Food Optimizer " + appVersion)</p>
+              \(footerText)</p>
           </div>
         </body></html>
         """
@@ -621,9 +888,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         // Anything server.port carries from before this moment belongs to a
         // launch we are not watching (a previous, possibly force-quit one).
         launchStartedAt = Date()
+        // No round can be generating before the server starts: a marker left
+        // by a crash must not block switching the language for good.
+        try? FileManager.default.removeItem(atPath: supportPath("busy"))
         let p = Process()
         p.executableURL = URL(fileURLWithPath:
             Bundle.main.bundlePath + "/Contents/Resources/launcher.sh")
+        p.environment = launcherEnvironment()
         // Detach stdio: the launcher logs to its own file, and piping through
         // this app would SIGPIPE the launcher's shutdown when we exit first.
         p.standardOutput = FileHandle.nullDevice
@@ -637,9 +908,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             }
         }
         do { try p.run() } catch {
-            showStatus("The app could not start",
-                       "Part of the app is missing. Download Food Optimizer "
-                       + "again and replace this copy.")
+            showStatus(t("error.missing_part.title", "The app could not start"),
+                       t("error.missing_part.body", "Part of the app is missing. Download Food Optimizer "
+                       + "again and replace this copy."))
             return
         }
         launcher = p
@@ -723,18 +994,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         pollTimer?.invalidate()
         switch code {
         case 2:
-            showStatus("This Mac is not supported",
-                       "Food Optimizer needs a Mac with an Apple chip "
-                       + "and macOS 13 or later.")
+            showStatus(t("error.unsupported.title", "This Mac is not supported"),
+                       t("error.unsupported.body", "Food Optimizer needs a Mac with an Apple chip "
+                       + "and macOS 13 or later."))
         case 3:
-            showStatus("Setup needs the internet, just this once",
-                       "The first launch downloads about 1 GB. Connect to "
-                       + "the internet, then click Try again.",
+            showStatus(t("error.needs_internet.title", "Setup needs the internet, just this once"),
+                       t("error.needs_internet.body", "The first launch downloads about 1 GB. Connect to "
+                       + "the internet, then click Try again."),
                        retry: true)
         case 4:
-            showStatus("Not enough free space to set up",
-                       "Setup needs about 6 GB free on this Mac. Free up "
-                       + "space, then click Try again.",
+            showStatus(t("error.no_space.title", "Not enough free space to set up"),
+                       t("error.no_space.body", "Setup needs about 6 GB free on this Mac. Free up "
+                       + "space, then click Try again."),
                        retry: true)
         default:
             showCouldNotStartStatus()
@@ -810,7 +1081,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
                 .trimmingCharacters(in: .whitespaces)
         }
         guard !text.isEmpty else { return }
-        lastStepText = text
+        // The line as the user reads it; `text` stays the launcher's English,
+        // which is what the steps are recognised by.
+        let shown = shownLauncherLine(text)
+        lastStepText = shown
         var pct: Int? = nil
         if let n = Int(percent) {
             pct = max(0, min(n, 100))
@@ -834,7 +1108,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         // steps back over the explanation it exists to give.
         if stalledPageShowing {
             var js = "var s=document.getElementById('step');"
-                + "if(s){s.textContent=\(jsString(text))}"
+                + "if(s){s.textContent=\(jsString(shown))}"
             if let pct = lastProgress {
                 js += ";var b=document.getElementById('bar');"
                     + "if(b){b.style.width='\(pct)%'}"
@@ -842,7 +1116,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             webView.evaluateJavaScript(js, completionHandler: nil)
             return
         }
-        setActiveStep(step, detail: text)
+        setActiveStep(step, detail: shown)
     }
 
     func poll() {
@@ -856,18 +1130,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         // or, worse, the give-up page — which, unlike this one, has a Try
         // again link — stranding the user with no way forward.
         if pollTicks == 720, awaitingHealthSince == nil, !timedOutWaitingForHealth {
-            showStatus("Still setting up",
-                       "The downloads are taking a while — slow connections "
+            showStatus(t("stalled.title", "Still setting up"),
+                       t("stalled.body", "The downloads are taking a while — slow connections "
                        + "can take longer than usual. Leave this window open; "
-                       + "the app will appear as soon as it's ready.",
-                       spinner: true, step: lastStepText ?? "Still working",
+                       + "the app will appear as soon as it's ready."),
+                       spinner: true,
+                       step: lastStepText ?? t("stalled.step_fallback", "Still working"),
                        progress: lastProgress, indeterminate: lastProgress == nil)
             stalledPageShowing = true
         }
         if let deadline = deferDeadline, pollTicks >= deadline {
             pollTimer?.invalidate()
-            showCouldNotStartStatus(detail: "Another copy of the app seemed "
-                                    + "to be starting, but it never finished.")
+            showCouldNotStartStatus(detail: t("error.could_not_start.another_copy",
+                                              "Another copy of the app seemed "
+                                              + "to be starting, but it never finished."))
             return
         }
         guard let port = readServerPort(), portFileIsFromThisLaunch(),
@@ -930,8 +1206,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
                         self.healthStrikes += 1
                         if self.healthStrikes >= 3 {
                             self.watchTimer?.invalidate()
-                            self.showStatus("Food Optimizer stopped unexpectedly",
-                                "Your projects are saved. Click Try again.",
+                            self.showStatus(
+                                self.t("error.stopped.title", "Food Optimizer stopped unexpectedly"),
+                                self.t("error.stopped.body", "Your projects are saved. Click Try again."),
                                 retry: true)
                         }
                     }
@@ -981,7 +1258,7 @@ extension AppDelegate: WKUIDelegate {
                  initiatedByFrame frame: WKFrameInfo,
                  completionHandler: @escaping () -> Void) {
         let alert = NSAlert()
-        alert.messageText = "Food Optimizer"
+        alert.messageText = t("dialog.title", "Food Optimizer")
         alert.informativeText = message
         alert.beginSheetModal(for: window) { _ in completionHandler() }
     }
@@ -990,10 +1267,10 @@ extension AppDelegate: WKUIDelegate {
                  initiatedByFrame frame: WKFrameInfo,
                  completionHandler: @escaping (Bool) -> Void) {
         let alert = NSAlert()
-        alert.messageText = "Food Optimizer"
+        alert.messageText = t("dialog.title", "Food Optimizer")
         alert.informativeText = message
-        alert.addButton(withTitle: "OK")
-        alert.addButton(withTitle: "Cancel")
+        alert.addButton(withTitle: t("alert.ok", "OK"))
+        alert.addButton(withTitle: t("alert.cancel", "Cancel"))
         alert.beginSheetModal(for: window) { resp in
             completionHandler(resp == .alertFirstButtonReturn)
         }
@@ -1004,13 +1281,13 @@ extension AppDelegate: WKUIDelegate {
                  initiatedByFrame frame: WKFrameInfo,
                  completionHandler: @escaping (String?) -> Void) {
         let alert = NSAlert()
-        alert.messageText = "Food Optimizer"
+        alert.messageText = t("dialog.title", "Food Optimizer")
         alert.informativeText = prompt
         let field = NSTextField(frame: NSRect(x: 0, y: 0, width: 260, height: 24))
         field.stringValue = defaultText ?? ""
         alert.accessoryView = field
-        alert.addButton(withTitle: "OK")
-        alert.addButton(withTitle: "Cancel")
+        alert.addButton(withTitle: t("alert.ok", "OK"))
+        alert.addButton(withTitle: t("alert.cancel", "Cancel"))
         alert.beginSheetModal(for: window) { resp in
             completionHandler(resp == .alertFirstButtonReturn ? field.stringValue : nil)
         }
@@ -1018,10 +1295,16 @@ extension AppDelegate: WKUIDelegate {
 
     // target="_blank" / window.open() — open in the real browser rather than
     // silently doing nothing. Returning nil means "no new WebView created".
+    // The sidebar's language link opens this way too (Streamlit's links open
+    // new windows): it is a switch request, never opened.
     func webView(_ webView: WKWebView,
                  createWebViewWith configuration: WKWebViewConfiguration,
                  for navigationAction: WKNavigationAction,
                  windowFeatures: WKWindowFeatures) -> WKWebView? {
+        if let request = languageRequest(navigationAction.request.url) {
+            switchLanguage(to: request.language, tab: request.tab)
+            return nil
+        }
         if let url = navigationAction.request.url { NSWorkspace.shared.open(url) }
         return nil
     }
@@ -1037,6 +1320,12 @@ extension AppDelegate: WKNavigationDelegate, WKDownloadDelegate {
            url.scheme?.lowercased() == "foodopt" {
             decisionHandler(.cancel)
             if url.host == "retry" { retryLaunch() }
+            return
+        }
+        // The sidebar's language link: a switch request, never loaded.
+        if let request = languageRequest(navigationAction.request.url) {
+            decisionHandler(.cancel)
+            switchLanguage(to: request.language, tab: request.tab)
             return
         }
         // Keep the app window on our own local server. Any external http(s)
@@ -1076,8 +1365,8 @@ extension AppDelegate: WKNavigationDelegate, WKDownloadDelegate {
         // Cancellations are normal (e.g. a navigation became a download).
         guard code != NSURLErrorCancelled, loaded else { return }
         watchTimer?.invalidate()
-        showStatus("Food Optimizer stopped unexpectedly",
-                   "Your projects are saved. Click Try again.",
+        showStatus(t("error.stopped.title", "Food Optimizer stopped unexpectedly"),
+                   t("error.stopped.body", "Your projects are saved. Click Try again."),
                    retry: true)
     }
 
@@ -1120,11 +1409,20 @@ extension AppDelegate: WKNavigationDelegate, WKDownloadDelegate {
                   resumeData: Data?) {
         downloadDestinations.removeValue(forKey: ObjectIdentifier(download))
         let alert = NSAlert()
-        alert.messageText = "The file could not be saved"
-        alert.informativeText =
+        alert.messageText = t("download.failed.title", "The file could not be saved")
+        alert.informativeText = t("download.failed.body",
             "Try again and pick another folder, such as your "
-            + "FoodOptimizer folder."
+            + "FoodOptimizer folder.")
         alert.beginSheetModal(for: window)
+    }
+}
+
+// The language items are greyed out while a round is being generated: the
+// switch would restart the app under it.
+extension AppDelegate: NSMenuItemValidation {
+    func validateMenuItem(_ item: NSMenuItem) -> Bool {
+        if item.action == #selector(chooseLanguage(_:)) { return !isBusy }
+        return true
     }
 }
 

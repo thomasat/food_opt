@@ -102,10 +102,26 @@ def strip_placeholders(s: str) -> str:
 
 
 def swift_menu_items() -> list:
-    """(title, keyEquivalent) for every NSMenuItem the Swift builds."""
+    """(title, keyEquivalent) for every NSMenuItem the Swift builds; a title
+    may be a literal or t("<id>", "<English>"), which reads as its English."""
     return re.findall(
-        r'NSMenuItem\(\s*title:\s*"((?:[^"\\]|\\.)*)".*?keyEquivalent:\s*"((?:[^"\\]|\\.)*)"',
+        r'NSMenuItem\(\s*title:\s*(?:t\(\s*"[a-z0-9_.]+",\s*)?"((?:[^"\\]|\\.)*)"\)?'
+        r'.*?keyEquivalent:\s*"((?:[^"\\]|\\.)*)"',
         _swift_text(), re.S)
+
+
+_T_CALL = re.compile(
+    r'\bt\(\s*"([a-z0-9_.]+)",\s*'
+    r'("(?:[^"\\\n]|\\.)*"(?:\s*\+\s*"(?:[^"\\\n]|\\.)*")*)\s*\)')
+
+
+def swift_t_calls() -> list:
+    """(id, English) for every t("<id>", "<English>") in the Swift, comments
+    left out and concatenated literals joined: the window's text, read from
+    the form the Spanish lookup takes."""
+    text = "\n".join(line for line in _swift_text().split("\n")
+                     if not line.lstrip().startswith("//"))
+    return [(i, re.sub(r'"\s*\+\s*"', "", lit)[1:-1]) for i, lit in _T_CALL.findall(text)]
 
 
 def swift_array(name: str) -> list:

@@ -176,7 +176,7 @@
           "mac": "Food Optimizer"
         }
       },
-      "mac": "FoodOptimizerApp.swift:func showStepsPage",
+      "mac": "FoodOptimizerApp.swift:var footerText",
       "shared": "pages"
     },
     {
@@ -197,7 +197,7 @@
       "text": {
         "mac": "Click Try again. If the problem persists, email sohum.patnaik@fsi.org and attach the file from Help › Show Log File.",
         "es": {
-          "mac": "Haz clic en Reintentar. Si el problema continúa, escribe a sohum.patnaik@fsi.org y adjunta el archivo de Ayuda › Mostrar el archivo de registro."
+          "mac": "Haz clic en Reintentar. Si el problema continúa, escribe a sohum.patnaik@fsi.org y adjunta el archivo que abre Ayuda › Mostrar el archivo de registro."
         }
       },
       "mac": "FoodOptimizerApp.swift:showCouldNotStartStatus",
@@ -209,7 +209,7 @@
       "text": {
         "mac": "Another copy of the app seemed to be starting, but it never finished.",
         "es": {
-          "mac": "Parecía que otra copia de la app se estaba iniciando, pero no terminó."
+          "mac": "Parecía que otra copia de la app se estaba iniciando, pero no llegó a terminar."
         }
       },
       "mac": "FoodOptimizerApp.swift:func poll",
@@ -368,7 +368,7 @@
         "mac": "The downloads are taking a while — slow connections can take longer than usual. Leave this window open; the app will appear as soon as it's ready.",
         "windows": "Still loading. Please keep this window open.",
         "es": {
-          "mac": "Las descargas están tardando: con una conexión lenta pueden tardar más de lo habitual. Deja esta ventana abierta; la app aparecerá en cuanto esté lista.",
+          "mac": "Las descargas están tardando un poco: con una conexión lenta pueden tardar más de lo habitual. Deja esta ventana abierta; la app aparecerá en cuanto esté lista.",
           "windows": "Sigue cargando. No cierres esta ventana."
         }
       },
@@ -381,7 +381,7 @@
       "text": {
         "mac": "Still working",
         "es": {
-          "mac": "Sigue en curso"
+          "mac": "Todavía en curso"
         }
       },
       "mac": "FoodOptimizerApp.swift:func poll",
@@ -494,6 +494,20 @@
       "shared": "mac-only"
     },
     {
+      "id": "launcher.status.step",
+      "kind": "line",
+      "text": {
+        "mac": "step {n} of {total}",
+        "windows": null,
+        "es": {
+          "mac": "paso {n} de {total}",
+          "windows": null
+        }
+      },
+      "mac": "launcher.sh:STEP_ENV",
+      "shared": "mac-only"
+    },
+    {
       "id": "window.title",
       "kind": "title",
       "text": {
@@ -524,7 +538,7 @@
         "mac": "Copy Food Optimizer to your Applications folder?",
         "windows": null,
         "es": {
-          "mac": "¿Copiar Food Optimizer a tu carpeta Aplicaciones?",
+          "mac": "¿Copiar Food Optimizer a Aplicaciones?",
           "windows": null
         }
       },
@@ -538,7 +552,7 @@
         "mac": "The app is running from the downloaded disk image. Copying it to Applications keeps it on your Mac so you can open it anytime.",
         "windows": null,
         "es": {
-          "mac": "La app se está ejecutando desde la imagen de disco descargada. Si la copias en Aplicaciones, se quedará en tu Mac y podrás abrirla cuando quieras.",
+          "mac": "La app se está ejecutando desde la imagen de disco descargada. Si la copias a Aplicaciones, se quedará en tu Mac y podrás abrirla cuando quieras.",
           "windows": null
         }
       },
@@ -661,7 +675,7 @@
       "text": {
         "mac": "Email sohum.patnaik@fsi.org. Describe the problem and what you expected. Attaching the app's log file helps — Help › Show Log File finds it for you.",
         "es": {
-          "mac": "Escribe a sohum.patnaik@fsi.org. Describe el problema y lo que esperabas. Adjuntar el archivo de registro ayuda: lo encontrarás en Ayuda › Mostrar el archivo de registro."
+          "mac": "Escribe a sohum.patnaik@fsi.org. Describe el problema y lo que esperabas. Si adjuntas el archivo de registro, nos ayudas: lo encontrarás en Ayuda › Mostrar el archivo de registro."
         }
       },
       "mac": "FoodOptimizerApp.swift:func getHelp",
@@ -739,7 +753,7 @@
         "windows": "Ask IT to install Microsoft Edge WebView2 Runtime.",
         "es": {
           "mac": null,
-          "windows": "Pide a informática que instale Microsoft Edge WebView2 Runtime."
+          "windows": "Pide al departamento de informática que instale Microsoft Edge WebView2 Runtime."
         }
       },
       "mac": null,
@@ -1160,54 +1174,48 @@
       "id": "menu.view.language",
       "kind": "menu",
       "text": {
-        "mac": null,
-        "windows": "Language / Idioma",
+        "mac": "Language / Idioma",
         "es": {
-          "mac": null,
-          "windows": "Language / Idioma"
+          "mac": "Language / Idioma"
         }
       },
       "keys": {
         "mac": [],
         "windows": []
       },
-      "mac": null,
+      "mac": "FoodOptimizerApp.swift:func buildMenus",
       "shared": "shell"
     },
     {
       "id": "menu.view.language.en",
       "kind": "menu",
       "text": {
-        "mac": null,
-        "windows": "English",
+        "mac": "English",
         "es": {
-          "mac": null,
-          "windows": "English"
+          "mac": "English"
         }
       },
       "keys": {
         "mac": [],
         "windows": []
       },
-      "mac": null,
+      "mac": "FoodOptimizerApp.swift:func buildMenus",
       "shared": "shell"
     },
     {
       "id": "menu.view.language.es",
       "kind": "menu",
       "text": {
-        "mac": null,
-        "windows": "Español",
+        "mac": "Español",
         "es": {
-          "mac": null,
-          "windows": "Español"
+          "mac": "Español"
         }
       },
       "keys": {
         "mac": [],
         "windows": []
       },
-      "mac": null,
+      "mac": "FoodOptimizerApp.swift:func buildMenus",
       "shared": "shell"
     },
     {

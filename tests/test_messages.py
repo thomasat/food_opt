@@ -25,6 +25,11 @@ MAC_ONLY_SWIFT = {
     "FoodOptimizerMain",
     "Glass",
     "Library/Application Support/FoodOptimizer",
+    # The language machinery: a defaults key and environment variables.
+    "AppleLanguages",
+    "FOODOPT_BUSY_FILE",
+    "FOODOPT_LANGUAGE",
+    "HOME",
     # The launcher-line prefixes the window recognises setup by; the shared
     # page mirrors them in status.js SETUP_STEP_PREFIXES.
     "Downloading Python",
@@ -67,7 +72,19 @@ def test_mac_text_is_the_literal_it_names(entry):
     else:
         assert source == "launcher.sh", entry["mac"]
         found = {normalize(s) for s in launcher_sh_literals(anchor)}
+        if _is_an_instance(entry["text"]["mac"], found):
+            return
     assert want in found, (entry["id"], sorted(found))
+
+
+def _is_an_instance(template: str, literals) -> bool:
+    """True when every literal is the template with each {name} filled in:
+    the launcher writes the step phrase out ("step 2 of 3"), and the window
+    shows it through the template."""
+    if not _PLACEHOLDER.search(template) or not literals:
+        return False
+    pattern = re.sub(r"\\\{[a-z_]+\\\}", r"\\S+", re.escape(template))
+    return all(re.fullmatch(pattern, lit) for lit in literals)
 
 
 def _stripped_mac_texts():
@@ -226,8 +243,7 @@ LANGUAGE_MENU = {
 
 
 def test_language_menu_entries():
-    """The language menu reads the same in both languages. The Mac text
-    comes with the Swift menu (the mirror tests above need its literal)."""
+    """The language menu reads the same in both languages, on both OSes."""
     by_id = {e["id"]: e for e in messages_doc()["menus"]}
     for i, want in LANGUAGE_MENU.items():
         e = by_id[i]
@@ -235,7 +251,8 @@ def test_language_menu_entries():
         assert e["keys"] == {"mac": [], "windows": []}, i
         for lang in LANGUAGES:
             assert text_for(e, "windows", lang) == want, (i, lang)
-            assert text_for(e, "mac", lang) in (None, want), (i, lang)
+            assert text_for(e, "mac", lang) == want, (i, lang)
+        assert e["mac"] == "FoodOptimizerApp.swift:func buildMenus", i
     view = next(b for b in messages_doc()["menu_layout"]["windows"] if b["menu"] == "menu.view")
     assert view["items"] == ["menu.view.bigger", "menu.view.smaller", "menu.view.actual",
                              "-", "menu.view.language"]
@@ -317,3 +334,45 @@ def test_launcher_lines_have_their_own_spanish():
         if e["id"].startswith("launcher.status."):
             es = text_for(e, "mac", "es")
             assert es and es != e["text"]["mac"], e["id"]
+
+
+def test_the_step_phrase_has_its_own_spanish():
+    """The launcher writes "step 2 of 3" into its English lines; in Spanish
+    the window shows it as "paso 2 de 3"."""
+    e = {x["id"]: x for x in entries()}["launcher.status.step"]
+    assert e["text"]["mac"] == "step {n} of {total}"
+    assert text_for(e, "mac", "es") == "paso {n} de {total}"
+    assert text_for(e, "windows") is None and text_for(e, "windows", "es") is None
+    assert e["mac"] == "launcher.sh:STEP_ENV"
+    for name in ("STEP_ENV", "STEP_SYNC"):
+        literals = launcher_sh_literals(name)
+        assert literals and _is_an_instance(e["text"]["mac"], literals), (name, literals)
+
+
+# Wording settled in review (Spain Spanish, one word for one thing).
+SPANISH_POLISH = {
+    "error.could_not_start.body": "Haz clic en Reintentar. Si el problema continúa, escribe a "
+        "sohum.patnaik@fsi.org y adjunta el archivo que abre Ayuda › Mostrar el archivo de "
+        "registro.",
+    "stalled.step_fallback": "Todavía en curso",
+    "error.could_not_start.another_copy":
+        "Parecía que otra copia de la app se estaba iniciando, pero no llegó a terminar.",
+    "help.get_help.body": "Escribe a sohum.patnaik@fsi.org. Describe el problema y lo que "
+        "esperabas. Si adjuntas el archivo de registro, nos ayudas: lo encontrarás en "
+        "Ayuda › Mostrar el archivo de registro.",
+    "move.title": "¿Copiar Food Optimizer a Aplicaciones?",
+    "move.copy": "Copiar a Aplicaciones",
+}
+
+
+def test_spanish_polish():
+    es = texts("mac", "es")
+    for i, want in SPANISH_POLISH.items():
+        assert es[i] == want, i
+    assert es["stalled.body"].startswith("Las descargas están tardando un poco: ")
+    assert "a Aplicaciones" in es["move.body"] and "en Aplicaciones" not in es["move.body"]
+    for os_name in ("mac", "windows"):
+        for i, t in texts(os_name, "es").items():
+            assert "Pide a informática" not in t, (os_name, i)
+    assert texts("windows", "es")["webview2.missing.body"].startswith(
+        "Pide al departamento de informática ")

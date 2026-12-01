@@ -20,6 +20,7 @@ Resources/food_bo.py
 Resources/icon.icns
 Resources/insights.py
 Resources/launcher.sh
+Resources/messages.json
 Resources/requirements.lock.txt
 Resources/sample_projects.py
 Resources/storage.py
