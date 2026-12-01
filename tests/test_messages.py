@@ -25,8 +25,9 @@ MAC_ONLY_SWIFT = {
     "FoodOptimizerMain",
     "Glass",
     "Library/Application Support/FoodOptimizer",
-    # The language machinery: a defaults key and environment variables.
+    # The language machinery: defaults keys and environment variables.
     "AppleLanguages",
+    "FoodOptimizerSetAppleLanguages",
     "FOODOPT_BUSY_FILE",
     "FOODOPT_LANGUAGE",
     "HOME",

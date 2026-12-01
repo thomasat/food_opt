@@ -138,10 +138,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             as? [String] ?? []
     }()
 
-    // The language of this run: the saved choice, else the system's (any
-    // es-* is Spanish), else English. Read once: switching relaunches the app.
+    // The language of this run: the saved choice, else a per-app language the
+    // user chose in System Settings (any es-* is Spanish), else the system's,
+    // else English. Read once: switching relaunches the app.
     lazy var language: String = {
         if let saved = savedLanguage { return saved }
+        if let user = userAppLanguages {
+            return user.first?.lowercased().hasPrefix("es") == true ? "es" : "en"
+        }
         if let first = systemLanguages.first, first.lowercased().hasPrefix("es") {
             return "es"
         }
@@ -151,34 +155,62 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     // Spanish is the app's language for macOS too: its own menu items and
     // dialogs, and the web view, whose language decides how typed numbers
     // are read ("1,5" is 1.5 in Spanish). That is this app's AppleLanguages
-    // preference, set to Spanish only. English never sets it: the web view
-    // then follows the system, as it always has, and an English user's
-    // typed numbers are read as before.
+    // preference, set to Spanish only, with ourOverrideKey beside it so it
+    // is known to be ours. English never sets it: the web view then follows
+    // the system, as it always has, and an English user's typed numbers are
+    // read as before. A per-app language the user chose in System Settings
+    // lives in the same key and is never changed here (R13).
     func setSpanishOverride(_ on: Bool) {
+        guard userAppLanguages == nil else { return }
         if on {
             UserDefaults.standard.set(["es-ES"], forKey: "AppleLanguages")
+            UserDefaults.standard.set(true, forKey: ourOverrideKey)
         } else {
             UserDefaults.standard.removeObject(forKey: "AppleLanguages")
+            UserDefaults.standard.removeObject(forKey: ourOverrideKey)
         }
+    }
+
+    // Says the AppleLanguages beside it was written by this app.
+    let ourOverrideKey = "FoodOptimizerSetAppleLanguages"
+
+    var appDomain: [String: Any]? {
+        guard let id = Bundle.main.bundleIdentifier else { return nil }
+        return UserDefaults.standard.persistentDomain(forName: id)
     }
 
     // This app's own AppleLanguages (not a -AppleLanguages argument).
     var appLanguagesOverride: [String]? {
-        guard let id = Bundle.main.bundleIdentifier else { return nil }
-        return UserDefaults.standard.persistentDomain(forName: id)?["AppleLanguages"] as? [String]
+        appDomain?["AppleLanguages"] as? [String]
     }
 
-    // The preference follows this run's language, wherever it came from (the
-    // language file or the system): Spanish always runs with es-ES, so the
-    // web view reads "1,5" as the app writes it, even on a Mexican or US
-    // Spanish system whose numbers say "1.5" (spec 8). English removes a
-    // Spanish override and never sets one. It runs before the web view
-    // exists, which then follows it in this same launch.
+    // The key holds what this app wrote: our key, and our exact value (a user
+    // who later picks a language for the app in System Settings changes it).
+    var overrideIsOurs: Bool {
+        appDomain?[ourOverrideKey] as? Bool == true && appLanguagesOverride == ["es-ES"]
+    }
+
+    // A per-app language the user chose in System Settings, if any.
+    var userAppLanguages: [String]? {
+        guard let langs = appLanguagesOverride, !langs.isEmpty, !overrideIsOurs else { return nil }
+        return langs
+    }
+
+    // The preference follows this run's language, wherever it came from:
+    // Spanish runs with es-ES, so the web view reads "1,5" as the app writes
+    // it, even on a Mexican or US Spanish system whose numbers say "1.5"
+    // (spec 8). English removes our override and never sets one. A language
+    // the user chose for this app in System Settings is left as it is, and
+    // the web view follows it (es-MX reads "1.5"). It runs before the web
+    // view exists, which then follows it in this same launch.
     func applyRunLanguage() {
-        let override = appLanguagesOverride
-        if language == "es", override != ["es-ES"] {
+        if appDomain?[ourOverrideKey] != nil, !overrideIsOurs {
+            UserDefaults.standard.removeObject(forKey: ourOverrideKey)
+        }
+        if userAppLanguages != nil { return }
+        if language == "es", !overrideIsOurs {
             setSpanishOverride(true)
-        } else if language == "en", override?.first?.lowercased().hasPrefix("es") == true {
+        } else if language == "en", overrideIsOurs {
             setSpanishOverride(false)
         }
     }

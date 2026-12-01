@@ -28,8 +28,10 @@ def test_swift_reads_language_file_and_system():
     scope = swift_scope("var language: String")
     assert "systemLanguages" in scope
     assert 'hasPrefix("es")' in scope
-    # The file wins, the system language follows, English is the default.
-    assert scope.index("savedLanguage") < scope.index("systemLanguages")
+    # The file wins, then a per-app language the user chose in System
+    # Settings, then the system language; English is the default (R13).
+    assert (scope.index("savedLanguage") < scope.index("userAppLanguages")
+            < scope.index("systemLanguages"))
     assert scope.rstrip().endswith('return "en"')
 
 
@@ -49,30 +51,60 @@ def test_the_system_language_is_read_from_the_global_domain():
 
 
 def test_only_spanish_overrides_the_apps_macos_language():
-    """Spanish sets this app's AppleLanguages to es-ES; English removes the
-    override and never sets en-US, so an English user's web view follows
-    the system exactly as before."""
+    """Spanish sets this app's AppleLanguages to es-ES, with a key saying the
+    app wrote it; English removes both and never sets en-US, so an English
+    user's web view follows the system exactly as before."""
     scope = swift_scope("func setSpanishOverride(")
     assert 'UserDefaults.standard.set(["es-ES"], forKey: "AppleLanguages")' in scope
+    assert "UserDefaults.standard.set(true, forKey: ourOverrideKey)" in scope
     assert 'UserDefaults.standard.removeObject(forKey: "AppleLanguages")' in scope
+    assert "UserDefaults.standard.removeObject(forKey: ourOverrideKey)" in scope
+    assert 'let ourOverrideKey = "FoodOptimizerSetAppleLanguages"' in _swift()
     assert "en-US" not in _swift()
     assert "setSpanishOverride(lang == \"es\")" in swift_scope("func switchLanguage(to")
 
 
-def test_the_runs_language_sets_the_override_before_the_webview():
-    """Spec §8: Spanish always runs with the es-ES web view, whether the
-    choice came from the language file or from the system (a Mexican or US
-    Spanish system writes "1.5"; the app's own text writes "1,5")."""
+def test_user_set_per_app_spanish_is_kept():
+    """R13: a per-app language the user chose in System Settings (the same
+    app-domain AppleLanguages key, without our key) is theirs: it chooses
+    the run's language when no language file exists, and nothing here ever
+    removes or replaces it — es-MX stays es-MX."""
+    ours = swift_scope("var overrideIsOurs: Bool")
+    assert "ourOverrideKey] as? Bool == true" in ours
+    assert 'appLanguagesOverride == ["es-ES"]' in ours
+    user = swift_scope("var userAppLanguages: [String]?")
+    assert "!overrideIsOurs" in user
+    language = swift_scope("var language: String")
+    assert 'if let user = userAppLanguages' in language
+    assert 'user.first?.lowercased().hasPrefix("es") == true ? "es" : "en"' in language
+    # The one writer refuses while the key is the user's...
+    write = swift_scope("func setSpanishOverride(")
+    assert "guard userAppLanguages == nil else { return }" in write
+    assert write.index("guard userAppLanguages == nil") < write.index("forKey: \"AppleLanguages\")")
+    # ...and the start-up step leaves it alone.
+    run = swift_scope("func applyRunLanguage()")
+    assert "if userAppLanguages != nil { return }" in run
+
+
+def test_our_own_override_is_removed_when_the_run_is_english():
     scope = swift_scope("func applyRunLanguage()")
     assert "savedLanguage" not in scope
-    assert 'language == "es", override != ["es-ES"]' in scope
-    assert "setSpanishOverride(true)" in scope
-    # English with a Spanish override left: the override goes; English
-    # never sets one (R9).
-    assert 'language == "en", override?.first?.lowercased().hasPrefix("es") == true' in scope
+    assert 'language == "en", overrideIsOurs' in scope
     assert "setSpanishOverride(false)" in scope
+    # A Spanish run writes ours unless it is already there.
+    assert 'language == "es", !overrideIsOurs' in scope
+    assert "setSpanishOverride(true)" in scope
+    # Our key left without our value (the user changed the setting) goes.
+    assert "removeObject(forKey: ourOverrideKey)" in scope
+
+
+def test_the_runs_language_sets_the_override_before_the_webview():
+    """Spec §8: Spanish runs with the es-ES web view whether the choice came
+    from the language file or from the system (a Mexican or US Spanish
+    system writes "1.5"; the app's own text writes "1,5")."""
     # Only this app's own preference is read, never the argument domain.
-    assert "persistentDomain(forName:" in swift_scope("var appLanguagesOverride")
+    assert "persistentDomain(forName:" in swift_scope("var appDomain")
+    assert "appDomain?[\"AppleLanguages\"]" in swift_scope("var appLanguagesOverride")
     launch = swift_scope("func applicationDidFinishLaunching")
     assert launch.index("applyRunLanguage()") < launch.index("WKWebView(")
     assert "applySavedLanguage" not in _swift()
