@@ -1,11 +1,24 @@
 """Test-wide fixtures: the pilot projects."""
 import importlib.util
+import os
 import shutil
 
 import pytest
 
 
 R5 = "Yogurt pilot - Round 5"
+
+# FOODOPT_RECORD_WORDING_CALLS=1: record the arguments every wording function
+# gets during this run into tests/fixtures/wording_calls.json (spanish_calls).
+RECORD_WORDING_CALLS = os.environ.get("FOODOPT_RECORD_WORDING_CALLS") == "1"
+if RECORD_WORDING_CALLS:
+    from tests import spanish_calls
+    spanish_calls.start_recording()
+
+
+def pytest_sessionfinish(session, exitstatus):
+    if RECORD_WORDING_CALLS:
+        spanish_calls.write_recording()
 
 
 @pytest.fixture(scope="session")

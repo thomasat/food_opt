@@ -42,7 +42,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File desktop\windows\build_instal
 - Every build prints `UNSIGNED build (signed=no).`
 
 The steps: the bundled Python and the Windows lock, Microsoft's C++
-runtime, the app, the shared launcher and Start Here (phase 3b), then
+runtime, the app, the shared launcher and Start Here in English and
+Spanish (`Empieza aquí.txt`; phase 3b), then
 `dotnet publish` of the shell (`FoodOptimizer.exe`, copied to the image
 root), the image gate (the shell's files listed apart from
 `image_files.txt`), the unsigned list, the per-file manifest, the image

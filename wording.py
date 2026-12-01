@@ -6,7 +6,11 @@ separate heading or command after a middle dot with a capital letter. Keep
 user-entered names, units, calculation tokens and legacy import labels unchanged.
 Prefer direct instructions and current control names over idioms.
 """
+import math
+import os
+import re
 import sys
+import types
 
 
 # Where a reader writes for help: the Mac and Windows windows, Start Here
@@ -18,6 +22,50 @@ def on_windows():
     """True on Windows. Read at call time, never frozen at import, so a
     sentence names the computer the reader is on (and a test can say which)."""
     return sys.platform == "win32"
+
+
+# ------------------------------------------------------------------ #
+# Language. One per run, chosen by the desktop shell before anything
+# imports this module: FOODOPT_LANGUAGE=es loads wording_es.py's names
+# over the English ones (the last lines of this file). Anything else,
+# the web app and the test suite included, is English as always.
+# ------------------------------------------------------------------ #
+LANGUAGE = "es" if os.environ.get("FOODOPT_LANGUAGE") == "es" else "en"
+
+_PLAIN_NUMBER = re.compile(r"[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?")
+
+
+def accepted(name):
+    """The words a reader may bring back for constant `name` (a workbook
+    header, a sheet name): this run's, then the English if different."""
+    here, english = globals()[name], getattr(EN, name)
+    return (here,) if here == english else (here, english)
+
+
+def decimal_mark(text):
+    """`text` with this language's decimal mark: in Spanish a "." between
+    two digits becomes ","; English is unchanged."""
+    return re.sub(r"(?<=\d)\.(?=\d)", ",", text) if LANGUAGE == "es" else text
+
+
+def num(x, places=None):
+    """A number for a sentence: `places` decimals, or as short as it goes
+    (f"{x:g}"). No thousands separator; a decimal comma in Spanish."""
+    return decimal_mark(f"{x:g}" if places is None else f"{x:.{places}f}")
+
+
+def parse_number(text):
+    """A number a reader typed into a file, or None. "1.5" in any language;
+    "1,5" only in Spanish. Blank, words, or both marks ("1.234,5") give None."""
+    text = (text or "").strip()
+    if "," in text:
+        if LANGUAGE != "es" or "." in text:
+            return None
+        text = text.replace(",", ".")
+    if not _PLAIN_NUMBER.fullmatch(text):
+        return None
+    value = float(text)
+    return value if math.isfinite(value) else None
 
 
 # ------------------------------------------------------------------ #
@@ -5460,3 +5508,17 @@ def method_definitions(top="100", span="15", count=REVIEW_TOP_COUNT, once=True, 
               if kind in limits)
 
 
+# ------------------------------------------------------------------ #
+# The English, kept whatever the language: files people bring back are
+# read in either language (see `accepted`). Constants only (str, list,
+# tuple, dict): a function read through EN still looks up this module's
+# names when called, so in Spanish it would mix the two languages.
+# ------------------------------------------------------------------ #
+EN = types.SimpleNamespace(**{name: value for name, value in globals().items()
+                              if not name.startswith("_")
+                              and not isinstance(value, types.ModuleType)})
+
+# The Spanish overlay. It must stay the last statement of this file, so
+# every English name exists before wording_es loads over them.
+if LANGUAGE == "es":
+    from wording_es import *  # noqa: E402,F401,F403

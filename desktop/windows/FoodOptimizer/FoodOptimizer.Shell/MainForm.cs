@@ -343,7 +343,9 @@ sealed class MainForm : Form
                 SetZoom(Zoom.Default);
                 break;
             case MenuIds.StartHere:
-                if (File.Exists(_layout.StartHere)) return WinShell.Open(_layout.StartHere);
+                // The app's current language; English until the shell has one.
+                var startHere = _layout.StartHereFor("en");
+                if (File.Exists(startHere)) return WinShell.Open(startHere);
                 ShellDialogs.Info(this, _messages.Text("error.start_here_missing.title"), _messages.Text("error.start_here_missing.body"));
                 break;
             case MenuIds.GetHelp:

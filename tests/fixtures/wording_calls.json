@@ -1,0 +1,10168 @@
+{
+ "added": [
+  {
+   "args": [
+    "Water"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Chewiness"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Beet juice powder"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Zing"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Cook temperature"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "all_formulations_file_name": [
+  {
+   "args": [
+    "ferment"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "burger"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "complete_6"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "complete_7"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "complete_9"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "amounts_as_weighed_note": [
+  {
+   "args": [
+    ""
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "lumpy"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "amounts_missing_delete": [],
+ "amounts_to_make_it_heading": [
+  {
+   "args": [
+    ""
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "100 g"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "25 g"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "200 g"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "150 g"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "at_least": [
+  {
+   "args": [
+    "97.6905"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "36"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "5"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "40"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "0.15"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "at_least_text": [
+  {
+   "args": [
+    "75 g"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "60 g"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "at_most": [
+  {
+   "args": [
+    "98.6905"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    10.0
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    10.0,
+    "g"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    16.0
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "43"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "at_most_text": [
+  {
+   "args": [
+    "0 g"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "85 g"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "back_to_batch_label": [
+  {
+   "args": [
+    4,
+    1
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    1,
+    2
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    2,
+    1
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    6,
+    3
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    5,
+    2
+   ],
+   "kwargs": {}
+  }
+ ],
+ "balance_would_go_negative": [
+  {
+   "args": [
+    "Water",
+    "50 g",
+    "70 g",
+    "g"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Water",
+    "30 g",
+    "35 g"
+   ],
+   "kwargs": {
+    "unit": "g",
+    "floor_text": "20 g"
+   }
+  },
+  {
+   "args": [
+    "Water",
+    "10 g",
+    "15 g"
+   ],
+   "kwargs": {
+    "unit": "g",
+    "floor_text": null
+   }
+  },
+  {
+   "args": [
+    "Water",
+    "10 g",
+    "15 g"
+   ],
+   "kwargs": {
+    "unit": "g"
+   }
+  },
+  {
+   "args": [
+    "Water",
+    "15 g",
+    "50 g"
+   ],
+   "kwargs": {
+    "unit": "g",
+    "floor_text": "30 g"
+   }
+  }
+ ],
+ "baseline_outside_message": [
+  {
+   "args": [
+    100.0,
+    150.0,
+    220.0
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    25,
+    10,
+    20
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    175.0,
+    150.0,
+    170.0
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    200.0,
+    150.0,
+    170.0
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    160.0,
+    190.0,
+    190.0
+   ],
+   "kwargs": {}
+  }
+ ],
+ "batch_discarded_caption": [
+  {
+   "args": [
+    "1 and 2",
+    true
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "1 and 2"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "1, 2, 3 and 4",
+    true
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "1, 2, 3 and 4"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "batch_discarded_notice": [
+  {
+   "args": [
+    1
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    1,
+    "your set-up changed"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    1,
+    "the default batch size changed"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    2
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [],
+   "kwargs": {}
+  }
+ ],
+ "batch_line_open": [
+  {
+   "args": [
+    4,
+    1
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    1,
+    2
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    2,
+    1
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    6,
+    3
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    5,
+    2
+   ],
+   "kwargs": {}
+  }
+ ],
+ "batch_line_recorded": [
+  {
+   "args": [
+    4
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    1
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    2
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    5
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    3
+   ],
+   "kwargs": {}
+  }
+ ],
+ "batch_open_record_first_caption": [
+  {
+   "args": [],
+   "kwargs": {}
+  }
+ ],
+ "batch_ready": [
+  {
+   "args": [
+    1
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    2
+   ],
+   "kwargs": {}
+  }
+ ],
+ "batch_recorded_flash": [
+  {
+   "args": [
+    2
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    1
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    6
+   ],
+   "kwargs": {}
+  }
+ ],
+ "batch_recorded_no_improvement": [
+  {
+   "args": [
+    4
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    3
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    2
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    5
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    12
+   ],
+   "kwargs": {}
+  }
+ ],
+ "batch_recorded_progress": [
+  {
+   "args": [
+    2,
+    70.0,
+    70.3
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    2,
+    76.458,
+    77.544
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    2,
+    76.458,
+    78.63
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    2,
+    76.458,
+    76.658
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    2,
+    76.458,
+    79.458
+   ],
+   "kwargs": {}
+  }
+ ],
+ "batch_sheet_name": [
+  {
+   "args": [
+    4
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    1
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    2
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    6
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    3
+   ],
+   "kwargs": {}
+  }
+ ],
+ "batch_size_help": [
+  {
+   "args": [
+    "g"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "batch_size_label": [
+  {
+   "args": [
+    "g"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "batch_size_leaves_rest_below_zero": [
+  {
+   "args": [
+    "Water",
+    "11 g",
+    "g",
+    "250 g"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Water",
+    "11 g",
+    "g",
+    "100 g"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "batch_size_past_limits": [
+  {
+   "args": [
+    "95 g",
+    ""
+   ],
+   "kwargs": {}
+  }
+ ],
+ "batch_size_too_big": [
+  {
+   "args": [
+    "28 g",
+    ""
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "28 g",
+    "25 g"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "98.69 g",
+    ""
+   ],
+   "kwargs": {}
+  }
+ ],
+ "batch_size_too_small": [
+  {
+   "args": [
+    "40 g",
+    "100 g"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "5 g",
+    ""
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "30.01 g",
+    ""
+   ],
+   "kwargs": {}
+  }
+ ],
+ "batch_size_under_limits": [],
+ "best_column": [
+  {
+   "args": [
+    2,
+    "94.7"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    10,
+    "95.0"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    7,
+    "89.4"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    6,
+    "89.3"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    15,
+    "90.5"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "best_moved": [
+  {
+   "args": [
+    2,
+    4
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    3,
+    4
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    1,
+    2
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    2,
+    3
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    3,
+    7
+   ],
+   "kwargs": {}
+  }
+ ],
+ "best_repeats_line": [
+  {
+   "args": [
+    14,
+    [
+     "67.30",
+     "66.34",
+     "75.61"
+    ],
+    "75.17"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    26,
+    [
+     "77.97"
+    ],
+    "79.90"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    14,
+    [
+     "67.3",
+     "66.3",
+     "75.6"
+    ],
+    "75.2"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    2,
+    [
+     "82.0"
+    ],
+    "85.0"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    15,
+    [
+     "88.7"
+    ],
+    "89.6"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "best_tied_help": [
+  {
+   "args": [
+    16,
+    [
+     17
+    ]
+   ],
+   "kwargs": {}
+  }
+ ],
+ "blank_amount_columns": [
+  {
+   "args": [
+    "Methylcellulose"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "blank_unit_cell_help": [
+  {
+   "args": [
+    "g"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "ml"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "calculated_range_caption": [
+  {
+   "args": [
+    "70.00",
+    "85.00",
+    "g"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "calculation_staged": [
+  {
+   "args": [
+    "Water"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "cannot_change": [
+  {
+   "args": [
+    "name"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "cells_need_numbers": [
+  {
+   "args": [
+    [
+     "Lowest",
+     "Highest"
+    ]
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    [],
+    [
+     {
+      "__tuple__": [
+       "Lowest",
+       "lots"
+      ]
+     }
+    ]
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [],
+   "kwargs": {
+    "blank": {
+     "__tuple__": [
+      "Lowest",
+      "Highest"
+     ]
+    }
+   }
+  },
+  {
+   "args": [],
+   "kwargs": {
+    "blank": {
+     "__tuple__": [
+      "Highest"
+     ]
+    }
+   }
+  },
+  {
+   "args": [
+    [
+     "Highest"
+    ],
+    [
+     {
+      "__tuple__": [
+       "Lowest",
+       "a cup"
+      ]
+     }
+    ]
+   ],
+   "kwargs": {}
+  }
+ ],
+ "change_setup_from_results": [
+  {
+   "args": [],
+   "kwargs": {}
+  },
+  {
+   "args": [],
+   "kwargs": {
+    "settings_only": true
+   }
+  },
+  {
+   "args": [],
+   "kwargs": {
+    "settings_only": false
+   }
+  }
+ ],
+ "change_text": [
+  {
+   "args": [
+    "Methylcellulose",
+    -0.5,
+    "0.50 g"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Pea protein",
+    -2.6999999999999993,
+    "2.70 g"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Fibre",
+    8.0,
+    "8.00 g"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Pea",
+    -4.0,
+    "4.00 g"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Oil",
+    4.0,
+    "4.00 g"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "changed_elsewhere": [
+  {
+   "args": [
+    "my_project"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "burger"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Oat cookie"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "P"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "roundtrip"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "changing_rows": [
+  {
+   "args": [
+    "Dry blend"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Pea protein"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Methylcellulose"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Incubation time"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Water"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "compare_key_help": [
+  {
+   "args": [
+    2,
+    5.0,
+    "ingredient"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    10,
+    5.0,
+    "ingredient"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    7,
+    5.0,
+    "ingredient"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    6,
+    5.0,
+    "ingredient"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    15,
+    5.0,
+    "ingredient"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "compare_key_less": [
+  {
+   "args": [
+    2
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    10
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    7
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    6
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    15
+   ],
+   "kwargs": {}
+  }
+ ],
+ "compare_key_more": [
+  {
+   "args": [
+    2
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    10
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    7
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    6
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    15
+   ],
+   "kwargs": {}
+  }
+ ],
+ "compare_key_plain": [
+  {
+   "args": [
+    5.0
+   ],
+   "kwargs": {}
+  }
+ ],
+ "compare_row_header": [
+  {
+   "args": [
+    "g"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    null
+   ],
+   "kwargs": {}
+  }
+ ],
+ "compared_with_cell": [
+  {
+   "args": [
+    "balanced",
+    "Methylcellulose −0.50 g, Pea protein −2.70 g"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "explores",
+    "Fibre +8.00 g, Pea −4.00 g"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "explores",
+    "Fibre +8.00 g, Pea −4.00 g, Oil +4.00 g"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "covering the allowed amounts",
+    ""
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Engine's pick 6.1",
+    "Nutritional yeast −0.44 g, Salt +0.17 g, Xanthan gum +0.03 g"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "compared_with_column": [
+  {
+   "args": [
+    ""
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    2
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    6
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    10
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    7
+   ],
+   "kwargs": {}
+  }
+ ],
+ "compared_with_line": [
+  {
+   "args": [
+    "Compared with Formulation 2",
+    "Balanced · Methylcellulose −0.50 g, Pea protein −2.70 g"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Compared with Formulation 7",
+    "Balanced · Pea −0.74 g, Oil +0.28 g"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Compared with Formulation 7",
+    "Close to the best · Pea −0.35 g, Oil +0.28 g"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Compared with Formulation 6",
+    "Balanced · Pea −1.21 g, Oil +0.27 g"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Compared with Formulation 6",
+    "Balanced · Pea −1.08 g, Oil −0.35 g"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "complete_counter": [
+  {
+   "args": [
+    0,
+    1
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    0,
+    2
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    0,
+    3
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    1,
+    1
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    1,
+    2
+   ],
+   "kwargs": {}
+  }
+ ],
+ "complete_results_caption": [
+  {
+   "args": [
+    false
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    true
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [],
+   "kwargs": {
+    "compared": false
+   }
+  }
+ ],
+ "complete_results_help": [
+  {
+   "args": [
+    false
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    true
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [],
+   "kwargs": {}
+  }
+ ],
+ "composition_basis_caption": [
+  {
+   "args": [
+    "by mass"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "copies_by_day": [
+  {
+   "args": [
+    "Today"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "23 Nov"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "copy_apply_failed": [
+  {
+   "args": [
+    "donor.json",
+    "Oat cookie"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "copy_downloaded": [
+  {
+   "args": [
+    "burger copy 2026-11-30.json"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "a.json"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "burger copy 2026-09-15.json"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "copy_kept_line": [
+  {
+   "args": [
+    "my_project_archived"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "my_project_pre_restore"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "burger_archived"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "burger_pre_restore"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Yogurt pilot_pre_restore"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "copy_missing": [
+  {
+   "args": [
+    "Before an edit in Set up · today 15:06"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "copy_not_deleted": [
+  {
+   "args": [
+    "in_use"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "full"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "read_only"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    null
+   ],
+   "kwargs": {}
+  }
+ ],
+ "copy_reason": [
+  {
+   "args": [
+    "my_project_archived"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "my_project_pre_restore"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "burger_archived"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "burger_pre_restore"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Yogurt pilot_pre_restore"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "copy_refused": [
+  {
+   "args": [
+    null,
+    "This copy is damaged and cannot be opened."
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    null,
+    "This file is not a Food Optimizer copy."
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "oat copy 2026-10-01.json",
+    "This copy is damaged and cannot be opened."
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "notes.json",
+    "This file is not a Food Optimizer copy."
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "oat copy 2026-10-01.json",
+    "This copy was made with a newer version of Food Optimizer. Update the app, then try again."
+   ],
+   "kwargs": {}
+  }
+ ],
+ "copy_saved_as": [
+  {
+   "args": [
+    "my_project_archived"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "burger_archived"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "X_archived"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "copy_when": [
+  {
+   "args": [
+    "15:01"
+   ],
+   "kwargs": {
+    "today": true
+   }
+  },
+  {
+   "args": [
+    "15:02"
+   ],
+   "kwargs": {
+    "today": true
+   }
+  },
+  {
+   "args": [
+    "15:03"
+   ],
+   "kwargs": {
+    "today": true
+   }
+  },
+  {
+   "args": [
+    "15:04"
+   ],
+   "kwargs": {
+    "today": true
+   }
+  },
+  {
+   "args": [
+    "15:06"
+   ],
+   "kwargs": {
+    "today": true
+   }
+  }
+ ],
+ "could_not_save": [],
+ "custom_field_builtin": [
+  {
+   "args": [
+    "Lot"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "custom_field_exists": [
+  {
+   "args": [
+    "OPERATOR",
+    "Each formulation"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "operator",
+    "Each formulation"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "custom_record_calculation": [
+  {
+   "args": [
+    "Operator",
+    "Formulation 1"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "custom_record_conflict": [
+  {
+   "args": [
+    "Operator",
+    "Formulation 1"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "custom_record_option": [
+  {
+   "args": [
+    "Formulation lead",
+    "formulation"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "custom_record_too_long": [],
+ "delete_button": [
+  {
+   "args": [
+    "Fat per 100 g"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Fat (g per 100 g)"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Cost"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Sodium per 100 g"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Ingredient"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "delete_formulation_button": [
+  {
+   "args": [
+    1
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    2
+   ],
+   "kwargs": {}
+  }
+ ],
+ "delete_formulation_warning": [
+  {
+   "args": [
+    1
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    2
+   ],
+   "kwargs": {}
+  }
+ ],
+ "delete_formulations_button": [
+  {
+   "args": [
+    "1, 2 and 3",
+    3
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "1 and 3",
+    2
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "1 and 2",
+    2
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "2 and 3",
+    2
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "1, 2, 3, 4 and 5",
+    5
+   ],
+   "kwargs": {}
+  }
+ ],
+ "delete_formulations_warning": [
+  {
+   "args": [
+    "1, 2 and 3"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "1 and 3"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "1 and 2"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "2 and 3"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "1, 2, 3, 4 and 5"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "delete_limit_warning": [
+  {
+   "args": [
+    "Ingredient total"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Fat per 100 g"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Fat (g per 100 g)"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Textured pea protein + Textured soy protein + Dry blend + Wheat gluten + Coconut oil + Sunflower oil"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Pea protein"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "delete_measurement_warning": [
+  {
+   "args": [
+    "Juiciness"
+   ],
+   "kwargs": {
+    "many": false
+   }
+  },
+  {
+   "args": [
+    "Firmness"
+   ],
+   "kwargs": {
+    "many": false
+   }
+  },
+  {
+   "args": [
+    "Chewiness"
+   ],
+   "kwargs": {
+    "many": false
+   }
+  }
+ ],
+ "delete_old_copies_question": [
+  {
+   "args": [
+    28,
+    true
+   ],
+   "kwargs": {}
+  }
+ ],
+ "delete_project_warning": [
+  {
+   "args": [
+    "ferment",
+    "12 formulations"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "burger",
+    "9 formulations"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "complete_6",
+    "1 formulation"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "burger"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "complete_7",
+    "4 formulations"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "delete_property_warning": [
+  {
+   "args": [
+    "Fat per 100 g",
+    "1 limit"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Fat (g per 100 g)",
+    "1 limit"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Cost",
+    null
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Fat per 100 g",
+    null
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Sodium per 100 g",
+    null
+   ],
+   "kwargs": {}
+  }
+ ],
+ "delete_rows_warning": [
+  {
+   "args": [
+    "Cook temperature"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Pea protein"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Methylcellulose"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Pea protein and Methylcellulose"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Water"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "delete_the_premix_instead": [
+  {
+   "args": [
+    "Dry blend",
+    "Dry blend"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Water",
+    "Wet blend"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "delete_the_process_setting_instead": [
+  {
+   "args": [
+    "Temp"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "deleted": [
+  {
+   "args": [
+    "Cook temperature"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Methylcellulose"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Pea protein"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Water"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Salt"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "edit_breaks_limit": [
+  {
+   "args": [
+    1,
+    "Protein + Oil: at most 50 g"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "edit_calculated_error": [
+  {
+   "args": [
+    "Water"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "edit_formulation_error": [
+  {
+   "args": [
+    1,
+    "Water 85 g is outside its allowed amounts of 20 to 40 g."
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    1,
+    "Protein 21 g is outside its allowed amounts of 5 to 20 g."
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    2,
+    "Protein -1 g is outside its allowed amounts of 5 to 20 g."
+   ],
+   "kwargs": {}
+  }
+ ],
+ "edit_negative_error": [
+  {
+   "args": [
+    1,
+    "Water",
+    "g"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "edit_number_error": [
+  {
+   "args": [
+    2,
+    "Protein"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    1,
+    "Protein"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "enter_amounts_for": [
+  {
+   "args": [
+    "Methylcellulose"
+   ],
+   "kwargs": {
+    "n": 1,
+    "zero_allowed": true
+   }
+  },
+  {
+   "args": [
+    "Methylcellulose"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Pea protein"
+   ],
+   "kwargs": {
+    "n": 1,
+    "zero_allowed": true
+   }
+  },
+  {
+   "args": [
+    "Salt"
+   ],
+   "kwargs": {
+    "n": 1,
+    "zero_allowed": true
+   }
+  },
+  {
+   "args": [
+    "Butter"
+   ],
+   "kwargs": {
+    "n": 1,
+    "zero_allowed": false
+   }
+  }
+ ],
+ "enter_in_this_unit": [
+  {
+   "args": [
+    "Water",
+    "g"
+   ],
+   "kwargs": {
+    "instead_of": "ml"
+   }
+  },
+  {
+   "args": [
+    "Fatty",
+    "g"
+   ],
+   "kwargs": {
+    "instead_of": "ml"
+   }
+  }
+ ],
+ "exactly": [],
+ "exactly_one_ingredient": [
+  {
+   "args": [
+    "Salt"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Water"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "file_amounts_not_numbers": [
+  {
+   "args": [
+    "Salt",
+    [
+     {
+      "__tuple__": [
+       "Lowest",
+       "lots"
+      ]
+     }
+    ]
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Water",
+    [
+     {
+      "__tuple__": [
+       "Lowest",
+       "abc"
+      ]
+     }
+    ]
+   ],
+   "kwargs": {}
+  }
+ ],
+ "file_lowest_above_highest": [
+  {
+   "args": [
+    "Salt",
+    5.0,
+    2.0
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "BadIngredient",
+    50.0,
+    10.0
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Flour",
+    50.0,
+    10.0
+   ],
+   "kwargs": {}
+  }
+ ],
+ "file_lowest_below_zero": [
+  {
+   "args": [
+    "Salt",
+    -2.0
+   ],
+   "kwargs": {}
+  }
+ ],
+ "file_row_duplicate_name": [
+  {
+   "args": [
+    3,
+    "Salt"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    3,
+    "Flour"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    3,
+    "Sugar"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "file_row_made_as_unknown": [],
+ "file_row_name_blank": [
+  {
+   "args": [
+    3
+   ],
+   "kwargs": {}
+  }
+ ],
+ "file_row_premix_in_premix": [
+  {
+   "args": [
+    3,
+    "Mix"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "file_row_reserved_name": [
+  {
+   "args": [
+    3,
+    "Total (g)"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "file_row_share_not_a_number": [],
+ "file_row_unknown_premix": [
+  {
+   "args": [
+    3,
+    "Mix"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    2,
+    "Mix"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "file_unreadable": [],
+ "fill_outside_its_range": [
+  {
+   "args": [
+    "Water",
+    "20–40 g",
+    "at most 0 g"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Water",
+    "20–40 g",
+    "at least 75 g"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Water",
+    "20–40 g",
+    "at least 60 g"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Water",
+    "90–90 g",
+    "at most 85 g"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "fill_range_text": [
+  {
+   "args": [
+    "20",
+    "40",
+    "g"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "90",
+    "90",
+    "g"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "40",
+    "40.1",
+    "g"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "first_formulations_caption": [
+  {
+   "args": [
+    5
+   ],
+   "kwargs": {}
+  }
+ ],
+ "fixed_amounts_do_not_add_up": [
+  {
+   "args": [
+    "95 g",
+    "100 g"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "fixed_rows_tail": [
+  {
+   "args": [
+    "Pea protein and Methylcellulose"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Flour"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Fatty"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Lean"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "a"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "fixed_status": [
+  {
+   "args": [
+    "1.50 g"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "2.00 g"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "20.00 g"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "2.20 g"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "fixing_breaks_the_total": [
+  {
+   "args": [
+    "30 g"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "26 g"
+   ],
+   "kwargs": {
+    "lead": null
+   }
+  },
+  {
+   "args": [
+    "30 g"
+   ],
+   "kwargs": {
+    "lead": null
+   }
+  },
+  {
+   "args": [
+    "50 g"
+   ],
+   "kwargs": {
+    "lead": null
+   }
+  },
+  {
+   "args": [
+    "50 g"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "for_project": [],
+ "formula_below_zero": [
+  {
+   "args": [
+    "Sugar",
+    "g"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "formula_loop": [
+  {
+   "args": [
+    "Fat → Water → Fat"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Flour → Water → Flour"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Flour → Sugar → Flour"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Water → Salt → Water"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "formula_reads_this_row": [
+  {
+   "args": [
+    "Sugar",
+    "Water"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "formula_unknown_name": [
+  {
+   "args": [
+    "Sugar"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Textured pea protein"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Flour"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Oat flour"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "SUM"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "formulation_added": [
+  {
+   "args": [
+    4
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    1
+   ],
+   "kwargs": {}
+  }
+ ],
+ "formulation_corrected": [
+  {
+   "args": [
+    1,
+    null
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    1
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    1,
+    "Juiciness"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    12,
+    "Cook loss"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    4,
+    "Juiciness"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "formulation_corrected_not_scored": [
+  {
+   "args": [
+    4,
+    "Juiciness"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    7,
+    "Cook loss"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    7,
+    ""
+   ],
+   "kwargs": {}
+  }
+ ],
+ "formulation_deleted": [
+  {
+   "args": [
+    1
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    2
+   ],
+   "kwargs": {}
+  }
+ ],
+ "formulation_has_all_results": [
+  {
+   "args": [
+    1
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    33
+   ],
+   "kwargs": {}
+  }
+ ],
+ "formulation_has_no_measurements": [
+  {
+   "args": [
+    4
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    7
+   ],
+   "kwargs": {}
+  }
+ ],
+ "formulation_heading": [
+  {
+   "args": [
+    10
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    1
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    2
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    4
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    16
+   ],
+   "kwargs": {}
+  }
+ ],
+ "formulation_is_not_not_scored": [
+  {
+   "args": [
+    1
+   ],
+   "kwargs": {}
+  }
+ ],
+ "formulation_measurement": [
+  {
+   "args": [
+    4,
+    "Juiciness"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    4,
+    "Firmness"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    1,
+    "Juiciness"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    1,
+    "Firmness"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    2,
+    "Juiciness"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "formulation_not_in_round": [
+  {
+   "args": [
+    9,
+    1,
+    "1 and 2"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    11,
+    3,
+    "7, 8 and 9"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "formulation_number_not_whole": [
+  {
+   "args": [
+    "abc"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    7.5
+   ],
+   "kwargs": {}
+  }
+ ],
+ "formulation_scored": [
+  {
+   "args": [
+    2,
+    null
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    3,
+    null
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    3
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    12,
+    "Cook loss"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    4,
+    null
+   ],
+   "kwargs": {}
+  }
+ ],
+ "formulation_sheet_name": [
+  {
+   "args": [
+    10
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    1
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    2
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    4
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    16
+   ],
+   "kwargs": {}
+  }
+ ],
+ "formulation_total_gone_unit": [
+  {
+   "args": [
+    "20 g"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "100 g"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "formulation_total_gone_unreachable": [
+  {
+   "args": [
+    "80 g"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "75 g"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "95 g"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "18 g"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "25 g"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "formulation_total_label": [
+  {
+   "args": [
+    "g"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "ml"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "formulation_total_row": [
+  {
+   "args": [
+    "100 g"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "20 g"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "50 g"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "formulation_twice_in_the_sheet": [
+  {
+   "args": [
+    4
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    7
+   ],
+   "kwargs": {}
+  }
+ ],
+ "formulation_unchanged": [
+  {
+   "args": [
+    1
+   ],
+   "kwargs": {}
+  }
+ ],
+ "formulation_value_not_a_number": [
+  {
+   "args": [
+    1,
+    "Firmness",
+    "soft"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    1,
+    "Firmness",
+    "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "formulations_contain_baseline": [
+  {
+   "args": [
+    "Sorbate",
+    "0.8 g"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "formulations_contain_none_of": [
+  {
+   "args": [
+    "Beet juice powder"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Sugar"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Oil"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Sorbate"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "formulations_deleted": [
+  {
+   "args": [
+    "1, 2 and 3"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "1 and 3"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "1 and 2"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "2 and 3"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "1, 2, 3, 4 and 5"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "formulations_keep_their_amounts": [
+  {
+   "args": [
+    "Water and Salt",
+    true
+   ],
+   "kwargs": {}
+  }
+ ],
+ "formulations_span": [
+  {
+   "args": [
+    [
+     21,
+     22
+    ]
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    [
+     2
+    ]
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    [
+     1
+    ]
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    [
+     1,
+     2
+    ]
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    [
+     12
+    ]
+   ],
+   "kwargs": {}
+  }
+ ],
+ "generate_button_label": [
+  {
+   "args": [
+    3
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    5
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    2
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    4
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    7
+   ],
+   "kwargs": {}
+  }
+ ],
+ "import_columns_caption": [
+  {
+   "args": [
+    "Incubation temperature, Incubation time, Aroma"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Water, Taste"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Pea protein, Methylcellulose, Firmness, Juiciness"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "=Pea, @Salt, +Juicy"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "import_columns_caption_empty": [],
+ "import_limits_not_numbers": [
+  {
+   "args": [
+    "Date paste"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Date paste",
+    {
+     "__tuple__": [
+      "Highest"
+     ]
+    }
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Water",
+    {
+     "__tuple__": [
+      "Highest"
+     ]
+    }
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Water",
+    {
+     "__tuple__": [
+      "Lowest",
+      "Highest"
+     ]
+    }
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Water"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "import_spreadsheet_formula": [
+  {
+   "args": [
+    "Date paste",
+    "Lowest",
+    "=B2*2"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Salt",
+    "Lowest",
+    "=B3*2"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "imported": [
+  {
+   "args": [
+    "2 formulations"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "1 formulation"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "improve_on_caption": [
+  {
+   "args": [
+    [
+     2
+    ]
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    [
+     10
+    ]
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    [
+     7
+    ]
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    [
+     6
+    ]
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    [
+     15
+    ]
+   ],
+   "kwargs": {}
+  }
+ ],
+ "improve_on_help": [
+  {
+   "args": [
+    [
+     2
+    ]
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    [
+     10
+    ]
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    [
+     7
+    ]
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    [
+     6
+    ]
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    [
+     15
+    ]
+   ],
+   "kwargs": {}
+  }
+ ],
+ "ingredient_was_used": [
+  {
+   "args": [
+    "Methylcellulose",
+    "1"
+   ],
+   "kwargs": {
+    "many": false
+   }
+  },
+  {
+   "args": [
+    "Flour",
+    "1"
+   ],
+   "kwargs": {
+    "many": false
+   }
+  },
+  {
+   "args": [
+    "Water",
+    "1"
+   ],
+   "kwargs": {
+    "many": false
+   }
+  },
+  {
+   "args": [
+    "Pea protein",
+    "3"
+   ],
+   "kwargs": {
+    "many": false
+   }
+  },
+  {
+   "args": [
+    "Pea protein",
+    "3 and 5"
+   ],
+   "kwargs": {
+    "many": true
+   }
+  }
+ ],
+ "ingredients_file_missing_columns": [
+  {
+   "args": [
+    "Highest"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Lowest, Highest"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "ingredients_file_unreadable": [
+  {
+   "args": [
+    "burger.xlsx"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "invalid_json": [],
+ "less_tried_help": [
+  {
+   "args": [
+    30
+   ],
+   "kwargs": {}
+  }
+ ],
+ "limit_added_on": [
+  {
+   "args": [
+    "Pea protein"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Pea protein + Methylcellulose"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Fat per 100 g"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Sodium per 100 g"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Fat phase"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "limit_bounds_order": [
+  {
+   "args": [
+    30,
+    20
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    5,
+    5
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    50,
+    10
+   ],
+   "kwargs": {}
+  }
+ ],
+ "limit_definition": [
+  {
+   "args": [
+    true
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    false
+   ],
+   "kwargs": {}
+  }
+ ],
+ "limit_deleted": [
+  {
+   "args": [
+    "Fat per 100 g"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "limit_exactly_row": [
+  {
+   "args": [
+    "Water + Oil",
+    "50 g"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "limit_fixed_rows_break": [
+  {
+   "args": [
+    "Salt",
+    "Salt",
+    false
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Fat per 100 g",
+    "Lean",
+    false
+   ],
+   "kwargs": {}
+  }
+ ],
+ "limit_gap_tail": [
+  {
+   "args": [
+    "Methylcellulose",
+    false
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Pea protein and Methylcellulose",
+    true
+   ],
+   "kwargs": {}
+  }
+ ],
+ "limit_needs_one_unit": [
+  {
+   "args": [
+    "enter Water in g instead of ml."
+   ],
+   "kwargs": {}
+  }
+ ],
+ "limit_number_needed": [
+  {
+   "args": [
+    "At most"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Exactly"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Between"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "limit_on_worked_out_rows": [
+  {
+   "args": [
+    "Water"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Water"
+   ],
+   "kwargs": {
+    "many": false
+   }
+  },
+  {
+   "args": [
+    "Water and Oil"
+   ],
+   "kwargs": {
+    "many": true
+   }
+  }
+ ],
+ "limit_percent_row": [
+  {
+   "args": [
+    "Water + Oil",
+    "at most 30 %",
+    "30 g",
+    "100 g"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Water + Oil",
+    "at most 30 %",
+    "36 g",
+    "120 g"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Water + Oil",
+    "at most 12.345 %",
+    "12.345 g",
+    "100 g"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "limit_pinned_amounts_exceed": [
+  {
+   "args": [
+    "Salt",
+    "20"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Salt",
+    "20"
+   ],
+   "kwargs": {
+    "lead": null
+   }
+  },
+  {
+   "args": [
+    "Salt",
+    "8"
+   ],
+   "kwargs": {
+    "lead": null
+   }
+  },
+  {
+   "args": [
+    "Flour + Sugar",
+    "15"
+   ],
+   "kwargs": {
+    "lead": null
+   }
+  },
+  {
+   "args": [
+    "Water",
+    "40"
+   ],
+   "kwargs": {
+    "lead": null
+   }
+  }
+ ],
+ "limit_unreachable_above": [
+  {
+   "args": [
+    "Fat",
+    "10 per 100 g"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Pea protein",
+    "25"
+   ],
+   "kwargs": {
+    "lead": null
+   }
+  },
+  {
+   "args": [
+    "Protein",
+    "0.8 per 100 g"
+   ],
+   "kwargs": {
+    "lead": null
+   }
+  },
+  {
+   "args": [
+    "Fat per 100 g",
+    "10 per 100 g"
+   ],
+   "kwargs": {
+    "lead": null
+   }
+  },
+  {
+   "args": [
+    "Water + Flour",
+    "100"
+   ],
+   "kwargs": {
+    "lead": null
+   }
+  }
+ ],
+ "limit_unreachable_below": [
+  {
+   "args": [
+    "Fat",
+    "30 per 100 g"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Fat per 100 g",
+    "30 per 100 g"
+   ],
+   "kwargs": {
+    "lead": null
+   }
+  }
+ ],
+ "limit_went_with_it": [
+  {
+   "args": [
+    "1 limit"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "limits_allow_at_least": [],
+ "limits_allow_at_most": [
+  {
+   "args": [
+    "95 g"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "loaded": [
+  {
+   "args": [
+    "2 ingredients"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "lots_are_on_the_round_sheet": [
+  {
+   "args": [
+    4
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    1
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    2
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    5
+   ],
+   "kwargs": {}
+  }
+ ],
+ "lowest_above_highest": [
+  {
+   "args": [
+    90,
+    10
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    50.0,
+    40.0
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    5.0,
+    2.0
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    50.0,
+    10.0
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    99.0,
+    1.0
+   ],
+   "kwargs": {}
+  }
+ ],
+ "lowest_below_zero": [
+  {
+   "args": [
+    -1
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    -2.0
+   ],
+   "kwargs": {}
+  }
+ ],
+ "made_before_units_caption": [
+  {
+   "args": [
+    "g"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "make_these": [
+  {
+   "args": [
+    4,
+    1
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    1,
+    2
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    2,
+    1
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    6,
+    3
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    5,
+    2
+   ],
+   "kwargs": {}
+  }
+ ],
+ "measurement_deleted": [
+  {
+   "args": [
+    "Juiciness"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Cook loss"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Chewiness"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Firmness"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Taste"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "method_definitions": [
+  {
+   "args": [],
+   "kwargs": {
+    "top": "100",
+    "span": "10",
+    "count": "3",
+    "once": true,
+    "limits": {
+     "__tuple__": []
+    }
+   }
+  },
+  {
+   "args": [],
+   "kwargs": {
+    "top": "100",
+    "span": "15",
+    "count": "3",
+    "once": true,
+    "limits": {
+     "__tuple__": []
+    }
+   }
+  },
+  {
+   "args": [],
+   "kwargs": {
+    "top": "100",
+    "span": null,
+    "count": "3",
+    "once": false,
+    "limits": {
+     "__tuple__": [
+      "upper",
+      "lower"
+     ]
+    }
+   }
+  },
+  {
+   "args": [],
+   "kwargs": {
+    "top": "100",
+    "span": null,
+    "count": "3",
+    "once": false,
+    "limits": {
+     "__tuple__": [
+      "lower"
+     ]
+    }
+   }
+  },
+  {
+   "args": [],
+   "kwargs": {
+    "top": "100",
+    "span": null,
+    "count": "3",
+    "once": true,
+    "limits": {
+     "__tuple__": []
+    }
+   }
+  }
+ ],
+ "missing_columns": [
+  {
+   "args": [
+    "Methylcellulose",
+    1
+   ],
+   "kwargs": {}
+  }
+ ],
+ "missing_property_values": [
+  {
+   "args": [
+    "Fat",
+    "Methylcellulose"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Fat",
+    "Water"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Fat",
+    "Protein"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Protein content",
+    "Protein and Water"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "more_label": [
+  {
+   "args": [
+    false,
+    false
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    true,
+    true
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    true
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    true,
+    false
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    false,
+    true
+   ],
+   "kwargs": {}
+  }
+ ],
+ "move_to_not_scored_help": [
+  {
+   "args": [
+    1
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    2
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    0
+   ],
+   "kwargs": {}
+  }
+ ],
+ "moved_to_not_scored": [
+  {
+   "args": [
+    4
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    33
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    2
+   ],
+   "kwargs": {}
+  }
+ ],
+ "name_differs_only_by_case": [
+  {
+   "args": [
+    "Oat flour"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Water"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Salt"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "name_is_a_variable": [
+  {
+   "args": [
+    "water"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "name_not_allowed": [
+  {
+   "args": [
+    "Burger #2"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "bad/name"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Crème brûlée"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "-oat"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "name_on_two_rows": [
+  {
+   "args": [
+    "Cocoa"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Oil"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "name_reserved": [
+  {
+   "args": [
+    "CON"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "name_taken": [
+  {
+   "args": [
+    "Oat cookie"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "name_taken_by": [
+  {
+   "args": [
+    "Water",
+    "an ingredient"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Oat flour",
+    "an ingredient"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Oil",
+    "an ingredient"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Wet blend",
+    "a pre-mix"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Dry blend",
+    "an ingredient"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "name_taken_by_measurement": [
+  {
+   "args": [
+    "Firmness"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Taste"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "name_taken_by_part": [
+  {
+   "args": [
+    "Oil",
+    "Fat phase"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "name_taken_by_property": [
+  {
+   "args": [
+    "Cost"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "cost"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Cost per 100 g"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "cost per 100 g"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "name_taken_by_variable": [
+  {
+   "args": [
+    "Pea protein",
+    "ingredient"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Butter",
+    "ingredient"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Water",
+    "ingredient"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Flour",
+    "ingredient"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Salt",
+    "ingredient"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "name_used_by_copy": [
+  {
+   "args": [
+    "Burger"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Granola_deleted",
+    "_deleted"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Oat cookie_pre_edit"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "named_row_error": [
+  {
+   "args": [
+    "Date paste",
+    "Enter Lowest and Highest."
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Date paste",
+    "Enter Highest."
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Date paste",
+    "Replace =B2*2 in Lowest with the number itself."
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Water",
+    "Enter Highest."
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Water",
+    "Enter Lowest and Highest."
+   ],
+   "kwargs": {}
+  }
+ ],
+ "near_copy_prefix": [
+  {
+   "args": [
+    7,
+    "Cook loss"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    20,
+    "Cook loss"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    20,
+    "Cook loss and Juiciness"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "never_coming_warning": [
+  {
+   "args": [
+    4,
+    "Juiciness"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    2,
+    "Juiciness"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    19,
+    "Cook loss"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    1,
+    "Juiciness"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    1,
+    "Serving temperature"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "no_formulation_meets_limits": [
+  {
+   "args": [
+    "100 g"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "1002 g"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "no_formulation_reaches_total": [
+  {
+   "args": [
+    "25 g"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "no_formulation_to_correct_caption": [
+  {
+   "args": [],
+   "kwargs": {}
+  }
+ ],
+ "no_formulation_to_delete_caption": [
+  {
+   "args": [],
+   "kwargs": {}
+  }
+ ],
+ "no_formulation_with_fill_range": [
+  {
+   "args": [
+    "100 g",
+    "Water",
+    "20–40 g"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "100 g",
+    "Water",
+    "40–40.1 g"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "no_ingredient_named": [
+  {
+   "args": [
+    "Salt"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Flour"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Cook temperature"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Dry blend"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "no_longer_ingredients": [
+  {
+   "args": [
+    "Coconut oil",
+    false
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Coconut oil and Beet juice powder",
+    true
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Salt",
+    false
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Water and Oil",
+    true
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Sugar",
+    false
+   ],
+   "kwargs": {}
+  }
+ ],
+ "no_measurement_named": [
+  {
+   "args": [
+    "Saltiness"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "no_property_named": [
+  {
+   "args": [
+    "Fat"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Sodium per 100 g"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "no_such_field": [],
+ "no_such_ingredient": [
+  {
+   "args": [
+    "Semolina"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "no_variable_named": [
+  {
+   "args": [
+    "Nutmeg"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "not_measured_tail": [
+  {
+   "args": [
+    "Cook loss"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Juiciness"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Aroma"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Juiciness and Cook loss"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "not_saved": [
+  {
+   "args": [
+    "Oat cookie",
+    "full"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Oat cookie",
+    "read_only"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Oat cookie",
+    "in_use"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Oat cookie",
+    null
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Granola",
+    "full"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "not_scored_counter_suffix": [
+  {
+   "args": [
+    1
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    2
+   ],
+   "kwargs": {}
+  }
+ ],
+ "not_scored_missing": [
+  {
+   "args": [
+    "Cook loss"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Juiciness"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    ""
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Aroma"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Juiciness and Cook loss"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "not_scored_with_note": [
+  {
+   "args": [
+    ""
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "burner failed"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Mixer jammed"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "note_reason": [
+  {
+   "args": [
+    "Not scored"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Not scored · burner failed"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Panel unavailable"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    ""
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    null
+   ],
+   "kwargs": {}
+  }
+ ],
+ "nothing_changed": [
+  {
+   "args": [
+    "Oat cookie",
+    "read_only"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "P",
+    "full"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "X",
+    "full"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "X",
+    "read_only"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "X",
+    "in_use"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "nothing_to_save": [
+  {
+   "args": [
+    2
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    1
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    3
+   ],
+   "kwargs": {}
+  }
+ ],
+ "off_by_high": [
+  {
+   "args": [
+    "1.2507 pH"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "0.175 N"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "0.932"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "1.265"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "2 N"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "off_by_low": [
+  {
+   "args": [
+    "1.06"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "0.067"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "5 N"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "1.8 N"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "1"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "old_copies_deleted": [
+  {
+   "args": [
+    28,
+    true
+   ],
+   "kwargs": {}
+  }
+ ],
+ "old_limit_basis_caption": [
+  {
+   "args": [
+    "g"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "older_copies_fold": [
+  {
+   "args": [
+    1
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    2
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    30
+   ],
+   "kwargs": {}
+  }
+ ],
+ "one_balance_only": [
+  {
+   "args": [
+    "Water and Salt"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Flour and Water"
+   ],
+   "kwargs": {
+    "many": false
+   }
+  },
+  {
+   "args": [
+    "Water and Salt"
+   ],
+   "kwargs": {
+    "many": false
+   }
+  },
+  {
+   "args": [
+    "Flour and Water"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "only_a_setting_has": [
+  {
+   "args": [
+    "Baseline"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "only_an_ingredient_has": [
+  {
+   "args": [
+    "Preparation"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Vendor"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Calculation"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "open_round_lost": [
+  {
+   "args": [
+    7,
+    4
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    6,
+    4,
+    2
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    7,
+    1,
+    1
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    2,
+    1,
+    1
+   ],
+   "kwargs": {}
+  }
+ ],
+ "open_saved_copy_warning": [
+  {
+   "args": [
+    "burger",
+    [
+     "3 formulations",
+     "2 ingredients"
+    ],
+    "burger",
+    "3 formulations",
+    ""
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Pea burger patty",
+    [
+     "24 formulations"
+    ],
+    "Pea burger patty",
+    "28 formulations",
+    "Round 7 is open with 4 formulations; they will be lost."
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "burger",
+    [
+     "3 formulations",
+     "2 ingredients"
+    ],
+    "burger",
+    "3 formulations",
+    "Round 2 is open with 1 formulation and 1 result typed; they will be lost."
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "donor",
+    [
+     "3 formulations",
+     "1 ingredient"
+    ],
+    "my_project",
+    "1 formulation",
+    ""
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "donor",
+    [
+     "1 formulation",
+     "1 ingredient"
+    ],
+    "my_project",
+    "1 formulation",
+    ""
+   ],
+   "kwargs": {}
+  }
+ ],
+ "outside_scale": [
+  {
+   "args": [
+    "Firmness",
+    "12 N",
+    "0–10 N"
+   ],
+   "kwargs": {
+    "above": true
+   }
+  },
+  {
+   "args": [
+    "Formulation 1: Firmness",
+    "12 N",
+    "0–10 N"
+   ],
+   "kwargs": {
+    "above": true
+   }
+  },
+  {
+   "args": [
+    "Firmness",
+    "99 N",
+    "0–10 N"
+   ],
+   "kwargs": {
+    "above": true
+   }
+  },
+  {
+   "args": [
+    "Formulation 1: Crunch",
+    "12",
+    "0–10"
+   ],
+   "kwargs": {
+    "above": true
+   }
+  },
+  {
+   "args": [
+    "Formulation 2: Firmness",
+    "12 N",
+    "0–10 N"
+   ],
+   "kwargs": {
+    "above": true
+   }
+  }
+ ],
+ "overall_score_line": [
+  {
+   "args": [
+    74.90425670146942,
+    100.0,
+    ""
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    94.71000000000001,
+    100.0,
+    ""
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    77.544,
+    100.0,
+    ""
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    78.63,
+    100.0,
+    ""
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    88.0,
+    100.0,
+    ""
+   ],
+   "kwargs": {}
+  }
+ ],
+ "overall_score_waiting": [
+  {
+   "args": [
+    "Juiciness"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Serving temperature"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Cook loss"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Aroma"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    ""
+   ],
+   "kwargs": {}
+  }
+ ],
+ "own_formulation_added": [
+  {
+   "args": [
+    1,
+    1
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    3,
+    1
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    2,
+    2
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    3,
+    2
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    5,
+    2
+   ],
+   "kwargs": {}
+  }
+ ],
+ "own_source": [
+  {
+   "args": [
+    "Engine's pick 6.1"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Engine's pick 6.2"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Engine's pick 6.3"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    null
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Own formulation"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "pairs_text": [
+  {
+   "args": [
+    1
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    2
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    4
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    3
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    5
+   ],
+   "kwargs": {}
+  }
+ ],
+ "part_in_two_weighed_premixes": [
+  {
+   "args": [
+    "Oil",
+    "Wet blend",
+    "Fry blend"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "partly_filled_suffix": [
+  {
+   "args": [
+    1
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    2
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    3
+   ],
+   "kwargs": {}
+  }
+ ],
+ "past_file_unreadable": [
+  {
+   "args": [
+    "past.xlsx"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "per_100_box_label": [
+  {
+   "args": [
+    "At least",
+    "g"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "At most",
+    "g"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "At least",
+    "ml"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "At most",
+    "ml"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "per_100_caption": [
+  {
+   "args": [
+    "g"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "ml"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "per_amount_text": [
+  {
+   "args": [
+    "g"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "percent_limit_removed": [
+  {
+   "args": [
+    "Salt + Beet juice powder"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Water + Oil"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "percent_limits_rebased": [
+  {
+   "args": [
+    "120 g"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "60 g"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "plot_point_name": [
+  {
+   "args": [
+    1,
+    "1",
+    "73.6"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    2,
+    "1",
+    "75.4"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    3,
+    "1",
+    "76.5"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    4,
+    "2",
+    "77.5"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    5,
+    "2",
+    "78.6"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "prefilled_outside_caption": [
+  {
+   "args": [
+    1
+   ],
+   "kwargs": {}
+  }
+ ],
+ "premix_amount_is_its_parts": [
+  {
+   "args": [
+    "Dry blend"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "premix_fold_caption": [
+  {
+   "args": [
+    false
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    true
+   ],
+   "kwargs": {}
+  }
+ ],
+ "premix_grid_title": [
+  {
+   "args": [
+    "Dry blend"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Seasoning blend"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Fats and oils"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Fat phase"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "premix_group_line": [
+  {
+   "args": [
+    "Fat phase"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Fats and oils"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "premix_group_total_line": [
+  {
+   "args": [
+    "Wet blend"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Fat phase"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Fats and oils"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "premix_has_no_parts": [
+  {
+   "args": [
+    "Dry blend"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "premix_limit_on_its_own": [
+  {
+   "args": [
+    "Dry blend"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "premix_limit_row": [
+  {
+   "args": [
+    "Dry blend",
+    30.0,
+    40.0,
+    "30 to 40 g",
+    "100 g"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "premix_members_line": [
+  {
+   "args": [
+    "Fats and oils",
+    "Coconut oil, Sunflower oil"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Fat phase",
+    "Coconut oil, Sunflower oil"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "premix_needs_parts": [
+  {
+   "args": [
+    "New pre-mix"
+   ],
+   "kwargs": {
+    "here": false
+   }
+  }
+ ],
+ "premix_no_longer_a_premix": [
+  {
+   "args": [
+    "Dry blend",
+    "Pea flour and Starch"
+   ],
+   "kwargs": {
+    "many": true
+   }
+  }
+ ],
+ "premix_page_pointer": [
+  {
+   "args": [
+    "Dry blend"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "A/xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "A?xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Round 1"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "xxxxxxxxxxxxxxxxxxxx'long"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "premix_part_bands": [
+  {
+   "args": [
+    "Flour 3.50 to 14.00 g, Salt 1.50 to 6.00 g"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Pea protein isolate 11.00 to 22.00 g, Wheat gluten 5.00 to 10.00 g, Potato starch 2.40 to 4.80 g, Methylcellulose 1.60 to 3.20 g"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "premix_parts_need_amounts": [
+  {
+   "args": [
+    "Dry blend"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "pea protein, fibre and salt"
+   ],
+   "kwargs": {
+    "many": true
+   }
+  },
+  {
+   "args": [
+    "pea protein"
+   ],
+   "kwargs": {
+    "many": false
+   }
+  }
+ ],
+ "premix_parts_total": [
+  {
+   "args": [
+    "100 %"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "110 %"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "premix_portioned_consequence": [
+  {
+   "args": [
+    "Dry blend"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Fat phase"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "premix_quantity_label": [
+  {
+   "args": [
+    "g"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "premix_row_band": [
+  {
+   "args": [
+    "Dry blend",
+    "5.00",
+    "15.00 g"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Dry blend",
+    "6.00",
+    "23.00 g"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Fat phase",
+    "6.00",
+    "20.00 g"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "premix_sheet_name": [
+  {
+   "args": [
+    "Dry blend"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "A/xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "A?xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Round 1"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "xxxxxxxxxxxxxxxxxxxx'long"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "premix_sheet_title": [
+  {
+   "args": [
+    "Dry blend",
+    "100 g",
+    "80.00 g"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Dry blend",
+    "180 g",
+    "160.00 g"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "A/xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "100 g",
+    "0.00 g"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "A?xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "100 g",
+    "0.00 g"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Round 1",
+    "100 g",
+    "0.00 g"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "premix_unknown": [
+  {
+   "args": [
+    "Wet blend"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "premix_weighed_consequence": [
+  {
+   "args": [
+    "pea protein, fibre and salt"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "pea protein"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Flour and Salt"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Pea protein isolate, Wheat gluten, Potato starch and Methylcellulose"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "premix_write_in_note": [
+  {
+   "args": [
+    null
+   ],
+   "kwargs": {
+    "lot": false
+   }
+  },
+  {
+   "args": [
+    "Actual (g)"
+   ],
+   "kwargs": {
+    "lot": true
+   }
+  },
+  {
+   "args": [
+    null
+   ],
+   "kwargs": {
+    "lot": true
+   }
+  }
+ ],
+ "project_created": [
+  {
+   "args": [
+    "Oat cookie v2"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Probe proj"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Mine"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "project_deleted_flash": [
+  {
+   "args": [
+    "my_project",
+    "my_project_deleted"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "project_file_damaged": [
+  {
+   "args": [
+    "Oat cookie"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "project_file_locked": [
+  {
+   "args": [
+    "Oat cookie"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "P"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "project_file_unreadable": [
+  {
+   "args": [
+    "broken"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Example setup - plant-based burger"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "P"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "old"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "bad"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "project_load_error_info": [
+  {
+   "args": [],
+   "kwargs": {
+    "sample": false
+   }
+  },
+  {
+   "args": [],
+   "kwargs": {}
+  },
+  {
+   "args": [],
+   "kwargs": {
+    "sample": true
+   }
+  }
+ ],
+ "project_not_found": [
+  {
+   "args": [
+    "P"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "project_opened": [
+  {
+   "args": [
+    "second"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "other"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "elsewhere"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "burger"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Mine"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "properties_grid_caption": [
+  {
+   "args": [
+    true
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    false
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [],
+   "kwargs": {}
+  }
+ ],
+ "property_added": [
+  {
+   "args": [
+    "Sodium per 100 g"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "property_deleted": [
+  {
+   "args": [
+    "Cost",
+    ""
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Ingredient",
+    ""
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Sodium per 100 g",
+    " Deleted with it: 1 limit."
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Sodium (mg per 100 g)",
+    " Deleted with it: 1 limit."
+   ],
+   "kwargs": {}
+  }
+ ],
+ "property_limit_removed": [
+  {
+   "args": [
+    "Fat per 100 g"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "property_limits_need_a_mass_unit": [
+  {
+   "args": [
+    "g",
+    "enter Water in g instead of ml."
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "g",
+    "enter Fatty in g instead of ml."
+   ],
+   "kwargs": {}
+  }
+ ],
+ "property_not_a_number": [
+  {
+   "args": [
+    "Cost"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "quantity_limit_removed_missing": [
+  {
+   "args": [
+    "Water + Coconut oil",
+    "Coconut oil is no longer an ingredient"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Water + Coconut oil + Beet juice powder",
+    "Coconut oil and Beet juice powder are no longer ingredients"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "All ingredients",
+    "Salt is no longer an ingredient"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Water + Oil",
+    "Water and Oil are no longer ingredients"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Wet blend",
+    "Water and Oil are no longer ingredients"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "quantity_limit_removed_percent_unreachable": [
+  {
+   "args": [
+    "Water",
+    "60 g"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "quantity_limit_removed_unit_mismatch": [
+  {
+   "args": [
+    "Pea protein + Methylcellulose"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "All ingredients"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Water + Oil"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "range_text": [
+  {
+   "args": [
+    3.0,
+    7.0
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    0.0,
+    10.0
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    0.0,
+    40.0
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    0.0,
+    15.0
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    0.0,
+    20.0
+   ],
+   "kwargs": {}
+  }
+ ],
+ "record_chip": [],
+ "recorded_line_note": [
+  {
+   "args": [
+    "Firmness 6 N · Juiciness (/10) 7",
+    "from the sheet"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Firmness 6 N · Juiciness (/10) 7",
+    "held together"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Firmness 1 N · Juiciness (/10) 7",
+    "crumbly"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Firmness 6 N · Juiciness (/10) 7",
+    "Actual amounts"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Firmness 6 N · Juiciness (/10) 7",
+    "Measured first"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "recorded_line_partial": [
+  {
+   "args": [
+    "Firmness 6 N",
+    "Juiciness"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "regenerate_warning": [
+  {
+   "args": [
+    4,
+    "10",
+    11,
+    false
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    1,
+    "1 and 2",
+    3,
+    true
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    2,
+    "4",
+    5,
+    false
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    6,
+    "16, 17 and 18",
+    19,
+    true
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    5,
+    "13 and 14",
+    15,
+    true
+   ],
+   "kwargs": {}
+  }
+ ],
+ "repeat_of_formulation": [
+  {
+   "args": [
+    1
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    2
+   ],
+   "kwargs": {}
+  }
+ ],
+ "replay_label": [
+  {
+   "args": [
+    3,
+    3
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    5,
+    5
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    4,
+    4
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    12,
+    12
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    6,
+    6
+   ],
+   "kwargs": {}
+  }
+ ],
+ "replay_play_help": [
+  {
+   "args": [
+    1,
+    3
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    1,
+    5
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    1,
+    4
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    1,
+    12
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    1,
+    6
+   ],
+   "kwargs": {}
+  }
+ ],
+ "replay_to": [
+  {
+   "args": [
+    2
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    3
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    4
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    5
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    11
+   ],
+   "kwargs": {}
+  }
+ ],
+ "reserved_name_message": [
+  {
+   "args": [
+    "Total"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Date"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Formulation"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Batch"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Overall score"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "reserved_name_short": [
+  {
+   "args": [
+    "Total"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "rest_needs_batch_size": [
+  {
+   "args": [
+    "Water"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "rest_row_keeps_the_others": [
+  {
+   "args": [
+    "100 g"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "250 g"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "restored_flash": [
+  {
+   "args": [
+    "3 formulations",
+    "my_project",
+    "my_project_pre_restore"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "3 formulations",
+    "my_project",
+    null
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "0 formulations",
+    "my_project",
+    "my_project_pre_restore"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "0 formulations",
+    "burger",
+    "burger_pre_restore"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "7 formulations",
+    "my_project",
+    "my_project_pre_restore"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "result_heading": [
+  {
+   "args": [
+    1,
+    1
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    2,
+    1
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    3,
+    1
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    4,
+    2
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    5,
+    2
+   ],
+   "kwargs": {}
+  }
+ ],
+ "result_view_option": [
+  {
+   "args": [
+    1,
+    1
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    2,
+    1
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    3,
+    1
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    4,
+    2
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    5,
+    2
+   ],
+   "kwargs": {}
+  }
+ ],
+ "result_view_waiting": [
+  {
+   "args": [
+    "Formulation 4 (Round 2)",
+    "Juiciness"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Formulation 2 (Round 1)",
+    "Juiciness"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Formulation 22 (Round 6)",
+    "Cook loss"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Formulation 19 (Round 5)",
+    "Cook loss"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Formulation 8 (Round 3)",
+    "Cook loss"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "review_amounts_help": [
+  {
+   "args": [
+    "3"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "review_amounts_linked": [
+  {
+   "args": [
+    7,
+    "97.7–98.7 g",
+    false
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    3,
+    "100 g",
+    false
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    7,
+    "100 g",
+    true
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    4,
+    "100 g",
+    false
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    7,
+    "97.7–98.7 g",
+    true
+   ],
+   "kwargs": {}
+  }
+ ],
+ "review_amounts_title": [
+  {
+   "args": [
+    3
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    2
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    1
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    4
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    6
+   ],
+   "kwargs": {}
+  }
+ ],
+ "review_best_key": [
+  {
+   "args": [
+    "F2"
+   ],
+   "kwargs": {
+    "tied": false
+   }
+  },
+  {
+   "args": [
+    "F10"
+   ],
+   "kwargs": {
+    "tied": false
+   }
+  },
+  {
+   "args": [
+    "F7"
+   ],
+   "kwargs": {
+    "tied": false
+   }
+  },
+  {
+   "args": [
+    "F6"
+   ],
+   "kwargs": {
+    "tied": false
+   }
+  },
+  {
+   "args": [
+    "F1"
+   ],
+   "kwargs": {
+    "tied": false
+   }
+  }
+ ],
+ "review_cost_example": [
+  {
+   "args": [
+    "Juiciness",
+    "5.94",
+    "7",
+    "4.2"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Tanginess",
+    "7",
+    "5",
+    "3.3"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Juiciness",
+    "7.86",
+    "10",
+    "8.5"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Juiciness",
+    "8.02",
+    "10",
+    "7.9"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Juiciness",
+    "8.1",
+    "10",
+    "7.6"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "review_each": [
+  {
+   "args": [
+    6
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    3
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    9
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    15
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    12
+   ],
+   "kwargs": {}
+  }
+ ],
+ "review_headline": [
+  {
+   "args": [
+    "94.7",
+    [
+     "F2"
+    ],
+    [
+     1
+    ]
+   ],
+   "kwargs": {
+    "new": false,
+    "was": null,
+    "was_names": [],
+    "was_rounds": []
+   }
+  },
+  {
+   "args": [
+    "95.0",
+    [
+     "F10"
+    ],
+    [
+     4
+    ]
+   ],
+   "kwargs": {
+    "new": false,
+    "was": "92.5",
+    "was_names": [
+     "F7"
+    ],
+    "was_rounds": [
+     3
+    ]
+   }
+  },
+  {
+   "args": [
+    "89.4",
+    [
+     "F7"
+    ],
+    [
+     3
+    ]
+   ],
+   "kwargs": {
+    "new": false,
+    "was": "87.3",
+    "was_names": [
+     "F6"
+    ],
+    "was_rounds": [
+     2
+    ]
+   }
+  },
+  {
+   "args": [
+    "89.3",
+    [
+     "F6"
+    ],
+    [
+     2
+    ]
+   ],
+   "kwargs": {
+    "new": false,
+    "was": "83.0",
+    "was_names": [
+     "F2"
+    ],
+    "was_rounds": [
+     1
+    ]
+   }
+  },
+  {
+   "args": [
+    "90.2",
+    [
+     "F6"
+    ],
+    [
+     2
+    ]
+   ],
+   "kwargs": {
+    "new": false,
+    "was": "83.2",
+    "was_names": [
+     "F2"
+    ],
+    "was_rounds": [
+     1
+    ]
+   }
+  }
+ ],
+ "review_limit_help": [
+  {
+   "args": [
+    [
+     "F15",
+     "F18",
+     "F11"
+    ],
+    true
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    [
+     "F15",
+     "F11"
+    ],
+    true
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    [
+     "F15",
+     "F18",
+     "F11"
+    ],
+    false
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    [
+     "F15",
+     "F11"
+    ],
+    false
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    [
+     "F11"
+    ],
+    true
+   ],
+   "kwargs": {}
+  }
+ ],
+ "review_round_label": [
+  {
+   "args": [
+    2
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    1
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    6
+   ],
+   "kwargs": {}
+  }
+ ],
+ "review_score_help": [
+  {
+   "args": [
+    null
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    5
+   ],
+   "kwargs": {}
+  }
+ ],
+ "review_score_title_help": [
+  {
+   "args": [
+    "Overall score: 100 = every measurement on target. Each measurement earns its share; each unit off costs 1/10 of it.",
+    "Example: Juiciness 5.94 instead of 7 costs 4.2 points."
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Overall score: 100 = every measurement on target. Each measurement earns its share; each unit off costs 1/15 of it.",
+    "Example: Tanginess 7 instead of 5 costs 3.3 points."
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Overall score: 100 = every measurement on target. Each measurement earns its share; each unit off costs 1/10 of it.",
+    "Example: Juiciness 7.86 instead of 10 costs 8.5 points."
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Overall score: 100 = every measurement on target. Each measurement earns its share; each unit off costs 1/10 of it.",
+    "Example: Juiciness 8.02 instead of 10 costs 7.9 points."
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Overall score: 100 = every measurement on target. Each measurement earns its share; each unit off costs 1/10 of it.",
+    "Example: Juiciness 8.1 instead of 10 costs 7.6 points."
+   ],
+   "kwargs": {}
+  }
+ ],
+ "review_target_value": [
+  {
+   "args": [
+    "6.17",
+    "6",
+    "+0.17",
+    "target"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "5.94",
+    "7",
+    "−1.06",
+    "target"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "12",
+    "12",
+    null,
+    "target"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "5",
+    "5",
+    null,
+    "target"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "7",
+    "5",
+    "+2",
+    "target"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "review_targets_axis": [
+  {
+   "args": [
+    "Measured value",
+    "0",
+    "10"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Panel median",
+    "0",
+    "15"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Panel median",
+    "0",
+    "10"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Measured value",
+    "0",
+    "15"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "review_targets_title": [
+  {
+   "args": [
+    [
+     "F2"
+    ]
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    [
+     "F10"
+    ]
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    [
+     "F7"
+    ]
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    [
+     "F6"
+    ]
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    [
+     "F1",
+     "F3"
+    ]
+   ],
+   "kwargs": {}
+  }
+ ],
+ "review_top_key": [
+  {
+   "args": [
+    [
+     "F2",
+     "F5",
+     "F8"
+    ],
+    "3"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    [
+     "F10",
+     "F13",
+     "F7"
+    ],
+    "3"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    [
+     "F7",
+     "F6",
+     "F2"
+    ],
+    "3"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    [
+     "F6",
+     "F7",
+     "F2"
+    ],
+    "3"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    [
+     "F6",
+     "F7",
+     "F13"
+    ],
+    "3"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "review_top_line": [
+  {
+   "args": [
+    "100"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "review_top_rule": [
+  {
+   "args": [
+    "3"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    3
+   ],
+   "kwargs": {}
+  }
+ ],
+ "review_tried": [
+  {
+   "args": [
+    9
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    15
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    12
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    3
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    21
+   ],
+   "kwargs": {}
+  }
+ ],
+ "round_results_caption": [
+  {
+   "args": [
+    null,
+    null
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    {
+     "__tuple__": [
+      0.0,
+      10.0
+     ]
+    },
+    null
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    {
+     "__tuple__": [
+      0.0,
+      15.0
+     ]
+    },
+    5
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    {
+     "__tuple__": [
+      3.0,
+      7.0
+     ]
+    },
+    null
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    {
+     "__tuple__": [
+      0.0,
+      10.0
+     ]
+    },
+    5
+   ],
+   "kwargs": {}
+  }
+ ],
+ "round_results_column": [
+  {
+   "args": [
+    "Acidity",
+    "target",
+    4.5,
+    "pH",
+    {
+     "__tuple__": [
+      3.0,
+      7.0
+     ]
+    }
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Thickness",
+    "max",
+    null,
+    "/10",
+    {
+     "__tuple__": [
+      0.0,
+      10.0
+     ]
+    }
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Firmness",
+    "target",
+    6.0,
+    "N",
+    null
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Juiciness",
+    "target",
+    7.0,
+    "/10",
+    null
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Firmness",
+    "target",
+    6.0,
+    "",
+    {
+     "__tuple__": [
+      0.0,
+      10.0
+     ]
+    }
+   ],
+   "kwargs": {}
+  }
+ ],
+ "round_results_heading": [
+  {
+   "args": [
+    4
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    3
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    1
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    2
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    5
+   ],
+   "kwargs": {}
+  }
+ ],
+ "round_results_row_label": [
+  {
+   "args": [
+    "T10"
+   ],
+   "kwargs": {
+    "best": false,
+    "tied": false
+   }
+  },
+  {
+   "args": [
+    "T11"
+   ],
+   "kwargs": {
+    "best": false,
+    "tied": false
+   }
+  },
+  {
+   "args": [
+    "T12"
+   ],
+   "kwargs": {
+    "best": false,
+    "tied": false
+   }
+  },
+  {
+   "args": [
+    "F7"
+   ],
+   "kwargs": {
+    "best": false,
+    "tied": false
+   }
+  },
+  {
+   "args": [
+    "F8"
+   ],
+   "kwargs": {
+    "best": false,
+    "tied": false
+   }
+  }
+ ],
+ "round_stays_at": [
+  {
+   "args": [
+    "250 g"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "25 g"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "100 g"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "round_tick": [
+  {
+   "args": [
+    1
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    2
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    3
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    4
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    5
+   ],
+   "kwargs": {}
+  }
+ ],
+ "round_uses_the_default_size": [
+  {
+   "args": [
+    2,
+    "20 g",
+    1,
+    "25 g"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "rounds_text": [
+  {
+   "args": [
+    [
+     1
+    ]
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    [
+     4
+    ]
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    [
+     3
+    ]
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    [
+     2
+    ]
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    [
+     5
+    ]
+   ],
+   "kwargs": {}
+  }
+ ],
+ "row_error": [
+  {
+   "args": [
+    2,
+    "Firmness 99 N is outside 0–10 N. Fix it, or raise Scale maximum in Set up."
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    2,
+    "Pea protein 999 g is outside its allowed amounts of 0 to 25 g."
+   ],
+   "kwargs": {}
+  }
+ ],
+ "rows_before_saved": [],
+ "rows_with_nothing_measured": [
+  {
+   "args": [
+    "2 rows",
+    true
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "1 row",
+    false
+   ],
+   "kwargs": {}
+  }
+ ],
+ "rule_ingredients_only": [
+  {
+   "args": [
+    "Oven"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "runner_up_line": [
+  {
+   "args": [
+    4,
+    "70.2",
+    "4.7"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    3,
+    "69.8",
+    "0.5"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    5,
+    "94.2",
+    "0.5"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    3,
+    "76.5",
+    "1.1"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    4,
+    "77.5",
+    "1.1"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "safety_copy_line": [
+  {
+   "args": [
+    "Before correcting a recorded formulation",
+    "today 15:01"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Before a deletion",
+    "today 15:01"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Before an edit in Set up",
+    "today 15:02"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Before clearing project contents",
+    "today 15:02"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Before opening a saved copy",
+    "today 15:02"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "sample_opened": [
+  {
+   "args": [
+    "the yogurt pilot",
+    2,
+    1
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "the burger example"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "the yogurt pilot",
+    1,
+    1
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "the yogurt pilot",
+    2
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "the yogurt pilot",
+    0,
+    0
+   ],
+   "kwargs": {}
+  }
+ ],
+ "sample_provenance_caption": [
+  {
+   "args": [
+    15
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    1
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    0
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    18
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    30
+   ],
+   "kwargs": {}
+  }
+ ],
+ "sample_restored": [
+  {
+   "args": [
+    "Yogurt pilot - Round 6 to score"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Example setup - plant-based burger"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "sample_unreadable": [
+  {
+   "args": [
+    "Example setup - plant-based burger"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Yogurt pilot - Round 6 to score"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "save_missing": [
+  {
+   "args": [
+    "Cook loss"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Juiciness"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Serving temperature"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Aroma"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Juiciness and Cook loss"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "saved": [
+  {
+   "args": [
+    "Firmness"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Juiciness"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Bite"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Methylcellulose"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Pea protein"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "saved_line": [
+  {
+   "args": [
+    "15:00"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "15:01"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "15:02"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "15:03"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "15:04"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "saved_not_scored": [
+  {
+   "args": [
+    33,
+    "Cook loss"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    4,
+    "Cook loss"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "saved_waiting": [
+  {
+   "args": [
+    [
+     2
+    ],
+    "Juiciness"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    [
+     1
+    ],
+    "Juiciness"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    [
+     1,
+     2
+    ],
+    "Juiciness"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    [
+     12
+    ],
+    "Cook loss"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    [
+     7,
+     8,
+     9,
+     10,
+     11,
+     12
+    ],
+    "Cook loss"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "saving_discards_round": [
+  {
+   "args": [
+    1,
+    "1 formulation",
+    0
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    1,
+    "3 formulations",
+    1
+   ],
+   "kwargs": {}
+  }
+ ],
+ "scale_ends_error": [
+  {
+   "args": [
+    20,
+    10
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    5,
+    5
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    10.0,
+    0.0
+   ],
+   "kwargs": {}
+  }
+ ],
+ "scaled_amounts_caution": [
+  {
+   "args": [
+    "20 g"
+   ],
+   "kwargs": {
+    "names_text": "Methylcellulose",
+    "n_outside": 1,
+    "n_total": 2
+   }
+  },
+  {
+   "args": [
+    "100 g"
+   ],
+   "kwargs": {
+    "names_text": "Pea protein and Methylcellulose",
+    "n_outside": 2,
+    "n_total": 2
+   }
+  },
+  {
+   "args": [
+    "200 g"
+   ],
+   "kwargs": {
+    "names_text": "Pea protein and Methylcellulose",
+    "n_outside": 2,
+    "n_total": 3
+   }
+  },
+  {
+   "args": [
+    "28 g"
+   ],
+   "kwargs": {
+    "names_text": "Pea protein",
+    "n_outside": 1,
+    "n_total": 2
+   }
+  },
+  {
+   "args": [
+    "150 g"
+   ],
+   "kwargs": {
+    "names_text": "Pea protein and Methylcellulose",
+    "n_outside": 2,
+    "n_total": 2
+   }
+  }
+ ],
+ "scaled_amounts_note": [
+  {
+   "args": [
+    "120 g",
+    "1.2",
+    "100 g"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "250 g",
+    "2.5",
+    "100 g"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "25 g",
+    "1.25",
+    "20 g"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "200 g",
+    "2",
+    "100 g"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "400 g",
+    "20",
+    "20 g"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "scaled_limit_caution": [
+  {
+   "args": [
+    "200 g",
+    "Pea protein: at most 30 g"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "score_function_line": [
+  {
+   "args": [
+    "50 % × Acidity closeness + 50 % × Thickness closeness",
+    100.0
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "60 % × Firmness closeness + 40 % × Juiciness closeness",
+    100.0
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "50 % × Firmness closeness + 30 % × Juiciness closeness + 20 % × Cook loss closeness",
+    100.0
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "42.8 % × Firmness closeness + 28.6 % × Juiciness closeness + 28.6 % × Aroma closeness",
+    100.0
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "50 % × Firmness closeness + 50 % × Juiciness closeness",
+    100.0
+   ],
+   "kwargs": {}
+  }
+ ],
+ "score_point_line": [
+  {
+   "args": [
+    null
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    10.0
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    15.0
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    4.0
+   ],
+   "kwargs": {}
+  }
+ ],
+ "score_shown": [
+  {
+   "args": [
+    45.344560623168945
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    55.55065059661865
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    65.50909221172333
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    74.90425670146942
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    70.15705859661102
+   ],
+   "kwargs": {}
+  }
+ ],
+ "score_term": [
+  {
+   "args": [
+    "50 %",
+    "Acidity"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "50 %",
+    "Thickness"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "60 %",
+    "Firmness"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "40 %",
+    "Juiciness"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "50 %",
+    "Firmness"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "scored_without_tail": [
+  {
+   "args": [
+    ""
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Aroma"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Juiciness"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Firmness"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Cook loss"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "setting_took_several_values": [
+  {
+   "args": [
+    "T",
+    2
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Pan",
+    2
+   ],
+   "kwargs": {}
+  }
+ ],
+ "setting_unit_hint": [
+  {
+   "args": [
+    [
+     {
+      "__tuple__": [
+       "Mixing time",
+       "min"
+      ]
+     }
+    ]
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    [
+     {
+      "__tuple__": [
+       "Mixing time",
+       "min"
+      ]
+     },
+     {
+      "__tuple__": [
+       "Bake temp",
+       "°C"
+      ]
+     }
+    ]
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    [
+     {
+      "__tuple__": [
+       "Bake time",
+       "min"
+      ]
+     }
+    ]
+   ],
+   "kwargs": {}
+  }
+ ],
+ "settings_step_note": [
+  {
+   "args": [
+    "5 s"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "1 min, 5 min and 5 °C"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "setup_first_line": [
+  {
+   "args": [],
+   "kwargs": {
+    "settings_only": false
+   }
+  },
+  {
+   "args": [
+    true
+   ],
+   "kwargs": {}
+  }
+ ],
+ "setup_sheet_formula_text": [
+  {
+   "args": [
+    "= rest"
+   ],
+   "kwargs": {
+    "rest": true
+   }
+  },
+  {
+   "args": [
+    "= 0.5"
+   ],
+   "kwargs": {
+    "rest": false
+   }
+  },
+  {
+   "args": [
+    "= batch size − Pea protein − Salt"
+   ],
+   "kwargs": {
+    "rest": false
+   }
+  },
+  {
+   "args": [
+    "= 2.2 * (Textured pea protein + Textured soy protein)"
+   ],
+   "kwargs": {
+    "rest": false
+   }
+  },
+  {
+   "args": [
+    "= 2.2 * Protein"
+   ],
+   "kwargs": {
+    "rest": false
+   }
+  }
+ ],
+ "share_adjusted_to": [
+  {
+   "args": [
+    "Firmness",
+    "30 %"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Firmness",
+    "100 %"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Juiciness",
+    "25 %"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Cook loss",
+    "25 %"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Firmness",
+    "50 %"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "share_not_above_zero": [
+  {
+   "args": [
+    0
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    -1.0
+   ],
+   "kwargs": {}
+  }
+ ],
+ "shares_adjusted_premix": [
+  {
+   "args": [
+    "Flour 50.00, Salt 50.00"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Flour 62.50, Salt 37.50"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Flour 25.00, Salt 75.00"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Flour 100.00"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Salt 100.00"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "shares_rebalanced": [
+  {
+   "args": [
+    "Firmness adjusted to 30 %"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Firmness adjusted to 100 %"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Juiciness adjusted to 25 % and Cook loss adjusted to 25 %"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Firmness adjusted to 50 % and Juiciness adjusted to 50 %"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Juiciness adjusted to 30 %"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "shares_scaled": [
+  {
+   "args": [
+    "Crunch 66.7, Sweetness 33.3"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Taste 25.4, Texture 31.3, Cook loss 43.3"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "sheet_measurement_label": [
+  {
+   "args": [
+    "Firmness (N)",
+    "Target 6 N"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Juiciness (/10)",
+    "Target 7"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Consistency (/15)",
+    "Target 12"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Creaminess (/15)",
+    "Target 5"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Tanginess (/15)",
+    "Target 5"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "sheet_missing_columns": [
+  {
+   "args": [
+    "Firmness",
+    1
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Juiciness and Firmness",
+    2
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Methylcellulose",
+    1
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "L*",
+    1
+   ],
+   "kwargs": {}
+  }
+ ],
+ "sheet_navigation": [
+  {
+   "args": [
+    false
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    true
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [],
+   "kwargs": {
+    "premixes": false
+   }
+  },
+  {
+   "args": [],
+   "kwargs": {}
+  }
+ ],
+ "sheet_title": [
+  {
+   "args": [
+    10,
+    4,
+    "burger"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    1,
+    1,
+    "burger"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    2,
+    1,
+    "burger"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    4,
+    2,
+    "burger"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    16,
+    6,
+    "Yogurt pilot - Round 6 to score"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "sheet_write_in_note": [
+  {
+   "args": [
+    "Actual (g)"
+   ],
+   "kwargs": {
+    "weighs": true
+   }
+  },
+  {
+   "args": [
+    null
+   ],
+   "kwargs": {
+    "weighs": true
+   }
+  },
+  {
+   "args": [
+    null
+   ],
+   "kwargs": {
+    "weighs": false
+   }
+  },
+  {
+   "args": [
+    "Actual"
+   ],
+   "kwargs": {
+    "weighs": true
+   }
+  },
+  {
+   "args": [],
+   "kwargs": {}
+  }
+ ],
+ "sheets_show_total_caption": [
+  {
+   "args": [
+    "100 g"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "22 g"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "11 g"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "25 g"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "20 g"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "short_no": [
+  {
+   "args": [
+    2
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    10
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    1
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    4
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    16
+   ],
+   "kwargs": {}
+  }
+ ],
+ "signed": [
+  {
+   "args": [
+    0.17499999999999982,
+    2
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    -1.0600000000000005,
+    2
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    2.0,
+    0
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    -1.0,
+    0
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    -1.23
+   ],
+   "kwargs": {}
+  }
+ ],
+ "start_over_warning": [
+  {
+   "args": [
+    "ferment",
+    "12 formulations"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "burger",
+    "9 formulations"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "complete_6",
+    "1 formulation"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "burger"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "complete_7",
+    "4 formulations"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "start_round_label": [
+  {
+   "args": [
+    2
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    5
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    6
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    4
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    13
+   ],
+   "kwargs": {}
+  }
+ ],
+ "start_sample_over_warning": [
+  {
+   "args": [
+    "Yogurt pilot - Round 6 to score"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Example setup - plant-based burger"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Yogurt pilot - all 10 Rounds"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "still_covering": [
+  {
+   "args": [
+    5
+   ],
+   "kwargs": {}
+  }
+ ],
+ "stopped_at_row": [],
+ "summary_title": [
+  {
+   "args": [
+    4,
+    "burger",
+    "2026-11-30",
+    ""
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    1,
+    "burger",
+    "2026-11-30",
+    ""
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    2,
+    "burger",
+    "2026-11-30",
+    ""
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    6,
+    "Yogurt pilot - Round 6 to score",
+    "2026-11-30",
+    ""
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    5,
+    "insights_test_7",
+    "2026-11-30",
+    "100 g"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "summary_write_in_note": [
+  {
+   "args": [],
+   "kwargs": {
+    "lot": true
+   }
+  },
+  {
+   "args": [],
+   "kwargs": {
+    "lot": false
+   }
+  },
+  {
+   "args": [],
+   "kwargs": {}
+  }
+ ],
+ "target_outside_message": [
+  {
+   "args": [
+    50.0,
+    0.0,
+    10.0
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    99.0,
+    0.0,
+    10.0
+   ],
+   "kwargs": {}
+  }
+ ],
+ "target_value": [
+  {
+   "args": [
+    4.5
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    6.0
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    7.0
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    12.0
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    5.0
+   ],
+   "kwargs": {}
+  }
+ ],
+ "targets_from_caption": [
+  {
+   "args": [
+    "Benchmark: leading retail plant patty, rated by the same panel"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Benchmark: the current retail loaf, rated by the same panel"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Illustrative targets for this example; not from a panel."
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Benchmark burger, panel of 8."
+   ],
+   "kwargs": {}
+  }
+ ],
+ "tie_equal": [
+  {
+   "args": [
+    2,
+    4,
+    "70.0"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    22,
+    15,
+    "90.45"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    6,
+    7,
+    "50.0"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    1,
+    2,
+    "100.0"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    1,
+    3,
+    "96.0"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "tied_names": [
+  {
+   "args": [
+    [
+     "F2"
+    ]
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    [
+     "F10"
+    ]
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    [
+     "F7"
+    ]
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    [
+     "F6"
+    ]
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    [
+     "F1",
+     "F3"
+    ]
+   ],
+   "kwargs": {}
+  }
+ ],
+ "total_column": [
+  {
+   "args": [
+    "g"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    ""
+   ],
+   "kwargs": {}
+  }
+ ],
+ "total_mismatch_caption": [
+  {
+   "args": [
+    2,
+    "18.00 g",
+    "100 g"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    2,
+    "11.00 g",
+    "20 g"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    1,
+    "11.00 g",
+    "20 g"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    2,
+    "22.00 g",
+    "400 g"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    2,
+    "13.00 g",
+    "20 g"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "total_not_reachable_at_all": [
+  {
+   "args": [
+    "0 g"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "total_not_reachable_at_least": [
+  {
+   "args": [
+    "5 g",
+    "10 g"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "10 g",
+    "20 g"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "5 g",
+    "30.01 g"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "total_not_reachable_at_most": [
+  {
+   "args": [
+    "80 g",
+    "52 g"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "90 g",
+    "28 g"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "150 g",
+    "131 g"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "120 g",
+    "90 g"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "500 g",
+    "62 g"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "total_row": [
+  {
+   "args": [],
+   "kwargs": {
+    "unit": "g"
+   }
+  },
+  {
+   "args": [
+    "97.69",
+    "98.69",
+    "g"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "100.00",
+    "100.00",
+    "g"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [],
+   "kwargs": {
+    "unit": ""
+   }
+  },
+  {
+   "args": [
+    "120.00",
+    "120.00",
+    "g"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "total_still_holds": [
+  {
+   "args": [
+    "20 g"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "50 g"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "type_locked": [
+  {
+   "args": [
+    "Ingredient"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "typed_results_deleted": [
+  {
+   "args": [
+    "Juiciness",
+    2,
+    1
+   ],
+   "kwargs": {
+    "many": false
+   }
+  },
+  {
+   "args": [
+    "Juiciness",
+    2,
+    1
+   ],
+   "kwargs": {}
+  }
+ ],
+ "unit_changed": [
+  {
+   "args": [
+    "Methylcellulose",
+    "kg",
+    true
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Methylcellulose",
+    "mg",
+    true
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Methylcellulose",
+    "ml",
+    true
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Cook temperature",
+    "°F",
+    false
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Mixer speed",
+    "",
+    false
+   ],
+   "kwargs": {}
+  }
+ ],
+ "unsaved_grid_caption": [
+  {
+   "args": [
+    "Measurements and targets"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Ingredients and process settings"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Properties"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Dry blend · Parts"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Fat phase · Parts"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "unscaled_tail": [
+  {
+   "args": [
+    2
+   ],
+   "kwargs": {}
+  }
+ ],
+ "upload_amounts_total": [
+  {
+   "args": [
+    1,
+    "11.00 g",
+    "11.40 g"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    3,
+    "30.00 g",
+    "30.50 g"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "upload_found_caption": [
+  {
+   "args": [
+    1,
+    1,
+    "Formulation 4"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    2,
+    2,
+    "Formulation 1, Formulation 2"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    1,
+    2,
+    "Formulation 2"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    1,
+    2,
+    "Formulation 1"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    2,
+    3,
+    "Formulation 1, Formulation 2"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "upload_partial_flash": [
+  {
+   "args": [
+    1,
+    2,
+    1,
+    1
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    1,
+    4,
+    6,
+    3
+   ],
+   "kwargs": {}
+  }
+ ],
+ "waiting_again": [
+  {
+   "args": [
+    33,
+    "Cook loss"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    4,
+    "Juiciness"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    2,
+    "Aroma"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "waiting_for": [
+  {
+   "args": [
+    "Cook loss"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Juiciness"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Cook loss and Aroma"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    ""
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Serving temperature"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "waiting_line": [
+  {
+   "args": [
+    2,
+    "Cook loss",
+    false
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    2,
+    "Cook loss"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    1,
+    "Juiciness",
+    false
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    1,
+    "Cook loss"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    2,
+    "Cook loss and Aroma",
+    true
+   ],
+   "kwargs": {}
+  }
+ ],
+ "waiting_list": [
+  {
+   "args": [
+    "Juiciness",
+    [
+     4
+    ],
+    2
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Juiciness",
+    [
+     2
+    ],
+    1
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Cook loss",
+    [
+     22
+    ],
+    6
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Cook loss",
+    [
+     21,
+     22
+    ]
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Cook loss",
+    [
+     19
+    ],
+    5
+   ],
+   "kwargs": {}
+  }
+ ],
+ "welcome_steps": [
+  {
+   "args": [],
+   "kwargs": {}
+  }
+ ],
+ "workbook_actual_below_zero": [
+  {
+   "args": [
+    1,
+    "Water"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "workbook_actual_calculation": [
+  {
+   "args": [
+    4,
+    "Salt"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "workbook_actual_not_a_number": [
+  {
+   "args": [
+    1,
+    "Water"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "workbook_calculation_without_value": [
+  {
+   "args": [
+    "Results",
+    "B7"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "workbook_file_name": [
+  {
+   "args": [
+    "burger",
+    4
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "burger",
+    1
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "burger",
+    2
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Yogurt pilot - Round 6 to score",
+    6
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "insights_test_7",
+    5
+   ],
+   "kwargs": {}
+  }
+ ],
+ "workbook_formulation_changed": [
+  {
+   "args": [
+    2
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    1
+   ],
+   "kwargs": {}
+  }
+ ],
+ "workbook_lot_conflict": [],
+ "workbook_measurement_missing": [
+  {
+   "args": [
+    "Firmness",
+    "Round 2"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "workbook_no_formulations": [
+  {
+   "args": [
+    "Round 2"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "workbook_note_without_numbers": [
+  {
+   "args": [
+    1
+   ],
+   "kwargs": {}
+  }
+ ],
+ "workbook_nothing_filled_in": [
+  {
+   "args": [
+    "Results"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Round 1"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Round 2"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "workbook_result_conflict": [
+  {
+   "args": [
+    1,
+    "Firmness"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    1,
+    "Taste"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "workbook_results_calculation": [],
+ "workbook_sheet_gone": [
+  {
+   "args": [
+    "Results"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "missing"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Preparation"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "workbook_sheet_missing": [
+  {
+   "args": [
+    "Round 3"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "workbook_sheets": [
+  {
+   "args": [
+    false
+   ],
+   "kwargs": {
+    "preparation": false
+   }
+  },
+  {
+   "args": [
+    false
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    true
+   ],
+   "kwargs": {
+    "preparation": false
+   }
+  },
+  {
+   "args": [
+    true
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    false
+   ],
+   "kwargs": {
+    "preparation": true
+   }
+  }
+ ],
+ "workbook_sheets_help": [
+  {
+   "args": [
+    false
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    true
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [],
+   "kwargs": {}
+  }
+ ],
+ "workbook_tabs_help": [
+  {
+   "args": [
+    false
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    true
+   ],
+   "kwargs": {}
+  }
+ ],
+ "workbook_unreadable": [
+  {
+   "args": [
+    "notes.xlsx"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    ""
+   ],
+   "kwargs": {}
+  }
+ ],
+ "workbook_wrong_round": [
+  {
+   "args": [
+    1,
+    4
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    2,
+    3
+   ],
+   "kwargs": {}
+  }
+ ],
+ "worked_out_caption": [
+  {
+   "args": [
+    "Water",
+    "= rest",
+    "86.00",
+    "94.00 g",
+    "100 g"
+   ],
+   "kwargs": {
+    "rest": true,
+    "outside_text": ""
+   }
+  },
+  {
+   "args": [
+    "Water",
+    "= rest",
+    "65.00",
+    "80.00 g",
+    "100 g"
+   ],
+   "kwargs": {
+    "rest": true,
+    "outside_text": ""
+   }
+  },
+  {
+   "args": [
+    "Water",
+    "= rest",
+    "45.00",
+    "75.00 g",
+    "100 g"
+   ],
+   "kwargs": {
+    "rest": true,
+    "outside_text": ""
+   }
+  },
+  {
+   "args": [
+    "Water",
+    "= rest",
+    "51.30",
+    "74.20 g",
+    "100 g"
+   ],
+   "kwargs": {
+    "rest": true,
+    "outside_text": ""
+   }
+  },
+  {
+   "args": [
+    "Water",
+    "= rest",
+    "68.00",
+    "84.00 g",
+    "100 g"
+   ],
+   "kwargs": {
+    "rest": true,
+    "outside_text": ""
+   }
+  }
+ ],
+ "worked_out_label": [
+  {
+   "args": [
+    "Water"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Salt"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Water (g)"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Hydration water"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Remaining water"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "worked_out_row_note": [
+  {
+   "args": [
+    "Water is calculated: Fill to total (batch size − every other ingredient)."
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Water is calculated: Fill to total (batch size − every other ingredient). Salt is calculated: = 0.5."
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Water is calculated: = batch size − Pea protein − Salt."
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Hydration water is calculated: = 2.2 * (Textured pea protein + Textured soy protein). Remaining water is calculated: Fill to total (batch size − every other ingredient)."
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Hydration water is calculated: = 2.2 * Protein. Remaining water is calculated: Fill to total (batch size − every other ingredient)."
+   ],
+   "kwargs": {}
+  }
+ ],
+ "worked_out_row_rule": [
+  {
+   "args": [
+    "Water",
+    "Fill to total (batch size − every other ingredient)"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Salt",
+    "= 0.5"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Water",
+    "= batch size − Pea protein − Salt"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Hydration water",
+    "= 2.2 * (Textured pea protein + Textured soy protein)"
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    "Remaining water",
+    "Fill to total (batch size − every other ingredient)"
+   ],
+   "kwargs": {}
+  }
+ ],
+ "write_in_note": [
+  {
+   "args": [
+    [
+     "Measurement",
+     "Not scored",
+     "Note",
+     "Lot",
+     "Made by"
+    ]
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    [
+     "Tick",
+     "Actual (g)",
+     "Measured",
+     "Not scored",
+     "Note",
+     "Made by"
+    ]
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    [
+     "Measurement",
+     "Not scored",
+     "Note",
+     "Made by"
+    ]
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    [
+     "Tick",
+     "Measured",
+     "Not scored",
+     "Note",
+     "Made by"
+    ]
+   ],
+   "kwargs": {}
+  },
+  {
+   "args": [
+    [
+     "Measured",
+     "Not scored",
+     "Note",
+     "Made by"
+    ]
+   ],
+   "kwargs": {}
+  }
+ ]
+}
