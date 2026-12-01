@@ -38,7 +38,7 @@ from food_bo import COLD_START_RUNS
 import bo_views
 import insights
 import ui_insights
-from ui_helpers import REVIEW_DUE_KEY, ask_tab, review_due
+from ui_helpers import REVIEW_DUE_KEY, ask_tab, busy_marker, review_due
 # Ftue fix C: the Add fold's place and the Repeat link's request; v3: the
 from ui_helpers import ADD_OWN_KEY, ADD_OWN_PLACE
 
@@ -305,7 +305,8 @@ def ask_alone(opt, **kwargs):
 
 
 def _generate(opt, n, batch_no=None, discarded=None):
-    with st.spinner(wording.GENERATING_SPINNER):
+    # busy_marker: the desktop shells ignore a switch of language meanwhile.
+    with busy_marker(), st.spinner(wording.GENERATING_SPINNER):
         try:
             # A regenerated batch keeps its number and says which numbers
             # retired, and ask() is told both before it opens the batch: a

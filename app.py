@@ -52,7 +52,7 @@ from ui_helpers import (                      # noqa: E402
     TAB_BATCH, TAB_RESULTS, TAB_SETUP,
     clear_selection, scroll_script,
     confirm_action, confirmation_open, drain_clears,
-    flash, landing_tab,
+    flash, landing_tab, language_link, redraw_language_link, relaunch_tab,
     open_rows, other_confirmation, park_clear, plural, preserve_tab_forms,
     copy_when, render_flash, reset_grids, saved_line, saved_ok, take_clear,
 )
@@ -720,6 +720,8 @@ def _batch_line(opt):
 # ================================================================== #
 
 with st.sidebar:
+    # Desktop apps only: 'Español' / 'English', above everything else.
+    language_link()
     st.subheader(wording.PROJECTS_HEADER)
 
     try:
@@ -742,6 +744,11 @@ with st.sidebar:
             _recent = getattr(STORAGE, "most_recent_project", lambda: None)()
         st.session_state["_loaded_project"] = _recent or existing_projects[0]
         st.session_state["_land_on_open"] = True
+        # The relaunch after a switch of language reopens the tab the reader
+        # was on (FOODOPT_OPEN_TAB), not the one the landing rule names.
+        _relaunch = relaunch_tab()
+        if _relaunch:
+            st.session_state["_relaunch_tab"] = _relaunch
 
     def _new_project_form():
         """The New project box: open at the top of the sidebar while no
@@ -1078,7 +1085,8 @@ if getattr(_opt, "pending_batch", None):
 # results, where a demo starts; every other project follows the rule as
 # landing_tab states it.
 if st.session_state.pop("_land_on_open", False):
-    st.session_state["main_tab"] = landing_tab(_opt)
+    st.session_state["main_tab"] = (st.session_state.pop("_relaunch_tab", None)
+                                    or landing_tab(_opt))
     # Opening a project lands at the top of its tab too (T47 review minor 7).
     st.session_state[SCROLL_KEY] = "top"
 
@@ -1088,6 +1096,9 @@ if st.session_state.pop("_land_on_open", False):
 # key to the frontend at all — without it "main_tab" is only a CSS class.
 if "_pending_tab" in st.session_state:
     st.session_state["main_tab"] = st.session_state.pop("_pending_tab")
+
+# The tab is settled: the language link carries it to the relaunch.
+redraw_language_link()
 
 # Review guide: opening 4 · Review (its tab, or "Review Round N") sees the
 # Round's Review; Results' lit button and the tab's dot step back. Here,

@@ -48,6 +48,8 @@ IDENTICAL_OK = {
     "OLD_VARIABLE_RATIO_MODE",  # Old-file spelling, never shown.
     "OLD_WEIGHED_MODE",  # Old-file spelling, never shown.
     "PREMIX_MADE_AS_PORTIONED_WAS",  # Old-file spellings, never shown.
+    "LANGUAGE_LINK_TO_SPANISH",  # A language's own name.
+    "LANGUAGE_LINK_TO_ENGLISH",  # A language's own name.
 }
 
 

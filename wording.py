@@ -276,6 +276,12 @@ def best_moved(before, after):
 # ------------------------------------------------------------------ #
 # Sidebar: projects, saved copies, manage project.
 # ------------------------------------------------------------------ #
+# The desktop apps' language link, at the top of the sidebar: the language
+# it switches to, in its own name, so it reads in either language. The same
+# in wording_es.py.
+LANGUAGE_LINK_TO_SPANISH = "Español"
+LANGUAGE_LINK_TO_ENGLISH = "English"
+
 PROJECTS_HEADER = "Projects"
 
 NEW_PROJECT_NAME_LABEL = "New project name"
