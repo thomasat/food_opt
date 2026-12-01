@@ -305,56 +305,102 @@ def _phrase_ends(body, start, phrase):
     return at if _formula_word_ends(body, at) else None
 
 
-def _tokenize_formula(body, names, has_batch_size):
+_FORMULA_WORDS = {}
+
+
+def _formula_words():
+    """A Calculation cell's built-in words (spec §17): for each, the
+    English spelling every stored formula keeps, then the other languages'
+    spellings, which a formula may also be typed in whatever language the
+    app runs in. Keyed 'rest', 'batch' and 'of'."""
+    if not _FORMULA_WORDS:
+        import wording_es   # read for its words only; `wording` stays as is
+        for key, name in (('rest', 'REST_TOKEN'), ('batch', 'BATCH_SIZE_NOUN'),
+                          ('of', 'PERCENT_OF_WORD')):
+            english = getattr(wording.EN, name)
+            others = tuple(dict.fromkeys(
+                w for w in (getattr(wording, name), getattr(wording_es, name))
+                if w.lower() != english.lower()))
+            _FORMULA_WORDS[key] = (english, others)
+    return _FORMULA_WORDS
+
+
+def _is_rest_word(word):
+    """True when `word`, alone in a cell, is the rest, in any language's
+    word. Never a row of that name: formula_is_rest, which every reader of
+    the flag asks, knows no names, and the two must agree."""
+    english, others = _formula_words()['rest']
+    return word.strip().lower() in {w.lower() for w in (english, *others)}
+
+
+def _scan_formula(body, names, has_batch_size=True, lenient=False):
     """The text after the Formula cell's leading '=' has been stripped, cut
     into the grammar's tokens: numbers, 'batch size', the given names
     (longest first, case-insensitive), brackets, the four operators and the
-    two words of a percentage ('%' and 'of').
+    two words of a percentage ('%' and 'of'). Yields (kind, value, start,
+    end), the token's place in `body` included, so a built-in word can be
+    respelt without touching anything around it.
+
+    The built-in words are read in every language the app speaks (spec
+    §17). The English ones come first, exactly as they always have; another
+    language's 'batch size' and 'of' yield to a row of that name, so no
+    English project's formula changes meaning (the rest is _is_rest_word's). A decimal comma is read in Spanish only: the grammar
+    gives the comma no other meaning (a name starts with a letter).
 
     Raises FormulaError as soon as a token cannot be placed: a character
     the grammar has no use for, a name nothing in the project wears, or
-    'batch size' asked of a project with no default to read it from."""
+    'batch size' asked of a project with no default to read it from.
+    `lenient` raises nothing: an unknown word comes back as 'WORD' and a
+    stray character as 'CHAR', for the readers that only respell."""
+    words = _formula_words()
     ordered_names = sorted({str(nm) for nm in names}, key=len, reverse=True)
-    batch_phrase = wording.BATCH_SIZE_NOUN
-    rest_word = wording.REST_TOKEN
+    batch_english, batch_others = words['batch']
+    of_words = (words['of'][0],) + words['of'][1]
+    # The words a refusal can name back: English, and this run's own.
+    rest_words = {words['rest'][0], wording.REST_TOKEN}
+    decimal_marks = '.,' if wording.LANGUAGE == 'es' else '.'
     lowered = body.lower()
-    tokens = []
     i, n = 0, len(body)
+
+    def batch_size(start, end):
+        if not has_batch_size and not lenient:
+            raise FormulaError(wording.FORMULA_NEEDS_BATCH_SIZE)
+        return ('BATCH_SIZE', body[start:end], start, end)
+
     while i < n:
         ch = body[i]
         if ch.isspace():
             i += 1
         elif ch in _FORMULA_OPS:
-            tokens.append((_FORMULA_OPS[ch], None))
+            yield (_FORMULA_OPS[ch], None, i, i + 1)
             i += 1
         elif ch == '%':
             # A percentage is the wording the Limits box above the grid
             # uses for the same idea, so the cell reads it too: '1.5 % of
             # batch size' is '× 0.015'.
-            tokens.append(('%', None))
+            yield ('%', None, i, i + 1)
             i += 1
         elif ch in '()':
-            tokens.append((ch, None))
+            yield (ch, None, i, i + 1)
             i += 1
         elif ch.isdigit():
             j = i
             while j < n and body[j].isdigit():
                 j += 1
-            if j < n and body[j] == '.' and j + 1 < n and body[j + 1].isdigit():
+            if (j < n and body[j] in decimal_marks and j + 1 < n
+                    and body[j + 1].isdigit()):
                 j += 1
                 while j < n and body[j].isdigit():
                     j += 1
-            tokens.append(('NUMBER', float(body[i:j])))
+            yield ('NUMBER', float(body[i:j].replace(',', '.')), i, j)
             i = j
         elif ch.isalpha():
             # However much space was typed between its two words: the
             # refusal printed the name back character for character as the
             # one that works, and the reader could not see the difference.
-            end = _phrase_ends(body, i, batch_phrase)
+            end = _phrase_ends(body, i, batch_english)
             if end is not None:
-                if not has_batch_size:
-                    raise FormulaError(wording.FORMULA_NEEDS_BATCH_SIZE)
-                tokens.append(('BATCH_SIZE', None))
+                yield batch_size(i, end)
                 i = end
                 continue
             matched = None
@@ -365,34 +411,133 @@ def _tokenize_formula(body, names, has_batch_size):
                     matched = nm
                     break
             if matched is not None:
-                tokens.append(('NAME', matched))
+                yield ('NAME', matched, i, i + len(matched))
                 i += len(matched)
+                continue
+            end = next((e for e in (_phrase_ends(body, i, p)
+                                    for p in batch_others) if e is not None),
+                       None)
+            if end is not None:
+                yield batch_size(i, end)
+                i = end
                 continue
             # A lone x is what a scientist's hand writes for ×, and what a
             # keyboard offers instead of it. Only ever a LONE one: the
             # names above are matched first, so a row called X, an Xanthan
             # gum and a Flax all win, and 'x2' is not a times sign at all.
             if ch in 'xX' and _formula_word_ends(body, i + 1):
-                tokens.append(('*', None))
+                yield ('*', None, i, i + 1)
                 i += 1
                 continue
             # The second half of a percentage, and only ever that: a row
             # really called 'of' is matched above, as a name.
-            if lowered.startswith('of', i) and _formula_word_ends(body, i + 2):
-                tokens.append(('OF', None))
-                i += 2
+            word = next((w for w in of_words
+                         if lowered.startswith(w.lower(), i)
+                         and _formula_word_ends(body, i + len(w))), None)
+            if word is not None:
+                yield ('OF', None, i, i + len(word))
+                i += len(word)
                 continue
-            end = i + len(rest_word)
-            if (lowered.startswith(rest_word.lower(), i)
-                    and _formula_word_ends(body, end)):
-                raise FormulaError(wording.FORMULA_REST_ALONE)
             j = i
+            while j < n and body[j].isalnum():
+                j += 1
+            if lenient:
+                yield ('WORD', body[i:j], i, j)
+                i = j
+                continue
+            if any(lowered.startswith(w.lower(), i)
+                   and _formula_word_ends(body, i + len(w))
+                   for w in rest_words):
+                raise FormulaError(wording.FORMULA_REST_ALONE)
             while j < n and (body[j].isalnum() or body[j] in " '-"):
                 j += 1
             raise FormulaError(wording.formula_unknown_name(body[i:j].strip()))
+        elif lenient:
+            yield ('CHAR', ch, i, i + 1)
+            i += 1
         else:
             raise FormulaError(wording.FORMULA_UNREADABLE)
-    return tokens
+
+
+def _tokenize_formula(body, names, has_batch_size):
+    """_scan_formula's tokens as (kind, value), for the parser."""
+    return [(kind, None if kind == 'BATCH_SIZE' else value)
+            for kind, value, _, _ in _scan_formula(body, names,
+                                                   has_batch_size)]
+
+
+def _respelt_formula(text, names, english):
+    """`text` with its built-in words, and the decimal mark of its numbers,
+    in English (`english`) or in this run's language; every other
+    character, user names included, exactly as it was. Only a word in the
+    other spelling moves, so English typed in English comes back byte for
+    byte. Text that is not a formula comes back unchanged."""
+    if not isinstance(text, str) or not text.strip().startswith('='):
+        return text
+    at = text.index('=') + 1
+    body = text[at:]
+    if english:
+        rest, batch, of = (_formula_words()[k][0]
+                           for k in ('rest', 'batch', 'of'))
+    else:
+        rest, batch, of = (wording.REST_TOKEN, wording.BATCH_SIZE_NOUN,
+                           wording.PERCENT_OF_WORD)
+    core = body.strip()
+    if _is_rest_word(core):
+        if core.lower() == rest.lower():
+            return text
+        start = body.index(core)
+        return text[:at] + body[:start] + rest + body[start + len(core):]
+    out, last, previous = [], 0, None
+    for kind, _, start, end in _scan_formula(body, names, lenient=True):
+        new = piece = body[start:end]
+        if (kind == 'BATCH_SIZE'
+                and ' '.join(piece.lower().split()) != batch.lower()):
+            new = batch
+        elif (kind == 'OF' and previous == '%'
+              and piece.lower() != of.lower()):
+            new = of
+        elif kind == 'NUMBER':
+            new = piece.replace(',', '.') if english else wording.decimal_mark(piece)
+        out += [body[last:start], new]
+        last, previous = end, kind
+    out.append(body[last:])
+    return text[:at] + "".join(out)
+
+
+def canonical_formula(text, names=()):
+    """A Calculation cell as it is stored: its built-in words (rest, batch
+    size, the `of` in `% of`) in English and its numbers with a decimal
+    point, whichever language it was typed in. `names` are the project's
+    rows, so a name holding one of those words is never respelt. English
+    typed in English comes back exactly as typed."""
+    return _respelt_formula(text, names, english=True)
+
+
+def display_formula(stored, names=()):
+    """A stored Calculation cell as this run's language shows it: `resto`,
+    `tamaño de lote`, `% de` and a decimal comma in Spanish; in English,
+    the text exactly as stored. Where the shown words would read back as
+    something else (a row called `tamaño de lote`), the stored text is
+    shown."""
+    if wording.LANGUAGE == 'en' or not isinstance(stored, str):
+        return stored
+    shown = _respelt_formula(stored, names, english=False)
+    if _formula_meaning(shown, names) != _formula_meaning(stored, names):
+        return stored
+    return shown
+
+
+def _formula_meaning(text, names):
+    """What a cell says, whatever the spelling of its built-in words: the
+    rest, or its tokens with names, numbers and anything unread kept."""
+    body = text.strip()[1:]
+    if _is_rest_word(body):
+        return ('REST',)
+    return tuple((kind, value if kind in ('NAME', 'NUMBER', 'WORD', 'CHAR')
+                  else None)
+                 for kind, value, _, _ in _scan_formula(body, names,
+                                                        lenient=True))
 
 
 class _FormulaParser:
@@ -516,7 +661,7 @@ def parse_formula(text, names, has_batch_size):
         # generic sentence never said which character was missing.
         raise FormulaError(wording.RULE_NEEDS_EQUALS)
     body = text.strip()[1:]
-    if body.strip().lower() == wording.REST_TOKEN.lower():
+    if _is_rest_word(body):
         return LinearForm(rest=True)
     tokens = _tokenize_formula(body, names, has_batch_size)
     return _FormulaParser(tokens).parse()
@@ -2552,9 +2697,12 @@ class FoodOptimizer:
             raise ValueError(wording.one_balance_only(
                 number_list([v['name'] for v in balance]),
                 many=len(balance) > 2))
+        names = [v['name'] for v in self.variables]
         for var in self.variables:
             if not var.get('formula'):
                 continue
+            # Stored in English whichever language the file was typed in.
+            var['formula'] = canonical_formula(var['formula'], names)
             # Every refusal about one row's calculation is said against
             # that row by name: a file has no grid row for the reader to be
             # looking at.
@@ -6280,7 +6428,7 @@ class FoodOptimizer:
             if any_formula:
                 _write_cell(sheet, r, c,
                             wording.setup_sheet_formula_text(
-                                self._formula_text(var),
+                                self._shown_formula(var),
                                 rest=bool(var.get('balance')))
                             if worked_out else None)
                 c += 1
@@ -10109,7 +10257,14 @@ class FoodOptimizer:
     def _formula_text(self, var):
         """The text a formula row's cell holds, as typed. A row given the
         balance without one reads as the balance."""
-        return str(var.get('formula') or "") or "= " + wording.REST_TOKEN
+        return str(var.get('formula') or "") or "= " + wording.EN.REST_TOKEN
+
+    def _shown_formula(self, var):
+        """A formula row's cell as this run's language shows it
+        (display_formula): the screens and sheets write this, never the
+        stored text."""
+        return display_formula(self._formula_text(var),
+                               self._formula_names(var['name']))
 
     def _raw_form(self, var):
         """One row's formula as it was typed, before the rows it names are
@@ -10304,7 +10459,7 @@ class FoodOptimizer:
                 high = high if top is None else min(high, top)
             unit = self._unit_of(var)
             lines.append(wording.worked_out_caption(
-                name, self._formula_text(var), wording.num(low, 2),
+                name, self._shown_formula(var), wording.num(low, 2),
                 join_unit(wording.num(high, 2), unit),
                 self.batch_total_text(self.formulation_total),
                 rest=bool(var.get('balance')),
@@ -10369,7 +10524,7 @@ class FoodOptimizer:
             wording.worked_out_row_rule(
                 var['name'],
                 wording.setup_sheet_formula_text(
-                    self._formula_text(var),
+                    self._shown_formula(var),
                     rest=bool(var.get('balance'))))
             for var in rows))
 
@@ -10552,7 +10707,9 @@ class FoodOptimizer:
         through; the grid's Save comes through here too.
 
         The text is stored as typed, so the cell reads back the way it was
-        written. Refused — with nothing written — for a formula that cannot
+        written, but with its built-in words in English (canonical_formula:
+        typed in Spanish, it is stored the way every project stores it).
+        Refused — with nothing written — for a formula that cannot
         be read, one that leads back to itself, and one no allowed amounts
         can ever make a real amount of. Those three questions are about ONE
         row, so a grid Save has already asked them over the finished grid
@@ -10604,7 +10761,8 @@ class FoodOptimizer:
                 if balance is None:
                     row.pop('balance')
 
-        var['formula'] = text
+        var['formula'] = canonical_formula(
+            text, [v['name'] for v in self.variables])
         if rest:
             self.set_balance(name)
         else:
@@ -12841,7 +12999,10 @@ class FoodOptimizer:
         # The formula first, because it decides whether the two cells after
         # it are read at all: a row that is worked out has no Lowest and no
         # Highest of its own.
-        typed = _text_cell(row, wording.FORMULA_LABEL)
+        # In English, whichever language it was typed in (canonical_formula).
+        typed = canonical_formula(
+            _text_cell(row, wording.FORMULA_LABEL),
+            [v['name'] for v in self.variables] + list(names or ()))
         formula = typed
         if (typed and renames and var is not None
                 and typed == str(var.get('formula') or "")):
