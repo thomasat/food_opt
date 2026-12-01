@@ -181,7 +181,7 @@ public class LanguageRealAppTests
     static bool IsSelected(AutomationElement e) =>
         e.TryGetCurrentPattern(SelectionItemPattern.Pattern, out var p) && ((SelectionItemPattern)p).Current.IsSelected;
 
-    [Fact(Skip = "needs Task 12 (Python side)")]
+    [Fact]
     public async Task Relaunch_restores_tab()
     {
         using var app = ShellApp.Launch(ShellRun.Fresh());
@@ -191,6 +191,8 @@ public class LanguageRealAppTests
         ((SelectionItemPattern)results.GetCurrentPattern(SelectionItemPattern.Pattern)).Select();
         Assert.True(Uia.WaitUntil(() => IsSelected(app.WaitFor(ControlType.TabItem, "3 · Results", TimeSpan.FromSeconds(10))),
             TimeSpan.FromSeconds(20)), "3 · Results never selected");
+        // The link's tab is redrawn only after the app's rerun (its UIA value stays stale, so it cannot be polled).
+        Thread.Sleep(5000);
         Uia.Invoke(app.WaitFor(ControlType.Hyperlink, "Español", TimeSpan.FromSeconds(20)));
 
         Process? next = null;
