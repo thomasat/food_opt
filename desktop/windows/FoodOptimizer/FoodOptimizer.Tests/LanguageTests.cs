@@ -31,8 +31,8 @@ public class LanguageTests
 
     [Theory]
     [InlineData("es", "es-ES")]
-    [InlineData("en", "en-US")]
-    public void WebViewTag_is_the_webview_language(string lang, string tag) =>
+    [InlineData("en", null)]
+    public void WebViewTag_is_set_only_in_spanish(string lang, string? tag) =>
         Assert.Equal(tag, Language.WebViewTag(lang));
 
     [Fact]

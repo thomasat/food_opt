@@ -16,8 +16,10 @@ public static class Language
         IsKnown(saved) ? saved! : ui.TwoLetterISOLanguageName == Spanish ? Spanish : English;
 
     /// <summary>The web view's language (CoreWebView2EnvironmentOptions.Language):
-    /// it sets how typed numbers are read, so Spanish reads "1,5" as 1.5.</summary>
-    public static string WebViewTag(string lang) => lang == Spanish ? "es-ES" : "en-US";
+    /// it sets how typed numbers are read, so Spanish reads "1,5" as 1.5.
+    /// Null in English: the web view keeps the Windows language, as before
+    /// Spanish existed, so a German or French PC still reads "1,5" as 1.5.</summary>
+    public static string? WebViewTag(string lang) => lang == Spanish ? "es-ES" : null;
 }
 
 /// <summary>Switching the language restarts the app: the shell starts a
