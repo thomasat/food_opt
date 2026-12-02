@@ -52,7 +52,7 @@ from ui_helpers import (                      # noqa: E402
     TAB_BATCH, TAB_RESULTS, TAB_SETUP,
     clear_selection, scroll_script,
     confirm_action, confirmation_open, drain_clears,
-    flash, landing_tab,
+    flash, landing_tab, language_link, redraw_language_link, relaunch_tab,
     open_rows, other_confirmation, park_clear, plural, preserve_tab_forms,
     copy_when, render_flash, reset_grids, saved_line, saved_ok, take_clear,
 )
@@ -442,8 +442,7 @@ def _saved_copies(opt):
         # would be an empty file wearing the project's name.
         st.caption(wording.COPY_UNAVAILABLE)
     else:
-        _copy_name = (f"{opt.project_name} copy "
-                      f"{datetime.now():%Y-%m-%d}.json")
+        _copy_name = wording.saved_copy_file_name(opt.project_name, datetime.now())
         st.download_button(
             wording.SAVE_A_COPY,
             data=json.dumps(opt.export_json(), indent=2),
@@ -583,7 +582,7 @@ def _copy_day(when):
         return wording.COPIES_TODAY
     if (today - made).days == 1:
         return wording.COPIES_YESTERDAY
-    return f"{when:%d %b}".lstrip("0")
+    return wording.day_month(when)
 
 
 def _safety_copy_row(when, name, reason):
@@ -720,6 +719,8 @@ def _batch_line(opt):
 # ================================================================== #
 
 with st.sidebar:
+    # Desktop apps only: 'Español' / 'English', above everything else.
+    language_link()
     st.subheader(wording.PROJECTS_HEADER)
 
     try:
@@ -742,6 +743,11 @@ with st.sidebar:
             _recent = getattr(STORAGE, "most_recent_project", lambda: None)()
         st.session_state["_loaded_project"] = _recent or existing_projects[0]
         st.session_state["_land_on_open"] = True
+        # The relaunch after a switch of language reopens the tab the reader
+        # was on (FOODOPT_OPEN_TAB), not the one the landing rule names.
+        _relaunch = relaunch_tab()
+        if _relaunch:
+            st.session_state["_relaunch_tab"] = _relaunch
 
     def _new_project_form():
         """The New project box: open at the top of the sidebar while no
@@ -799,6 +805,7 @@ with st.sidebar:
             st.session_state["project_select"] = (
                 _active if _active in existing_projects else existing_projects[0])
         selected = st.selectbox(wording.OPEN_PROJECT_LABEL, existing_projects,
+                                placeholder=wording.CHOOSE_AN_OPTION_PLACEHOLDER,
                                 key="project_select")
         # The one sidebar control that ever lights up, and only while it would
         # do something: choosing a project in the box does not open it.
@@ -1015,6 +1022,10 @@ if opt is None:
 # calls save(), so stop the editing UI until the user opens a saved copy or
 # hard-resets (both stay available in the sidebar).
 if getattr(st.session_state.optimizer, "load_error", None):
+    # The tab a relaunch asked for belonged to this project; the landing
+    # rule below never runs for it, so the next project opened must not
+    # land on it.
+    st.session_state.pop("_relaunch_tab", None)
     st.error(st.session_state.optimizer.load_error)
     st.info(wording.project_load_error_info(
         sample=sample_projects.is_sample(st.session_state.optimizer.project_name)))
@@ -1030,7 +1041,8 @@ if getattr(st.session_state.optimizer, "save_error", None):
     with b1:
         st.download_button(wording.SAVE_COPY_NOW,
                            data=json.dumps(_err_opt.export_json(), indent=2),
-                           file_name=f"{_err_opt.project_name} copy {datetime.now():%Y-%m-%d}.json",
+                           file_name=wording.saved_copy_file_name(_err_opt.project_name,
+                                                                    datetime.now()),
                            mime="application/json", width="stretch",
                            key="download_after_save_error")
     with b2:
@@ -1078,7 +1090,8 @@ if getattr(_opt, "pending_batch", None):
 # results, where a demo starts; every other project follows the rule as
 # landing_tab states it.
 if st.session_state.pop("_land_on_open", False):
-    st.session_state["main_tab"] = landing_tab(_opt)
+    st.session_state["main_tab"] = (st.session_state.pop("_relaunch_tab", None)
+                                    or landing_tab(_opt))
     # Opening a project lands at the top of its tab too (T47 review minor 7).
     st.session_state[SCROLL_KEY] = "top"
 
@@ -1088,6 +1101,9 @@ if st.session_state.pop("_land_on_open", False):
 # key to the frontend at all — without it "main_tab" is only a CSS class.
 if "_pending_tab" in st.session_state:
     st.session_state["main_tab"] = st.session_state.pop("_pending_tab")
+
+# The tab is settled: the language link carries it to the relaunch.
+redraw_language_link()
 
 # Review guide: opening 4 · Review (its tab, or "Review Round N") sees the
 # Round's Review; Results' lit button and the tab's dot step back. Here,

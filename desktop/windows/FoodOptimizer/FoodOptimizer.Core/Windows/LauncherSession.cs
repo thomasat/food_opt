@@ -32,10 +32,12 @@ public sealed class LauncherSession : IDisposable
     public int ProcessId { get; }
     public DateTime StartedUtc { get; }
 
-    /// <summary>Starts the launcher. <paramref name="onExited"/> gets its
-    /// exit code once, on a thread-pool thread - also when it exits before
-    /// this returns.</summary>
-    public static LauncherSession Start(string python, IReadOnlyList<string> args, string workingDir, ShellLog log,
+    /// <summary>Starts the launcher, with the shell's environment plus
+    /// <paramref name="env"/>. <paramref name="onExited"/> gets its exit
+    /// code once, on a thread-pool thread - also when it exits before this
+    /// returns.</summary>
+    public static LauncherSession Start(string python, IReadOnlyList<string> args,
+                                        IReadOnlyDictionary<string, string> env, string workingDir, ShellLog log,
                                         Action<int> onExited)
     {
         var info = new ProcessStartInfo(python)
@@ -48,6 +50,7 @@ public sealed class LauncherSession : IDisposable
             RedirectStandardError = true,
         };
         foreach (var a in args) info.ArgumentList.Add(a);
+        foreach (var (name, value) in env) info.Environment[name] = value;
 
         JobObject job;
         try { job = new JobObject(); }

@@ -179,6 +179,24 @@ else
   printf '%s\n' "$LISTING_DIFF" | sed 's/^/    /'
 fi
 
+echo "== Level 1: the window's languages =="
+# The window shows Spanish from the bundled messages.json, and macOS gives
+# the app (its menus, dialogs and web view) Spanish only if the bundle
+# declares it.
+assert "Info.plist declares English and Spanish" \
+  test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleLocalizations' "$DIST_APP/Contents/Info.plist" | tr -d ' \n')" = "Array{enes}"
+assert "bundled messages.json is the shared one" \
+  cmp -s "$DESKTOP_DIR/shared/messages.json" "$DIST_APP/Contents/Resources/messages.json"
+assert "bundled messages.json has the Spanish menus" \
+  grep -qF '"mac": "Visualización"' "$DIST_APP/Contents/Resources/messages.json"
+# The language, the busy file and the tab reach Streamlit through the
+# launcher's inherited environment, so it must never clear it.
+if grep -qE 'env -i|unset FOODOPT' "$DESKTOP_DIR/launcher.sh"; then
+  fail "launcher passes the window's environment on"
+else
+  ok "launcher passes the window's environment on"
+fi
+
 SIZE=$(stat -f%z "$DMG")
 if [ "$SIZE" -lt 62914560 ]; then ok "dmg under 60MB ($SIZE bytes)"; else fail "dmg under 60MB ($SIZE bytes)"; fi
 

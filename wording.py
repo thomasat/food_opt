@@ -6,7 +6,12 @@ separate heading or command after a middle dot with a capital letter. Keep
 user-entered names, units, calculation tokens and legacy import labels unchanged.
 Prefer direct instructions and current control names over idioms.
 """
+import math
+import numbers
+import os
+import re
 import sys
+import types
 
 
 # Where a reader writes for help: the Mac and Windows windows, Start Here
@@ -18,6 +23,71 @@ def on_windows():
     """True on Windows. Read at call time, never frozen at import, so a
     sentence names the computer the reader is on (and a test can say which)."""
     return sys.platform == "win32"
+
+
+# ------------------------------------------------------------------ #
+# Language. One per run, chosen by the desktop shell before anything
+# imports this module: FOODOPT_LANGUAGE=es loads wording_es.py's names
+# over the English ones (the last lines of this file). Anything else,
+# the web app and the test suite included, is English as always.
+# ------------------------------------------------------------------ #
+LANGUAGE = "es" if os.environ.get("FOODOPT_LANGUAGE") == "es" else "en"
+
+_PLAIN_NUMBER = re.compile(r"[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?")
+
+
+def accepted(name):
+    """The words a reader may bring back for constant `name` (a workbook
+    header, a sheet name), whichever language wrote the file: this run's,
+    then the English, then the Spanish, each once."""
+    out = []
+    for value in (globals()[name], getattr(EN, name),
+                  getattr(_spanish(), name, globals()[name])):
+        if value not in out:
+            out.append(value)
+    return tuple(out)
+
+
+def _spanish():
+    """The Spanish words, read as constants whatever this run's language
+    (accepted). wording_es loads nothing over this module unless the run is
+    Spanish (the last lines of this file)."""
+    import wording_es
+    return wording_es
+
+
+def decimal_mark(text):
+    """`text` with this language's decimal mark: in Spanish a "." between
+    two digits becomes ","; English is unchanged."""
+    return re.sub(r"(?<=\d)\.(?=\d)", ",", text) if LANGUAGE == "es" else text
+
+
+def num(x, places=None):
+    """A number for a sentence: `places` decimals, or as short as it goes
+    (f"{x:g}"). No thousands separator; a decimal comma in Spanish."""
+    return decimal_mark(f"{x:g}" if places is None else f"{x:.{places}f}")
+
+
+def parse_number(text):
+    """A number a reader typed into a file, or None. "1.5" in any language;
+    "1,5" only in Spanish. Blank, words, or both marks ("1.234,5") give None.
+    A cell that is already a number (an Excel number cell) is that number,
+    when it is finite; True and False are not numbers here."""
+    if isinstance(text, bool):
+        return None
+    if isinstance(text, numbers.Real):
+        return float(text) if math.isfinite(text) else None
+    if not isinstance(text, str):
+        return None
+    text = text.strip()
+    if "," in text:
+        if LANGUAGE != "es" or "." in text:
+            return None
+        text = text.replace(",", ".")
+    if not _PLAIN_NUMBER.fullmatch(text):
+        return None
+    value = float(text)
+    return value if math.isfinite(value) else None
 
 
 # ------------------------------------------------------------------ #
@@ -41,13 +111,20 @@ FORMULATION_CAP = "Formulation"
 BATCH_SIZE_NOUN = "batch size"
 BATCH_SIZE_NAME = "Batch size"
 
-# Plain nouns handed to ui_helpers.plural(n, word) at more than one call
-# site, so the word is spelled once.
+# Plain nouns handed to plural(n, word) at more than one call site, so the
+# word is spelled once.
 INGREDIENT = "ingredient"
 PROCESS_SETTING = "process setting"
 LIMIT = "limit"
 MEASUREMENT = "measurement"
 ROW = "row"
+
+
+def plural(n, word):
+    """'1 formulation', '3 formulations' — never '1 formulation(s)'. `word`
+    is one of the nouns above (or FORMULATION): each language has its own
+    plural rule."""
+    return f"{n} {word}" if n == 1 else f"{n} {word}s"
 
 # "Note" is both a table column header (food_bo's own dataframes carry the
 # same header) and a form field label; one spelling serves both.
@@ -58,6 +135,11 @@ NOTE = "Note"
 # label: the results grid, the record, the workbook and the counter all
 # say it, so it is spelled once and spelled here.
 NOT_SCORED = "Not scored"
+
+# The two columns' headers in a table that also has a measurement of the
+# same name (a project saved before "Note" and "Not scored" were reserved).
+NOTE_APP_COLUMN = f"{NOTE} (app)"
+NOT_SCORED_APP_COLUMN = f"{NOT_SCORED} (app)"
 
 
 # ------------------------------------------------------------------ #
@@ -130,6 +212,13 @@ NEED_A_MEASUREMENT = "Add at least one measurement."
 # does not.
 YOUR_RANGE = "your range"
 ALLOWED_AMOUNTS = "its allowed amounts"
+
+
+def value_outside(value_text, what, reach_text):
+    """'Salt 2.5 g is outside its allowed amounts of 0.5 to 1.5 g.' — the
+    one out-of-bounds sentence (food_bo.outside_message); `what` names the
+    bounds, as ALLOWED_AMOUNTS does."""
+    return f"{value_text} is outside {what} of {reach_text}."
 # The half of the scaled caution that names what was exceeded. One spelling,
 # whether the line lists the ingredients or counts them.
 AMOUNTS_YOU_ALLOWED = "the amounts you allowed"
@@ -228,6 +317,12 @@ def best_moved(before, after):
 # ------------------------------------------------------------------ #
 # Sidebar: projects, saved copies, manage project.
 # ------------------------------------------------------------------ #
+# The desktop apps' language link, at the top of the sidebar: the language
+# it switches to, in its own name, so it reads in either language. The same
+# in wording_es.py.
+LANGUAGE_LINK_TO_SPANISH = "Español"
+LANGUAGE_LINK_TO_ENGLISH = "English"
+
 PROJECTS_HEADER = "Projects"
 
 NEW_PROJECT_NAME_LABEL = "New project name"
@@ -336,6 +431,13 @@ ALSO_RECORD_HELP = ("These options add entry fields in the app or "
                     "own fields for each formulation or each ingredient. "
                     "Saved values are retained when an option is "
                     "turned off.")
+# A picker with no placeholder of its own shows Streamlit's, which no
+# language setting reaches ("Choose options" in a Spanish run, Mac walk-
+# through D1). Every select box and multiselect passes one of these, or a
+# placeholder of its own; the English is Streamlit 1.55's default, word for
+# word, so English screens are unchanged.
+CHOOSE_OPTIONS_PLACEHOLDER = "Choose options"
+CHOOSE_AN_OPTION_PLACEHOLDER = "Choose an option"
 RECORD_FIELD_LABELS = {
     'vendor': "Vendor",
     'sku': "SKU",
@@ -413,6 +515,16 @@ def copies_by_day(day_text):
 
 COPIES_TODAY = "Today"
 COPIES_YESTERDAY = "Yesterday"
+
+
+def day_month(moment):
+    """'12 Sep' — the day a copy or a save fell on, when it is not today."""
+    return f"{moment:%d %b}".lstrip("0")
+
+
+def date_shown(day):
+    """'2026-09-12' — a date in a table or on a printed sheet."""
+    return f"{day:%Y-%m-%d}"
 DELETE_OLD_COPIES = "Delete copies older than a week"
 
 
@@ -456,6 +568,13 @@ def prefilled_outside_caption(no):
     return (f"{FORMULATION_CAP} {no} was made at amounts outside today's "
             f"{LOWEST_LABEL} and {HIGHEST_LABEL}. You can still add it as "
             "typed.")
+
+
+def saved_copy_file_name(project, when):
+    """'burger copy 2026-09-15.json': the file Save a copy downloads. The
+    word is the reader's language; Open a saved copy reads what is inside a
+    file, never its name, so a copy saved in either language opens in both."""
+    return f"{project} copy {when:%Y-%m-%d}.json"
 
 
 def copy_downloaded(file_name):
@@ -762,8 +881,13 @@ GENERATE_FAILED = ("Could not make formulations. Ask for fewer, or widen a "
                    f"{LIMIT} in Set up.")
 
 
+# The note box's first words for a repeat. The note is stored in English
+# (food_bo.stored_note), so the words are spelled once, here.
+REPEAT_OF_FORMULATION = f"Repeat of {FORMULATION_CAP}"
+
+
 def repeat_of_formulation(no):
-    return f"Repeat of {FORMULATION_CAP} {no}"
+    return f"{REPEAT_OF_FORMULATION} {no}"
 
 
 def batch_ready(no):
@@ -885,13 +1009,16 @@ OWN_FORMULATION_KIND = f"your own {FORMULATION}"
 # The cold start has no best to compare with, so the column header names what
 # the formulations ARE spread across.
 COMPARED_WITH_ALLOWED = "Compared with the allowed amounts"
+# ...and once there is a best, the header's words before its number. A
+# constant, so the reserved names can hold it in both languages.
+COMPARED_WITH_FORMULATION = f"Compared with {FORMULATION_CAP}"
 
 
 def compared_with_column(best_no):
     """The batch table's header for the what-is-it-trying column. It names the
     formulation the changes are measured from once, at the top, so no cell
     under it has to repeat it."""
-    return f"Compared with {FORMULATION_CAP} {best_no}"
+    return f"{COMPARED_WITH_FORMULATION} {best_no}"
 
 
 # v3 (final-v3/2-make-round.png, wording.md §2): the open Round as one
@@ -1294,6 +1421,12 @@ def target_value(value):
 def range_text(low, high):
     """'0 to 10' — the Range column's cell text, before its unit."""
     return f"{float(low):g} to {float(high):g}"
+
+
+def span_text(low_text, high_text):
+    """'0.00 to 3.00 g' — two numbers already written, joined as range_text
+    joins them."""
+    return f"{low_text} to {high_text}"
 
 
 LIMIT_KEPT = (f"Formulations already made are kept. The next {ROUND_CAP} will "
@@ -2132,6 +2265,15 @@ KERNEL_OPTIONS = ["matern52", "matern32", "rbf", "linear", "poly2"]
 LENGTHSCALE_PRIOR_OPTIONS = ["default", "long", "short"]
 NOISE_OPTIONS = ["default", "low", "fixed_tiny"]
 ACQUISITION_OPTIONS = ["qlognei", "qlogei", "qucb"]
+# What each option reads as in its dropdown. The stored value is always the
+# id; English shows the id itself.
+MODEL_OPTION_LABELS = {option: option for option in (
+    KERNEL_OPTIONS + LENGTHSCALE_PRIOR_OPTIONS + NOISE_OPTIONS
+    + ACQUISITION_OPTIONS)}
+# The lengthscale prior's own three: its "default" agrees with its noun in
+# a language that has gender, where the noise's "default" may not.
+LENGTHSCALE_PRIOR_OPTION_LABELS = {option: option
+                                   for option in LENGTHSCALE_PRIOR_OPTIONS}
 # No backticks: the dropdown beside this line shows the same words in plain
 # text, and a caption is not a code block.
 FIXED_TINY_NOISE_CAPTION = 'Use fixed_tiny only for deterministic measurements. For sensory panels, keep default unless your study requires another setting.'
@@ -2541,6 +2683,9 @@ UPLOAD_A_FILE = "Upload a file"
 # the Note box opens holding. food_bo.import_formulation defaults to the same
 # word, so a row typed in and a row read off a file read alike.
 IMPORTED_NOTE = "Made earlier"
+# The note the yogurt pilot's engine-chosen formulations carry
+# (sample_projects.ENGINE_PICK): stored in English, shown in this language.
+ENGINE_PICK_NOTE = "Engine's pick"
 ADD_THIS_FORMULATION = f"Record this {FORMULATION}"
 
 
@@ -2904,6 +3049,10 @@ OLD_VARIABLE_BLEND_MODE = "ingredients varied separately"
 # refusal can never drift apart. On screen it is always "= rest": "the
 # balance" is the instrument the bench weighs on.
 REST_TOKEN = "rest"
+# The word between a percentage and what it is of in a Calculation cell
+# ('1.5 % of batch size'). Stored formulas keep the English words (rest,
+# batch size, of); food_bo.display_formula shows this run's.
+PERCENT_OF_WORD = "of"
 # What the same idea is called wherever a reader meets it — the grid cell,
 # the calculation editor, the printed sheet. `= rest` is the stored spelling
 # and what an older file carries; this is the only word said out loud.
@@ -4324,8 +4473,13 @@ def premix_sheet_title(name, total_text, need_text=""):
     return f"{line} (this Round needs {need_text})" if need_text else line
 
 
+# A pre-mix's own sheet is this and its name. Spelled once, so a workbook
+# written in either language is read back by its sheet names.
+PREMIX_SHEET_PREFIX = "Pre-mix · "
+
+
 def premix_sheet_name(name):
-    return f"Pre-mix · {name}"
+    return f"{PREMIX_SHEET_PREFIX}{name}"
 
 
 def premix_group_line(name):
@@ -4392,6 +4546,13 @@ COMPOSITION_ENTRY_LABEL = 'Enter ingredient amounts instead'
 COMPOSITION_PERCENTAGES = 'Percentages'
 def composition_basis_caption(basis):
     return f"Composition is expressed as percentages {basis}. Weighing amounts are calculated below."
+
+# The `basis` above: a pre-mix in a unit of mass, or in any other one unit.
+BY_MASS = "by mass"
+
+
+def shared_unit_basis(unit):
+    return f"on a shared {unit} basis"
 
 def premix_quantity_label(unit):
     return f"Pre-mix quantity to prepare ({unit})"
@@ -5328,6 +5489,12 @@ def review_targets_axis(label, low, high):
 REVIEW_KEY_TARGET = "Target"
 REVIEW_KEY_ON = "Best, on target"
 REVIEW_KEY_NO_TARGET = "Best, no target"
+# The strip's key names the above and below colours beside its Target entry,
+# so a language may drop the word target there. In Spanish "Por encima del
+# objetivo" ran past the chart's edge, cut to "Por encim" (Mac walk-through
+# D2). Results' caption key keeps ABOVE_TARGET and BELOW_TARGET.
+REVIEW_KEY_ABOVE = "Above target"
+REVIEW_KEY_BELOW = "Below target"
 REVIEW_HIGHER = "higher is better"
 REVIEW_LOWER = "lower is better"
 
@@ -5460,3 +5627,22 @@ def method_definitions(top="100", span="15", count=REVIEW_TOP_COUNT, once=True, 
               if kind in limits)
 
 
+# ------------------------------------------------------------------ #
+# The English, kept whatever the language: files people bring back are
+# read in either language (see `accepted`). Constants only (str, list,
+# tuple, dict): a function read through EN still looks up this module's
+# names when called, so in Spanish it would mix the two languages.
+# ------------------------------------------------------------------ #
+EN = types.SimpleNamespace(**{name: value for name, value in globals().items()
+                              if not name.startswith("_")
+                              and not isinstance(value, types.ModuleType)})
+
+# The Spanish overlay. It must stay the last statement of this file, so
+# every English name exists before wording_es loads over them. wording_es
+# imported first would be only half loaded here, its Spanish not yet
+# written, and the run would go on in English: that is refused out loud.
+if LANGUAGE == "es":
+    if "wording_es" in sys.modules and not hasattr(sys.modules["wording_es"], "__all__"):
+        raise ImportError("wording_es was imported before wording: import wording "
+                          "first, never wording_es (its Spanish would not load).")
+    from wording_es import *  # noqa: E402,F401,F403

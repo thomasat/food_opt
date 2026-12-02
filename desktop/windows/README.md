@@ -2,7 +2,7 @@
 
 ## Status
 
-Windows build: 0.9.0 ships unsigned; signing comes in a later release.
+Windows build: 0.10.0 ships unsigned; signing comes in a later release.
 
 The design is `docs/superpowers/specs/2026-10-23-windows-port-design.md`.
 Releasing: "Release (Windows half)" below, inside the combined ritual in
@@ -42,7 +42,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File desktop\windows\build_instal
 - Every build prints `UNSIGNED build (signed=no).`
 
 The steps: the bundled Python and the Windows lock, Microsoft's C++
-runtime, the app, the shared launcher and Start Here (phase 3b), then
+runtime, the app, the shared launcher and Start Here in English and
+Spanish (`Empieza aquí.txt`; phase 3b), then
 `dotnet publish` of the shell (`FoodOptimizer.exe`, copied to the image
 root), the image gate (the shell's files listed apart from
 `image_files.txt`), the unsigned list, the per-file manifest, the image
@@ -239,8 +240,10 @@ FoodOptimizer.exe                        the window (.NET, WebView2)
 
 - State, per user: `%LOCALAPPDATA%\FoodOptimizer\`, holding `server.port`,
   `server.base`, `status.txt`, `status.txt.tmp`, `launch.lock` (a folder),
-  `launcher.log`, `launcher.log.1`, `settings.json`, `shell.log`,
-  `shell.log.1` and the `WebView2` folder (the page's browser profile).
+  `launcher.log`, `launcher.log.1`, `settings.json` (which also holds
+  the language chosen), `shell.log`, `shell.log.1`, `generating.busy`
+  (only while a round generates) and the `WebView2` folder (the page's
+  browser profile).
 - Projects, per user: `%USERPROFILE%\FoodOptimizer\`, one `<name>.pkl`
   file of JSON each. At each launch, when a project changed, a dated copy
   goes into a subfolder there; the newest 10 launch copies are kept.
@@ -275,7 +278,7 @@ FoodOptimizer.exe                        the window (.NET, WebView2)
 
 ### Allow-listing
 
-0.9.0 is unsigned: allow it by hash or path, not by publisher. Publisher
+0.10.0 is unsigned: allow it by hash or path, not by publisher. Publisher
 rules become possible once releases are signed. What the files carry:
 
 - No signature: the installer, the uninstaller, `FoodOptimizer.exe` and
@@ -363,7 +366,7 @@ uninstall a Food Optimizer it did not install.
 
 ## Opening an unsigned build
 
-0.9.0 ships unsigned; signing comes in a later release.
+0.10.0 ships unsigned; signing comes in a later release.
 Opening one shows SmartScreen's "Windows protected your PC": click More
 info, then Run anyway; it shows "Unknown publisher" until signing.
 

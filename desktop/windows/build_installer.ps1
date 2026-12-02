@@ -204,7 +204,9 @@ if ($n -gt $ROOT_BUDGET) {
 # files (runtime .dll/.exe/.pdb/.xml, FoodOptimizer.*.json, runtimes\);
 # a project file such as "Round 1.json" is none of these.
 if (Test-Path -LiteralPath $Image) {
-    $earlier = @('python', 'app', 'shared', 'Start Here.txt', 'runtimes', '.stage-python')
+    # 'Empieza aqu' + U+00ED: the Spanish Start Here (this script stays ASCII).
+    $startHereEs = 'Empieza aqu' + [char]0xED + '.txt'
+    $earlier = @('python', 'app', 'shared', 'Start Here.txt', $startHereEs, 'runtimes', '.stage-python')
     $shellFiles = @('*.dll', '*.exe', '*.pdb', '*.xml', 'FoodOptimizer.*.json')
     $foreign = @(Get-ChildItem -LiteralPath $Image -Force | Where-Object {
         $item = $_

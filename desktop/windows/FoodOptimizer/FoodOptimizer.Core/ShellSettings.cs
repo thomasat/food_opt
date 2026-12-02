@@ -5,7 +5,7 @@ namespace FoodOptimizer.Core;
 
 /// <summary>settings.json in the state folder: zoom, window placement, the
 /// version last opened, whether the app pinned the projects folder and
-/// whether it has looked. A bad field falls back to its default and the
+/// whether it has looked, and the language chosen. A bad field falls back to its default and the
 /// rest is kept, so a hand-edited or truncated file never stops the app.</summary>
 public sealed class ShellSettings
 {
@@ -20,6 +20,9 @@ public sealed class ShellSettings
     /// already listed (the user's own pin, or Frequent folders), which is
     /// not ours. Either way it never pins again.</summary>
     public bool QuickAccessChecked { get; set; }
+    /// <summary>The language chosen in the app ("en" or "es"); null until
+    /// someone chooses, and the display language decides.</summary>
+    public string? Language { get; set; }
 
     public static ShellSettings Load(string path)
     {
@@ -43,6 +46,9 @@ public sealed class ShellSettings
                 s.QuickAccessPinned = q.GetBoolean();
             if (root.TryGetProperty("quickAccessChecked", out var qc) && qc.ValueKind is JsonValueKind.True or JsonValueKind.False)
                 s.QuickAccessChecked = qc.GetBoolean();
+            if (root.TryGetProperty("language", out var lang) && lang.ValueKind == JsonValueKind.String
+                && Core.Language.IsKnown(lang.GetString()))
+                s.Language = lang.GetString();
         }
         catch (Exception)
         {
@@ -90,6 +96,7 @@ public sealed class ShellSettings
             }
             j.WriteBoolean("quickAccessPinned", QuickAccessPinned);
             j.WriteBoolean("quickAccessChecked", QuickAccessChecked);
+            if (Core.Language.IsKnown(Language)) j.WriteString("language", Language);
             j.WriteEndObject();
         }
         buffer.WriteByte((byte)'\n');

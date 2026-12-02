@@ -279,3 +279,50 @@ def test_steps_after_an_error_rebuild_cleanly(open_page):
     assert visible(page, "#steps-view") and not visible(page, "#message-view")
     assert text(page, "#elapsed") == "0 s"
     assert text(page, "#note") == M["steps.note.usual"]
+
+
+# ---------- Spanish: the launcher's English lines shown in Spanish ----------
+
+def test_spanish_page_shows_an_install_line_in_spanish(open_page):
+    ES = texts("mac", "es")
+    page = open_page("mac", view=FIRST, lang="es")
+    line(page, "Installing components (step 3 of 3): 500 MB of about 1,750 MB|38")
+    # The step phrase in Spanish, and the total without its English
+    # grouping comma ("1,750" reads as 1,75 in Spain).
+    want = (ES["launcher.status.installing"].replace("{step}", "paso 3 de 3")
+            .replace("{mb}", "500").replace("{total}", "1750"))
+    assert want == "Instalando componentes (paso 3 de 3): 500 MB de unos 1750 MB"
+    assert text(page, "#detail") == want
+    assert text(page, "#title") == ES["steps.title.setting_up"]
+    assert width(page) == "38%"
+    call(page, "showStalled()")
+    assert text(page, "#msg-step") == want
+    line(page, "Finishing setup (step 3 of 3)|100")
+    assert text(page, "#msg-step") == ES["launcher.status.finishing"].replace("{step}", "paso 3 de 3")
+
+
+def test_english_page_shows_the_install_line_as_it_came(open_page):
+    page = open_page("mac", view=FIRST)
+    raw = "Installing components (step 3 of 3): 500 MB of about 1,750 MB"
+    line(page, raw + "|38")
+    assert text(page, "#detail") == raw
+
+
+@pytest.mark.parametrize("os_name", ["mac", "windows"])
+def test_spanish_page_recognises_the_english_load_and_start_lines(open_page, os_name):
+    ES = texts(os_name, "es")
+    page = open_page(os_name, view=WARM, lang="es")
+    line(page, "Loading the app's components|")
+    assert visible(page, "#spin0") and not visible(page, "#tick0")
+    assert text(page, "#label0") == ES["steps.load"]
+    line(page, "Starting the app|")
+    assert visible(page, "#tick0") and visible(page, "#spin1")
+    call(page, "showStalled()")
+    assert text(page, "#msg-step") == ES["launcher.status.starting"]
+    assert text(page, "#msg-title") == ES["stalled.title"]
+
+
+def test_an_unknown_line_is_shown_as_it_came(open_page):
+    page = open_page("mac", view=FIRST, lang="es")
+    line(page, "Something new|5")
+    assert text(page, "#detail") == "Something new"

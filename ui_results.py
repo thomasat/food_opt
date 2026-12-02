@@ -20,7 +20,7 @@ import storage as storage_backend
 import ui_insights
 import wording
 import custom_records
-from food_bo import ROUND_FIELD, WORKBOOK_MIME
+from food_bo import ROUND_FIELD, WORKBOOK_MIME, display_note, file_number
 from ui_helpers import read_uploaded_csv
 from ui_helpers import (
     COPY_KEPT, TAB_BATCH, TAB_SETUP, amount_range_placeholder, ask_tab,
@@ -89,7 +89,7 @@ def _amount_rows(opt, recipe):
                wording.AMOUNT_COLUMN: amount(name, value)}
         if opt.has_ingredients():
             row[wording.RESULT_PERCENT_COLUMN] = (
-                f"{100 * value / total:.2f}" if comparable and category.get(name) != 'process'
+                wording.num(100 * value / total, 2) if comparable and category.get(name) != 'process'
                 else "" if category.get(name) == 'process' else "—")
         rows.append(row)
     return rows
@@ -218,6 +218,7 @@ def _selected_formulation(opt):
 
     chosen = st.selectbox(wording.for_project(opt, wording.RESULT_VIEW_LABEL), options,
                           format_func=labels.__getitem__, key=key,
+                          placeholder=wording.CHOOSE_AN_OPTION_PLACEHOLDER,
                           help=wording.for_project(opt, wording.RESULT_VIEW_HELP))
     return best_no if chosen in (None, BEST_CHOICE) else chosen
 
@@ -254,7 +255,7 @@ def _unscored_details(opt, number):
     batch = row.get(ROUND_FIELD)
     # The box above names it (spec 2026-09-30 §4, review I12).
     st.info(wording.for_project(opt, wording.RESULT_UNSCORED_HELP))
-    reason = wording.note_reason(row.get('note'))
+    reason = wording.note_reason(display_note(row.get('note')))
     if reason:
         st.caption(reason)
     total = opt.recorded_total(batch) if opt.one_amount_unit() is not None else None
@@ -274,7 +275,7 @@ def _number(cell):
     try:
         if pd.isna(cell):
             return None
-        return float(cell)
+        return file_number(cell)
     except (TypeError, ValueError):
         return None
 
@@ -296,7 +297,7 @@ BREAKDOWN_KEY = "score_breakdown"
 
 def _rating_text(value):
     """12, 4.5, 12.25: a rating as it was entered, never 12.000000."""
-    return f"{round(float(value), 2):g}"
+    return wording.num(round(float(value), 2))
 
 
 def _scales(opt):
@@ -477,8 +478,8 @@ def score_breakdown_frame(opt, index):
                       else "" if part['rating'] is None else _rating_text(part['rating'])),
             cols[2]: target,
             cols[3]: ("" if part['share_of_score'] is None
-                      else f"{round(part['share_of_score'], 1):g}"),
-            cols[4]: "" if part['points'] is None else f"{part['points']:.1f}"})
+                      else wording.num(round(part['share_of_score'], 1))),
+            cols[4]: "" if part['points'] is None else wording.num(part['points'], 1)})
         # Only the rating carries the direction; Points earned stays
         # neutral (owner, v3 final cleanup).
         if _direction(part):
@@ -486,7 +487,7 @@ def score_breakdown_frame(opt, index):
     total = sum(p['points'] for p in parts if p['points'] is not None)
     shares = sum(p['share_of_score'] for p in parts if p['share_of_score'] is not None)
     rows.append({cols[0]: wording.OVERALL_SCORE_COLUMN, cols[1]: "", cols[2]: "",
-                 cols[3]: f"{round(shares, 1):g}", cols[4]: f"{total:.1f}"})
+                 cols[3]: wording.num(round(shares, 1)), cols[4]: wording.num(total, 1)})
     common = _common_scale(opt)
     return {"frame": pd.DataFrame(rows, columns=list(cols)), "off": off, "total": total,
             "line": wording.score_point_line(None if common is None
@@ -582,7 +583,8 @@ def _score_breakdown(opt, table):
         number = st.selectbox(
             wording.for_project(opt, wording.SCORE_WORKED_OUT_PICK), sorted(scored),
             format_func=lambda n: wording.for_project(
-                opt, wording.result_view_option(n, rounds.get(n))), key=key)
+                opt, wording.result_view_option(n, rounds.get(n))),
+            placeholder=wording.CHOOSE_AN_OPTION_PLACEHOLDER, key=key)
         index = opt.index_of_formulation(number)
         if index is None:
             return
@@ -1051,6 +1053,7 @@ def _all_formulations(opt, said_partial=False):
         # The three options are a protocol with food_bo.history_frame, which
         # compares them verbatim; both modules read the one list in wording.
         order = st.selectbox(wording.SORT_LABEL, wording.SORT_OPTIONS,
+                             placeholder=wording.CHOOSE_AN_OPTION_PLACEHOLDER,
                              key="results_order")
     with o2:
         show_amounts = st.toggle(wording.SHOW_AMOUNTS_TOGGLE, key="show_amounts")
@@ -1240,7 +1243,7 @@ def _measurement_boxes(ordered, key_of, current=None):
             # holds a bare number (answer-key read-through).
             typed[name] = st.number_input(
                 f"{entry_label(name, obj.get('unit'))} · {goal_shown(obj)}",
-                placeholder=f"{obj['min_val']:g}–{obj['max_val']:g}",
+                placeholder=f"{wording.num(obj['min_val'])}–{wording.num(obj['max_val'])}",
                 key=key_of(name))
     return typed
 
@@ -1291,7 +1294,7 @@ def _score_row(opt, choice):
     # carries. Emptying it is allowed — the reason may be exactly what
     # stopped being true.
     st.session_state.setdefault(_correct_note_key(choice),
-                                wording.note_reason(row.get('note')))
+                                wording.note_reason(display_note(row.get('note'))))
     note = st.text_input(wording.NOTE, key=_correct_note_key(choice))
     return {"choice": int(choice), "index": None, "ordered": ordered,
             "current": {}, "typed": typed, "recipe": recipe, "note": note,
@@ -1362,7 +1365,7 @@ def _correct(opt):
     # The same field a not-scored row gets. A note is part of the record —
     # which bowl it was, what went wrong — and it was the one thing a scored
     # formulation could not have corrected.
-    recorded_note = (opt.notes_history[index]
+    recorded_note = display_note(opt.notes_history[index]
                      if index < len(opt.notes_history) else "")
     st.session_state.setdefault(_correct_note_key(choice), recorded_note)
     note = st.text_input(wording.NOTE, key=_correct_note_key(choice))
@@ -1842,7 +1845,7 @@ def _read_past_formulations(uploaded):
         header_row = 0
         for i in range(min(len(raw), 5)):
             if (raw.iloc[i].notna().sum() > 1
-                    and raw.iloc[i, 0] != wording.RECORDED_AMOUNTS):
+                    and raw.iloc[i, 0] not in wording.accepted("RECORDED_AMOUNTS")):
                 header_row = i
                 break
         frame = raw.iloc[header_row + 1:].reset_index(drop=True)
@@ -1912,12 +1915,17 @@ def _import(opt):
             if caution:
                 cautions.append(wording.row_error(position, caution))
     imported, nothing_measured, failure, reached = 0, 0, None, 0
+    # The file's Note column, in either language (the download writes this
+    # language's header), and never a column already read as an amount or
+    # a measurement (an ingredient or measurement called "Nota").
+    note_col = next((c for c in opt._sheet_column_words("NOTE")
+                     if c in rows.columns and c not in col_for.values()), None)
     try:
         for position, (_, row) in enumerate(rows.iterrows(), start=1):
             reached = position
             # A blank measurement is a partial result here too, exactly as
             # it is in the results grid and in an uploaded batch sheet.
-            results = {name: float(row[col_for[name]]) for name in measurements
+            results = {name: file_number(row[col_for[name]]) for name in measurements
                        if not pd.isna(row[col_for[name]])}
             if not results:
                 # A not-scored formulation: `Download all formulations`
@@ -1931,10 +1939,10 @@ def _import(opt):
             # in the project into "Made earlier". A blank cell still means
             # the row came from before this project, and says so.
             note = ""
-            if "Note" in rows.columns and not pd.isna(row["Note"]):
-                note = str(row["Note"]).strip()
+            if note_col is not None and not pd.isna(row[note_col]):
+                note = str(row[note_col]).strip()
             opt.import_formulation(
-                {name: float(row[col_for[name]]) for name in variables},
+                {name: file_number(row[col_for[name]]) for name in variables},
                 results, note=note or wording.IMPORTED_NOTE)
             # Stop at the first row that did not reach the disk rather than
             # reporting a whole file as imported.

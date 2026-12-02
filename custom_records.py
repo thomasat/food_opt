@@ -68,7 +68,9 @@ def add_field(opt, name, scope):
     name = str(name).strip()
     if not name or len(name) > 80 or scope not in SCOPES:
         raise ValueError(wording.CUSTOM_FIELD_INVALID)
-    if name.casefold() in {str(v).casefold() for v in wording.RECORD_FIELD_LABELS.values()}:
+    # The built-in fields' names as either language writes them.
+    if name.casefold() in {str(v).casefold() for labels in wording.accepted("RECORD_FIELD_LABELS")
+                           for v in labels.values()}:
         raise ValueError(wording.custom_field_builtin(name))
     data = copy.deepcopy(state(opt))
     if any(f['name'].casefold() == name.casefold() and f['scope'] == scope for f in data['fields']):
@@ -173,7 +175,7 @@ def append_workbook(book, opt, rows, print_pack):
     """Write both optional scopes on an existing sheet, never add a round tab."""
     if not fields(opt):
         return
-    sheet = book[wording.batch_sheet_name(opt.pending_batch_no)] if print_pack else book['Results']
+    sheet = book[wording.batch_sheet_name(opt.pending_batch_no)] if print_pack else book[wording.RESULTS_SHEET]
     r = sheet.max_row + 3
     for scope, subjects in [('formulation', [str(row['formulation']) for row in rows]),
                              ('ingredient', ingredient_names(opt, opt.pending_batch_no))]:
@@ -275,6 +277,7 @@ def setup(opt):
         name = st.text_input(wording.CUSTOM_FIELD_NAME, key='custom_field_name', max_chars=80)
         scope = st.selectbox(wording.CUSTOM_SCOPE_LABEL, SCOPES,
                              format_func=lambda s: wording.for_project(opt, wording.CUSTOM_SCOPE_NAMES[s]),
+                             placeholder=wording.CHOOSE_AN_OPTION_PLACEHOLDER,
                              key='custom_field_scope')
         if st.button(wording.CUSTOM_ADD_BUTTON, key='custom_field_add'):
             try:
@@ -371,7 +374,8 @@ def history(opt):
     if st.session_state.get(seen) != latest or st.session_state.get(key) not in rounds:
         st.session_state[key] = rounds[0]
         st.session_state[seen] = latest
-    number = st.selectbox(wording.CUSTOM_ROUND_LABEL, rounds, key=key)
+    number = st.selectbox(wording.CUSTOM_ROUND_LABEL, rounds, key=key,
+                          placeholder=wording.CHOOSE_AN_OPTION_PLACEHOLDER)
     numbers = [int(n) for n, b in zip(opt.formulation_ids, opt.batch_history) if b == number]
     numbers += [int(r['formulation']) for r in opt.skipped if r.get('batch') == number]
     editor(opt, number, numbers, prefix='history')

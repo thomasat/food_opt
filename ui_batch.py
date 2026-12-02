@@ -22,7 +22,7 @@ import streamlit as st
 import wording
 import custom_records
 import sample_projects
-from food_bo import WORKBOOK_MIME, UploadedWorkbook, uploaded_parts
+from food_bo import WORKBOOK_MIME, UploadedWorkbook, display_note, uploaded_parts
 from storage import StorageError
 from ui_helpers import read_uploaded_csv
 from ui_helpers import (
@@ -30,7 +30,8 @@ from ui_helpers import (
     blank_amounts_message,
     best_formulation_no, bounds_caution, confirm_action, confirmation_open, flash,
     flash_waiting, fmt_setting, go_to_tab, goal_shown, clear_scale_total, entry_label,
-    join_unit, label_with_unit, number_list, open_rows, park_clear, preserve_tab_forms,
+    join_unit, label_with_unit, number_format, number_list, open_rows, park_clear,
+    preserve_tab_forms,
     readiness, saved_ok, scale_error, table_height, typed_batch_size,
     unit_after_number,
 )
@@ -38,7 +39,7 @@ from food_bo import COLD_START_RUNS
 import bo_views
 import insights
 import ui_insights
-from ui_helpers import REVIEW_DUE_KEY, ask_tab, review_due
+from ui_helpers import REVIEW_DUE_KEY, ask_tab, busy_marker, review_due
 # Ftue fix C: the Add fold's place and the Repeat link's request; v3: the
 from ui_helpers import ADD_OWN_KEY, ADD_OWN_PLACE
 
@@ -305,7 +306,8 @@ def ask_alone(opt, **kwargs):
 
 
 def _generate(opt, n, batch_no=None, discarded=None):
-    with st.spinner(wording.GENERATING_SPINNER):
+    # busy_marker: the desktop shells ignore a switch of language meanwhile.
+    with busy_marker(), st.spinner(wording.GENERATING_SPINNER):
         try:
             # A regenerated batch keeps its number and says which numbers
             # retired, and ask() is told both before it opens the batch: a
@@ -834,7 +836,7 @@ def _number(opt, var, value):
     """An amount to two decimals; a setting as its dial reads (fmt_setting)."""
     if var.get('category') == 'process':
         return fmt_setting(value)
-    return f"{float(value):.2f}"
+    return wording.num(float(value), 2)
 
 
 def _as_float(value):
@@ -884,14 +886,14 @@ def round_compare(opt, scale_to=None):
             # 100 g project reads "set to 250.00 g" over its 250.00s.
             k = opt.amount_scale(scale_to)
             total_label = wording.total_row(
-                None if limit[0] is None else f"{float(limit[0]) * k:.2f}",
-                None if limit[1] is None else f"{float(limit[1]) * k:.2f}", one)
+                None if limit[0] is None else wording.num(float(limit[0]) * k, 2),
+                None if limit[1] is None else wording.num(float(limit[1]) * k, 2), one)
         else:
             total_label = wording.total_row(unit=one or "")
 
     def total_cell(recipe):
         value = opt._total_cell(recipe)
-        return CompareCell(f"{value:.2f}" if isinstance(value, (int, float)) else str(value))
+        return CompareCell(wording.num(value, 2) if isinstance(value, (int, float)) else str(value))
 
     ref = ref_total = None
     if best is not None:
@@ -899,7 +901,7 @@ def round_compare(opt, scale_to=None):
         ref = opt.scaled_recipe(made, scale_to) if scale_to is not None else made
         ref_total = insights.start_recipe(opt, best)
         score = float(opt.Y_history[best])
-        columns.append(wording.best_column(int(opt.formulation_ids[best]), f"{score:.1f}"))
+        columns.append(wording.best_column(int(opt.formulation_ids[best]), wording.num(score, 1)))
         col = []
         for v in variables:
             x = _as_float(ref.get(v['name']))
@@ -1127,7 +1129,7 @@ def _batch_table(opt, scale_to, tab_open=False, table=None):
         editable_numbers = {row["formulation"] for row in open_rows(opt)}
         # v3: amounts only; the role words are not on this screen.
         frame = frame.drop(columns=[opt.compared_with_column()], errors="ignore")
-        frame = frame[frame["Formulation"].isin(editable_numbers)].reset_index(drop=True)
+        frame = frame[frame[wording.FORMULATION_CAP].isin(editable_numbers)].reset_index(drop=True)
         independent = {opt._amount_column(v['name'], mark=True): v['name']
                        for v in opt.variables if not opt.has_formula(v)}
         columns = {c: st.column_config.NumberColumn(c, help=wording.EDITABLE_AMOUNT_HELP)
@@ -1141,13 +1143,13 @@ def _batch_table(opt, scale_to, tab_open=False, table=None):
                                disabled=[c for c in frame if c not in independent],
                                key=edit_key + "_grid", width="stretch", placeholder="")
         save, cancel = st.columns(2)
-        if save.button("Save changes", key=edit_key + "_save", type="primary"):
+        if save.button(wording.SAVE_CHANGES_BUTTON, key=edit_key + "_save", type="primary"):
             changes = {}
             for i, row in edited.iterrows():
                 values = {name: row[col] for col, name in independent.items()
                           if col in frame and row[col] != frame.loc[i, col]}
                 if values:
-                    changes[int(row["Formulation"])] = values
+                    changes[int(row[wording.FORMULATION_CAP])] = values
             try:
                 opt.edit_pending_formulations(changes)
             except (ValueError, OSError, StorageError) as exc:
@@ -1159,7 +1161,7 @@ def _batch_table(opt, scale_to, tab_open=False, table=None):
                     flash("success", wording.FORMULATIONS_SAVED_NEW_WORKBOOK)
                     preserve_tab_forms()
                     st.rerun()
-        if cancel.button("Cancel", key=edit_key + "_cancel"):
+        if cancel.button(wording.CANCEL, key=edit_key + "_cancel"):
             st.session_state[edit_key] = False
             st.session_state.pop(edit_key + "_grid", None)
             preserve_tab_forms()
@@ -1186,7 +1188,7 @@ def own_round_caption(rows):
     its own (the default note the app types does not count); else the
     entered line that points at the notes."""
     notes = {str(r.get('note') or "").strip() for r in rows}
-    if notes - {"", wording.OWN_FORMULATION_NOTE}:
+    if notes - {"", *wording.accepted("OWN_FORMULATION_NOTE")}:
         return wording.ENTERED_ROUND_CAPTION
     return wording.ONLY_OWN_FORMULATIONS_CAPTION
 
@@ -1343,12 +1345,12 @@ def _recorded_row(opt, number, ordered):
     index = opt.index_of_formulation(number)
     skipped = next((r for r in opt.skipped if r['formulation'] == number), None)
     if skipped is not None:
-        st.caption(skipped.get('note') or wording.NOT_SCORED)
+        st.caption(display_note(skipped.get('note')) or wording.NOT_SCORED)
         return
     results = opt.results_history[index] if index is not None else {}
     line = " · ".join(
         join_unit(f"{label_with_unit(o['name'], o.get('unit'))} "
-                  f"{float(results[o['name']]):g}",
+                  f"{wording.num(float(results[o['name']]))}",
                   unit_after_number(o.get('unit')))
         for o in ordered if o['name'] in results
     )
@@ -1359,7 +1361,7 @@ def _recorded_row(opt, number, ordered):
         # Named, not "partial": the row has room to say which measurement
         # nobody took, and the reader would otherwise have to go and look.
         line = wording.recorded_line_partial(line, number_list(unmeasured))
-    note = (opt.notes_history[index] if index is not None
+    note = display_note(opt.notes_history[index] if index is not None
             and index < len(opt.notes_history) else "")
     if note:
         line = wording.recorded_line_note(line, note)
@@ -1383,7 +1385,7 @@ def _record_results(opt):
             for obj in ordered:
                 st.session_state[_result_key(number, obj['name'])] = (
                     draft.get('results', {}).get(obj['name']))
-            st.session_state[f'f{number}_note'] = draft.get('note', row.get('note') or '')
+            st.session_state[f'f{number}_note'] = display_note(draft.get('note', row.get('note') or ''))
             st.session_state[f'f{number}_leave_out'] = draft.get('not_scored', False)
         st.session_state['_result_draft_seed'] = seed
     else:
@@ -1401,7 +1403,7 @@ def _record_results(opt):
                 if key not in st.session_state:
                     st.session_state[key] = draft.get('results', {}).get(obj['name'])
             if f'f{number}_note' not in st.session_state:
-                st.session_state[f'f{number}_note'] = draft.get('note', row.get('note') or '')
+                st.session_state[f'f{number}_note'] = display_note(draft.get('note', row.get('note') or ''))
             if f'f{number}_leave_out' not in st.session_state:
                 st.session_state[f'f{number}_leave_out'] = draft.get('not_scored', False)
     st.caption(wording.RECORD_RESULTS_LINE, help=wording.RECORD_RESULTS_HELP)
@@ -1435,7 +1437,7 @@ def _record_results(opt):
                 value = st.number_input(
                     f"{entry_label(obj['name'], obj.get('unit'))} · "
                     f"{goal_shown(obj)}",
-                    placeholder=f"{obj['min_val']:g}–{obj['max_val']:g}",
+                    placeholder=f"{wording.num(obj['min_val'])}–{wording.num(obj['max_val'])}",
                     key=_result_key(number, obj['name']), disabled=skip,
                 )
                 typed += value is not None
@@ -1450,14 +1452,14 @@ def _record_results(opt):
             st.caption(problem)
         if row.get('note'):
             # A repeat of the best formulation arrives already saying so.
-            st.session_state.setdefault(f"f{number}_note", row['note'])
+            st.session_state.setdefault(f"f{number}_note", display_note(row['note']))
         # Note and Not scored behind one "More" per formulation (spec
         # 2026-09-30 §3, audit V11): the boxes the user came to fill come
         # first. The label says what is set inside, and the fold opens when
         # Not scored is ticked or a note was typed here (review M11).
         note = str(st.session_state.get(f"f{number}_note") or "").strip()
         with st.expander(wording.more_label(skip, bool(note)),
-                         expanded=skip or note not in ("", str(row.get('note') or "").strip())):
+                         expanded=skip or note not in ("", display_note(str(row.get('note') or "").strip()))):
             # Never disabled: why a formulation was not scored is the only
             # record of what went wrong, and a Note that greys out on the
             # tick can only be typed by someone who knew to type it first.
@@ -1481,7 +1483,7 @@ def _record_results(opt):
                   for o in ordered}
         values = {name: value for name, value in values.items() if value is not None}
         note = st.session_state.get(f'f{number}_note') or ''
-        if values or note != (row.get('note') or '') or number in left_out:
+        if values or note != display_note(row.get('note') or '') or number in left_out:
             drafts[number] = dict(results=values, note=note, not_scored=number in left_out)
     opt.save_result_drafts(drafts)
     if drafts and saved_ok(opt):
@@ -1600,6 +1602,28 @@ def _read_results_file(opt, uploaded):
     return UploadedWorkbook(read_uploaded_csv(uploaded), {}, {})
 
 
+def _upload_preview_rows(opt, parsed, left_out):
+    """The preview's rows, in formulation order: a measurement's column,
+    then Not scored and Note — headed as every table of this project heads
+    them (FoodOptimizer._sheet_column_word), so a unitless measurement named
+    "Nota" keeps its own column."""
+    ordered = opt.measurements_by_importance()
+    not_scored = opt._sheet_column_word("NOT_SCORED")
+    note_column = opt._sheet_column_word("NOTE")
+    rows = [{wording.FORMULATION_CAP: int(no),
+             **{label_with_unit(o['name'], o.get('unit')):
+                results.get(o['name']) for o in ordered},
+             not_scored: "", note_column: display_note(note) or ""}
+            for no, results, note in parsed]
+    rows += [{wording.FORMULATION_CAP: int(no),
+              **{label_with_unit(o['name'], o.get('unit')): None
+                 for o in ordered},
+              not_scored: wording.TICKED_BOX, note_column: display_note(note) or ""}
+             for no, note in left_out]
+    rows.sort(key=lambda r: r[wording.FORMULATION_CAP])
+    return rows
+
+
 def _upload_preview(opt, parsed, left_out, weighed=None, lots=None):
     """The numbers the file was read as, before anything is saved.
 
@@ -1608,20 +1632,9 @@ def _upload_preview(opt, parsed, left_out, weighed=None, lots=None):
     anybody seeing the number. One row per formulation, in the columns the
     grid above uses.
     """
-    ordered = opt.measurements_by_importance()
-    rows = [{wording.FORMULATION_CAP: int(no),
-             **{label_with_unit(o['name'], o.get('unit')):
-                results.get(o['name']) for o in ordered},
-             wording.NOT_SCORED: "", wording.NOTE: note or ""}
-            for no, results, note in parsed]
-    rows += [{wording.FORMULATION_CAP: int(no),
-              **{label_with_unit(o['name'], o.get('unit')): None
-                 for o in ordered},
-              wording.NOT_SCORED: wording.TICKED_BOX, wording.NOTE: note or ""}
-             for no, note in left_out]
+    rows = _upload_preview_rows(opt, parsed, left_out)
     if not rows:
         return
-    rows.sort(key=lambda r: r[wording.FORMULATION_CAP])
     frame = pd.DataFrame(rows)
     st.caption(wording.UPLOAD_PREVIEW_CAPTION)
     st.dataframe(frame.style.format(
@@ -1669,7 +1682,7 @@ def _upload_preview(opt, parsed, left_out, weighed=None, lots=None):
                         c: f'{c} ({unit})' for c in
                         (wording.AMOUNT_COLUMN, wording.ACTUAL_COLUMN)})
                 st.dataframe(frame, hide_index=True, key='upload_amounts_preview',
-                    column_config={c: st.column_config.NumberColumn(c, format='%.2f')
+                    column_config={c: st.column_config.NumberColumn(c, format=number_format('%.2f'))
                         for c in frame.columns if c not in
                         (wording.FORMULATION_CAP, wording.NAME_LABEL, wording.UNIT_LABEL)}, placeholder="")
     if lots:
@@ -1686,7 +1699,7 @@ def _blank_or_number(value):
     """
     if value is None or pd.isna(value):
         return ""
-    return f"{float(value):g}"
+    return wording.num(float(value))
 
 
 _SHEETS_DOWNLOADED = "_sheets_downloaded"

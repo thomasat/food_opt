@@ -1,11 +1,14 @@
 {
-  "_comment": "Every string the desktop shells and the launcher show, per OS. text.mac is the Mac text and text.windows is written only where it differs (absent: the Mac text; null: not shown on Windows); mac names the Swift or launcher.sh literal the Mac text mirrors (tests/test_messages.py checks it); shared says who shows it: pages (desktop/shared/pages), shell (the native window), launcher:<NAME> (desktop/shared/launcher/status_lines.py) or mac-only. Placeholders are {name}. keys lists each menu item's shortcuts per OS; menu_layout is the order the Windows shell builds its menus in.",
+  "_comment": "Every string the desktop shells and the launcher show, per OS. text.mac is the Mac text and text.windows is written only where it differs (absent: the Mac text; null: not shown on Windows); mac names the Swift or launcher.sh literal the Mac text mirrors (tests/test_messages.py checks it); shared says who shows it: pages (desktop/shared/pages), shell (the native window), launcher:<NAME> (desktop/shared/launcher/status_lines.py) or mac-only. text.es holds the Spanish texts by the same rules (mac required; windows absent: the Spanish Mac text; null: not shown on Windows) with the same placeholders. Launcher lines stay English on the wire and are shown as their Spanish text. Placeholders are {name}. keys lists each menu item's shortcuts per OS; menu_layout is the order the Windows shell builds its menus in.",
   "messages": [
     {
       "id": "steps.title.starting",
       "kind": "title",
       "text": {
-        "mac": "Starting Food Optimizer"
+        "mac": "Starting Food Optimizer",
+        "es": {
+          "mac": "Iniciando Food Optimizer"
+        }
       },
       "mac": "FoodOptimizerApp.swift:stepsPageTitle",
       "shared": "pages"
@@ -15,7 +18,11 @@
       "kind": "title",
       "text": {
         "mac": "Updating Food Optimizer",
-        "windows": null
+        "windows": null,
+        "es": {
+          "mac": "Actualizando Food Optimizer",
+          "windows": null
+        }
       },
       "mac": "FoodOptimizerApp.swift:stepsPageTitle",
       "shared": "pages"
@@ -24,7 +31,10 @@
       "id": "steps.title.setting_up",
       "kind": "title",
       "text": {
-        "mac": "Setting up Food Optimizer"
+        "mac": "Setting up Food Optimizer",
+        "es": {
+          "mac": "Preparando Food Optimizer"
+        }
       },
       "mac": "FoodOptimizerApp.swift:stepsPageTitle",
       "shared": "pages"
@@ -34,7 +44,11 @@
       "kind": "label",
       "text": {
         "mac": "Downloading the app's components",
-        "windows": null
+        "windows": null,
+        "es": {
+          "mac": "Descargando los componentes",
+          "windows": null
+        }
       },
       "mac": "FoodOptimizerApp.swift:downloadStepLabel",
       "shared": "pages"
@@ -43,7 +57,10 @@
       "id": "steps.load",
       "kind": "label",
       "text": {
-        "mac": "Loading the app's components"
+        "mac": "Loading the app's components",
+        "es": {
+          "mac": "Cargando los componentes"
+        }
       },
       "mac": "FoodOptimizerApp.swift:let loadStepLabel",
       "shared": "pages"
@@ -52,7 +69,10 @@
       "id": "steps.open",
       "kind": "label",
       "text": {
-        "mac": "Opening your projects"
+        "mac": "Opening your projects",
+        "es": {
+          "mac": "Abriendo tus proyectos"
+        }
       },
       "mac": "FoodOptimizerApp.swift:openStepLabel",
       "shared": "pages"
@@ -61,7 +81,10 @@
       "id": "steps.note.usual",
       "kind": "line",
       "text": {
-        "mac": "Preparing the app. Please keep this window open."
+        "mac": "Preparing the app. Please keep this window open.",
+        "es": {
+          "mac": "Preparando la app. No cierres esta ventana."
+        }
       },
       "mac": "FoodOptimizerApp.swift:usualWaitLine",
       "shared": "pages"
@@ -70,7 +93,10 @@
       "id": "steps.note.still_loading",
       "kind": "line",
       "text": {
-        "mac": "Still loading. Please keep this window open."
+        "mac": "Still loading. Please keep this window open.",
+        "es": {
+          "mac": "Sigue cargando. No cierres esta ventana."
+        }
       },
       "mac": "FoodOptimizerApp.swift:stillLoadingLine",
       "shared": "pages"
@@ -80,7 +106,11 @@
       "kind": "line",
       "text": {
         "mac": null,
-        "windows": "First opening takes longer. Keep this window open."
+        "windows": "First opening takes longer. Keep this window open.",
+        "es": {
+          "mac": null,
+          "windows": "La primera vez tarda más. No cierres esta ventana."
+        }
       },
       "mac": null,
       "shared": "pages"
@@ -90,7 +120,11 @@
       "kind": "body",
       "text": {
         "mac": "The first time it opens, Food Optimizer downloads about 1 GB. Setup time depends on your connection and computer. Leave this window open.",
-        "windows": null
+        "windows": null,
+        "es": {
+          "mac": "La primera vez que se abre, Food Optimizer descarga aproximadamente 1 GB. El tiempo de instalación depende de tu conexión y de tu ordenador. Deja esta ventana abierta.",
+          "windows": null
+        }
       },
       "mac": "FoodOptimizerApp.swift:setupBody",
       "shared": "pages"
@@ -100,7 +134,11 @@
       "kind": "body",
       "text": {
         "mac": "Food Optimizer is downloading an update. Setup time depends on your connection and computer. Leave this window open.",
-        "windows": null
+        "windows": null,
+        "es": {
+          "mac": "Food Optimizer está descargando una actualización. El tiempo de instalación depende de tu conexión y de tu ordenador. Deja esta ventana abierta.",
+          "windows": null
+        }
       },
       "mac": "FoodOptimizerApp.swift:setupBody",
       "shared": "pages"
@@ -109,7 +147,10 @@
       "id": "steps.next_up",
       "kind": "line",
       "text": {
-        "mac": "Define your ingredients, process settings, and measurements. Then generate your first set of formulations."
+        "mac": "Define your ingredients, process settings, and measurements. Then generate your first set of formulations.",
+        "es": {
+          "mac": "Define tus ingredientes, parámetros de proceso y mediciones. Después, genera tu primer conjunto de formulaciones."
+        }
       },
       "mac": "FoodOptimizerApp.swift:nextUpLine",
       "shared": "pages"
@@ -118,7 +159,10 @@
       "id": "steps.elapsed",
       "kind": "line",
       "text": {
-        "mac": "{seconds} s"
+        "mac": "{seconds} s",
+        "es": {
+          "mac": "{seconds} s"
+        }
       },
       "mac": "FoodOptimizerApp.swift:func showStepsPage",
       "shared": "pages"
@@ -127,16 +171,22 @@
       "id": "footer.name",
       "kind": "label",
       "text": {
-        "mac": "Food Optimizer"
+        "mac": "Food Optimizer",
+        "es": {
+          "mac": "Food Optimizer"
+        }
       },
-      "mac": "FoodOptimizerApp.swift:func showStepsPage",
+      "mac": "FoodOptimizerApp.swift:var footerText",
       "shared": "pages"
     },
     {
       "id": "error.could_not_start.title",
       "kind": "title",
       "text": {
-        "mac": "The app could not start"
+        "mac": "The app could not start",
+        "es": {
+          "mac": "La app no se ha podido iniciar"
+        }
       },
       "mac": "FoodOptimizerApp.swift:showCouldNotStartStatus",
       "shared": "pages"
@@ -145,7 +195,10 @@
       "id": "error.could_not_start.body",
       "kind": "body",
       "text": {
-        "mac": "Click Try again. If the problem persists, email sohum.patnaik@fsi.org and attach the file from Help › Show Log File."
+        "mac": "Click Try again. If the problem persists, email sohum.patnaik@fsi.org and attach the file from Help › Show Log File.",
+        "es": {
+          "mac": "Haz clic en Reintentar. Si el problema continúa, escribe a sohum.patnaik@fsi.org y adjunta el archivo que abre Ayuda › Mostrar el archivo de registro."
+        }
       },
       "mac": "FoodOptimizerApp.swift:showCouldNotStartStatus",
       "shared": "pages"
@@ -154,7 +207,10 @@
       "id": "error.could_not_start.another_copy",
       "kind": "body",
       "text": {
-        "mac": "Another copy of the app seemed to be starting, but it never finished."
+        "mac": "Another copy of the app seemed to be starting, but it never finished.",
+        "es": {
+          "mac": "Parecía que otra copia de la app se estaba iniciando, pero no llegó a terminar."
+        }
       },
       "mac": "FoodOptimizerApp.swift:func poll",
       "shared": "pages"
@@ -163,7 +219,10 @@
       "id": "error.missing_part.title",
       "kind": "title",
       "text": {
-        "mac": "The app could not start"
+        "mac": "The app could not start",
+        "es": {
+          "mac": "La app no se ha podido iniciar"
+        }
       },
       "mac": "FoodOptimizerApp.swift:func startLauncher",
       "shared": "pages"
@@ -173,7 +232,11 @@
       "kind": "body",
       "text": {
         "mac": "Part of the app is missing. Download Food Optimizer again and replace this copy.",
-        "windows": "Part of the app is missing. Reinstall Food Optimizer."
+        "windows": "Part of the app is missing. Reinstall Food Optimizer.",
+        "es": {
+          "mac": "Falta una parte de la app. Vuelve a descargar Food Optimizer y sustituye esta copia.",
+          "windows": "Falta una parte de la app. Vuelve a instalar Food Optimizer."
+        }
       },
       "mac": "FoodOptimizerApp.swift:func startLauncher",
       "shared": "pages"
@@ -183,7 +246,11 @@
       "kind": "title",
       "text": {
         "mac": "This Mac is not supported",
-        "windows": "This PC is not supported"
+        "windows": "This PC is not supported",
+        "es": {
+          "mac": "Este Mac no es compatible",
+          "windows": "Este PC no es compatible"
+        }
       },
       "mac": "FoodOptimizerApp.swift:func launcherEnded",
       "shared": "pages"
@@ -193,7 +260,11 @@
       "kind": "body",
       "text": {
         "mac": "Food Optimizer needs a Mac with an Apple chip and macOS 13 or later.",
-        "windows": "Needs 64-bit Windows 10 (22H2) or Windows 11."
+        "windows": "Needs 64-bit Windows 10 (22H2) or Windows 11.",
+        "es": {
+          "mac": "Food Optimizer necesita un Mac con chip de Apple y macOS 13 o posterior.",
+          "windows": "Necesita Windows 10 (22H2) de 64 bits o Windows 11."
+        }
       },
       "mac": "FoodOptimizerApp.swift:func launcherEnded",
       "shared": "pages"
@@ -203,7 +274,11 @@
       "kind": "title",
       "text": {
         "mac": "Setup needs the internet, just this once",
-        "windows": null
+        "windows": null,
+        "es": {
+          "mac": "La instalación necesita internet, solo esta vez",
+          "windows": null
+        }
       },
       "mac": "FoodOptimizerApp.swift:func launcherEnded",
       "shared": "pages"
@@ -213,7 +288,11 @@
       "kind": "body",
       "text": {
         "mac": "The first launch downloads about 1 GB. Connect to the internet, then click Try again.",
-        "windows": null
+        "windows": null,
+        "es": {
+          "mac": "La primera vez se descarga aproximadamente 1 GB. Conéctate a internet y haz clic en Reintentar.",
+          "windows": null
+        }
       },
       "mac": "FoodOptimizerApp.swift:func launcherEnded",
       "shared": "pages"
@@ -223,7 +302,11 @@
       "kind": "title",
       "text": {
         "mac": "Not enough free space to set up",
-        "windows": null
+        "windows": null,
+        "es": {
+          "mac": "No hay espacio suficiente para la instalación",
+          "windows": null
+        }
       },
       "mac": "FoodOptimizerApp.swift:func launcherEnded",
       "shared": "pages"
@@ -233,7 +316,11 @@
       "kind": "body",
       "text": {
         "mac": "Setup needs about 6 GB free on this Mac. Free up space, then click Try again.",
-        "windows": null
+        "windows": null,
+        "es": {
+          "mac": "La instalación necesita unos 6 GB libres en este Mac. Libera espacio y haz clic en Reintentar.",
+          "windows": null
+        }
       },
       "mac": "FoodOptimizerApp.swift:func launcherEnded",
       "shared": "pages"
@@ -242,7 +329,10 @@
       "id": "error.stopped.title",
       "kind": "title",
       "text": {
-        "mac": "Food Optimizer stopped unexpectedly"
+        "mac": "Food Optimizer stopped unexpectedly",
+        "es": {
+          "mac": "Food Optimizer se ha detenido de forma inesperada"
+        }
       },
       "mac": "FoodOptimizerApp.swift:func startHealthWatch",
       "shared": "pages"
@@ -251,7 +341,10 @@
       "id": "error.stopped.body",
       "kind": "body",
       "text": {
-        "mac": "Your projects are saved. Click Try again."
+        "mac": "Your projects are saved. Click Try again.",
+        "es": {
+          "mac": "Tus proyectos están guardados. Haz clic en Reintentar."
+        }
       },
       "mac": "FoodOptimizerApp.swift:func startHealthWatch",
       "shared": "pages"
@@ -260,7 +353,10 @@
       "id": "stalled.title",
       "kind": "title",
       "text": {
-        "mac": "Still setting up"
+        "mac": "Still setting up",
+        "es": {
+          "mac": "La instalación continúa"
+        }
       },
       "mac": "FoodOptimizerApp.swift:func poll",
       "shared": "pages"
@@ -270,7 +366,11 @@
       "kind": "body",
       "text": {
         "mac": "The downloads are taking a while — slow connections can take longer than usual. Leave this window open; the app will appear as soon as it's ready.",
-        "windows": "Still loading. Please keep this window open."
+        "windows": "Still loading. Please keep this window open.",
+        "es": {
+          "mac": "Las descargas están tardando un poco: con una conexión lenta pueden tardar más de lo habitual. Deja esta ventana abierta; la app aparecerá en cuanto esté lista.",
+          "windows": "Sigue cargando. No cierres esta ventana."
+        }
       },
       "mac": "FoodOptimizerApp.swift:func poll",
       "shared": "pages"
@@ -279,7 +379,10 @@
       "id": "stalled.step_fallback",
       "kind": "line",
       "text": {
-        "mac": "Still working"
+        "mac": "Still working",
+        "es": {
+          "mac": "Todavía en curso"
+        }
       },
       "mac": "FoodOptimizerApp.swift:func poll",
       "shared": "pages"
@@ -288,7 +391,10 @@
       "id": "button.try_again",
       "kind": "button",
       "text": {
-        "mac": "Try again"
+        "mac": "Try again",
+        "es": {
+          "mac": "Reintentar"
+        }
       },
       "mac": "FoodOptimizerApp.swift:func showStatus",
       "shared": "pages"
@@ -297,7 +403,10 @@
       "id": "launcher.status.load",
       "kind": "line",
       "text": {
-        "mac": "Loading the app's components"
+        "mac": "Loading the app's components",
+        "es": {
+          "mac": "Cargando los componentes"
+        }
       },
       "mac": "launcher.sh:WARM_MSG",
       "shared": "launcher:LOAD_LINE"
@@ -306,7 +415,10 @@
       "id": "launcher.status.starting",
       "kind": "line",
       "text": {
-        "mac": "Starting the app"
+        "mac": "Starting the app",
+        "es": {
+          "mac": "Iniciando la aplicación"
+        }
       },
       "mac": "launcher.sh:status",
       "shared": "launcher:STARTING_LINE"
@@ -316,7 +428,11 @@
       "kind": "line",
       "text": {
         "mac": "Downloading Python (step 1 of 3)",
-        "windows": null
+        "windows": null,
+        "es": {
+          "mac": "Descargando Python (paso 1 de 3)",
+          "windows": null
+        }
       },
       "mac": "launcher.sh:status",
       "shared": "mac-only"
@@ -326,7 +442,11 @@
       "kind": "line",
       "text": {
         "mac": "Updating components",
-        "windows": null
+        "windows": null,
+        "es": {
+          "mac": "Actualizando componentes",
+          "windows": null
+        }
       },
       "mac": "launcher.sh:status",
       "shared": "mac-only"
@@ -336,7 +456,11 @@
       "kind": "line",
       "text": {
         "mac": "Creating environment ({step})",
-        "windows": null
+        "windows": null,
+        "es": {
+          "mac": "Creando el entorno ({step})",
+          "windows": null
+        }
       },
       "mac": "launcher.sh:status",
       "shared": "mac-only"
@@ -346,7 +470,11 @@
       "kind": "line",
       "text": {
         "mac": "Installing components ({step}): {mb} MB of about {total} MB",
-        "windows": null
+        "windows": null,
+        "es": {
+          "mac": "Instalando componentes ({step}): {mb} MB de unos {total} MB",
+          "windows": null
+        }
       },
       "mac": "launcher.sh:MSG",
       "shared": "mac-only"
@@ -356,16 +484,37 @@
       "kind": "line",
       "text": {
         "mac": "Finishing setup ({step})",
-        "windows": null
+        "windows": null,
+        "es": {
+          "mac": "Terminando la instalación ({step})",
+          "windows": null
+        }
       },
       "mac": "launcher.sh:status",
+      "shared": "mac-only"
+    },
+    {
+      "id": "launcher.status.step",
+      "kind": "line",
+      "text": {
+        "mac": "step {n} of {total}",
+        "windows": null,
+        "es": {
+          "mac": "paso {n} de {total}",
+          "windows": null
+        }
+      },
+      "mac": "launcher.sh:STEP_ENV",
       "shared": "mac-only"
     },
     {
       "id": "window.title",
       "kind": "title",
       "text": {
-        "mac": "Food Optimizer"
+        "mac": "Food Optimizer",
+        "es": {
+          "mac": "Food Optimizer"
+        }
       },
       "mac": "FoodOptimizerApp.swift:applicationDidFinishLaunching",
       "shared": "shell"
@@ -374,9 +523,124 @@
       "id": "dialog.title",
       "kind": "title",
       "text": {
-        "mac": "Food Optimizer"
+        "mac": "Food Optimizer",
+        "es": {
+          "mac": "Food Optimizer"
+        }
       },
       "mac": "FoodOptimizerApp.swift:runJavaScriptAlertPanelWithMessage",
+      "shared": "shell"
+    },
+    {
+      "id": "move.title",
+      "kind": "title",
+      "text": {
+        "mac": "Copy Food Optimizer to your Applications folder?",
+        "windows": null,
+        "es": {
+          "mac": "¿Copiar Food Optimizer a Aplicaciones?",
+          "windows": null
+        }
+      },
+      "mac": "FoodOptimizerApp.swift:func offerMoveToApplications",
+      "shared": "shell"
+    },
+    {
+      "id": "move.body",
+      "kind": "body",
+      "text": {
+        "mac": "The app is running from the downloaded disk image. Copying it to Applications keeps it on your Mac so you can open it anytime.",
+        "windows": null,
+        "es": {
+          "mac": "La app se está ejecutando desde la imagen de disco descargada. Si la copias a Aplicaciones, se quedará en tu Mac y podrás abrirla cuando quieras.",
+          "windows": null
+        }
+      },
+      "mac": "FoodOptimizerApp.swift:func offerMoveToApplications",
+      "shared": "shell"
+    },
+    {
+      "id": "move.copy",
+      "kind": "button",
+      "text": {
+        "mac": "Copy to Applications",
+        "windows": null,
+        "es": {
+          "mac": "Copiar a Aplicaciones",
+          "windows": null
+        }
+      },
+      "mac": "FoodOptimizerApp.swift:func offerMoveToApplications",
+      "shared": "shell"
+    },
+    {
+      "id": "move.not_now",
+      "kind": "button",
+      "text": {
+        "mac": "Not Now",
+        "windows": null,
+        "es": {
+          "mac": "Ahora no",
+          "windows": null
+        }
+      },
+      "mac": "FoodOptimizerApp.swift:func offerMoveToApplications",
+      "shared": "shell"
+    },
+    {
+      "id": "move.failed.title",
+      "kind": "title",
+      "text": {
+        "mac": "The copy did not work",
+        "windows": null,
+        "es": {
+          "mac": "No se ha podido copiar",
+          "windows": null
+        }
+      },
+      "mac": "FoodOptimizerApp.swift:func offerMoveToApplications",
+      "shared": "shell"
+    },
+    {
+      "id": "move.failed.body",
+      "kind": "body",
+      "text": {
+        "mac": "Please drag Food Optimizer onto the Applications folder in the installer window, then open it from Applications.",
+        "windows": null,
+        "es": {
+          "mac": "Arrastra Food Optimizer a la carpeta Aplicaciones en la ventana del instalador y, luego, ábrelo desde Aplicaciones.",
+          "windows": null
+        }
+      },
+      "mac": "FoodOptimizerApp.swift:func offerMoveToApplications",
+      "shared": "shell"
+    },
+    {
+      "id": "alert.ok",
+      "kind": "button",
+      "text": {
+        "mac": "OK",
+        "windows": null,
+        "es": {
+          "mac": "Aceptar",
+          "windows": null
+        }
+      },
+      "mac": "FoodOptimizerApp.swift:runJavaScriptConfirmPanelWithMessage",
+      "shared": "shell"
+    },
+    {
+      "id": "alert.cancel",
+      "kind": "button",
+      "text": {
+        "mac": "Cancel",
+        "windows": null,
+        "es": {
+          "mac": "Cancelar",
+          "windows": null
+        }
+      },
+      "mac": "FoodOptimizerApp.swift:runJavaScriptConfirmPanelWithMessage",
       "shared": "shell"
     },
     {
@@ -384,7 +648,11 @@
       "kind": "line",
       "text": {
         "mac": null,
-        "windows": "Food Optimizer {version}"
+        "windows": "Food Optimizer {version}",
+        "es": {
+          "mac": null,
+          "windows": "Food Optimizer {version}"
+        }
       },
       "mac": null,
       "shared": "shell"
@@ -393,7 +661,10 @@
       "id": "help.get_help.title",
       "kind": "title",
       "text": {
-        "mac": "Food Optimizer support"
+        "mac": "Food Optimizer support",
+        "es": {
+          "mac": "Soporte de Food Optimizer"
+        }
       },
       "mac": "FoodOptimizerApp.swift:func getHelp",
       "shared": "shell"
@@ -402,7 +673,10 @@
       "id": "help.get_help.body",
       "kind": "body",
       "text": {
-        "mac": "Email sohum.patnaik@fsi.org. Describe the problem and what you expected. Attaching the app's log file helps — Help › Show Log File finds it for you."
+        "mac": "Email sohum.patnaik@fsi.org. Describe the problem and what you expected. Attaching the app's log file helps — Help › Show Log File finds it for you.",
+        "es": {
+          "mac": "Escribe a sohum.patnaik@fsi.org. Describe el problema y lo que esperabas. Si adjuntas el archivo de registro, nos ayudas: lo encontrarás en Ayuda › Mostrar el archivo de registro."
+        }
       },
       "mac": "FoodOptimizerApp.swift:func getHelp",
       "shared": "shell"
@@ -411,7 +685,10 @@
       "id": "help.no_log.title",
       "kind": "title",
       "text": {
-        "mac": "There is no log file yet"
+        "mac": "There is no log file yet",
+        "es": {
+          "mac": "Todavía no hay archivo de registro"
+        }
       },
       "mac": "FoodOptimizerApp.swift:func showLogFile",
       "shared": "shell"
@@ -421,7 +698,11 @@
       "kind": "body",
       "text": {
         "mac": "The log is created when the app starts up. Quit and open Food Optimizer again, then try this menu item once more.",
-        "windows": "The log is created when the app starts up. Close and reopen Food Optimizer, then try again."
+        "windows": "The log is created when the app starts up. Close and reopen Food Optimizer, then try again.",
+        "es": {
+          "mac": "El registro se crea cuando se inicia la app. Sal de Food Optimizer, vuelve a abrirlo y prueba otra vez esta opción del menú.",
+          "windows": "El registro se crea cuando se inicia la app. Cierra y vuelve a abrir Food Optimizer. Luego, vuelve a intentarlo."
+        }
       },
       "mac": "FoodOptimizerApp.swift:func showLogFile",
       "shared": "shell"
@@ -430,7 +711,10 @@
       "id": "download.failed.title",
       "kind": "title",
       "text": {
-        "mac": "The file could not be saved"
+        "mac": "The file could not be saved",
+        "es": {
+          "mac": "No se ha podido guardar el archivo"
+        }
       },
       "mac": "FoodOptimizerApp.swift:didFailWithError",
       "shared": "shell"
@@ -439,7 +723,10 @@
       "id": "download.failed.body",
       "kind": "body",
       "text": {
-        "mac": "Try again and pick another folder, such as your FoodOptimizer folder."
+        "mac": "Try again and pick another folder, such as your FoodOptimizer folder.",
+        "es": {
+          "mac": "Vuelve a intentarlo y elige otra carpeta, como tu carpeta FoodOptimizer."
+        }
       },
       "mac": "FoodOptimizerApp.swift:didFailWithError",
       "shared": "shell"
@@ -449,7 +736,11 @@
       "kind": "title",
       "text": {
         "mac": null,
-        "windows": "Food Optimizer can't open"
+        "windows": "Food Optimizer can't open",
+        "es": {
+          "mac": null,
+          "windows": "Food Optimizer no se puede abrir"
+        }
       },
       "mac": null,
       "shared": "shell"
@@ -459,7 +750,11 @@
       "kind": "body",
       "text": {
         "mac": null,
-        "windows": "Ask IT to install Microsoft Edge WebView2 Runtime."
+        "windows": "Ask IT to install Microsoft Edge WebView2 Runtime.",
+        "es": {
+          "mac": null,
+          "windows": "Pide al departamento de informática que instale Microsoft Edge WebView2 Runtime."
+        }
       },
       "mac": null,
       "shared": "shell"
@@ -469,7 +764,11 @@
       "kind": "button",
       "text": {
         "mac": null,
-        "windows": "OK"
+        "windows": "OK",
+        "es": {
+          "mac": null,
+          "windows": "Aceptar"
+        }
       },
       "mac": null,
       "shared": "shell"
@@ -479,7 +778,11 @@
       "kind": "button",
       "text": {
         "mac": null,
-        "windows": "Cancel"
+        "windows": "Cancel",
+        "es": {
+          "mac": null,
+          "windows": "Cancelar"
+        }
       },
       "mac": null,
       "shared": "shell"
@@ -489,7 +792,11 @@
       "kind": "body",
       "text": {
         "mac": null,
-        "windows": "Your projects are saved. Open Food Optimizer again."
+        "windows": "Your projects are saved. Open Food Optimizer again.",
+        "es": {
+          "mac": null,
+          "windows": "Tus proyectos están guardados. Vuelve a abrir Food Optimizer."
+        }
       },
       "mac": null,
       "shared": "shell"
@@ -499,7 +806,11 @@
       "kind": "title",
       "text": {
         "mac": null,
-        "windows": "{command} did not work"
+        "windows": "{command} did not work",
+        "es": {
+          "mac": null,
+          "windows": "{command} no ha funcionado"
+        }
       },
       "mac": null,
       "shared": "shell"
@@ -509,7 +820,11 @@
       "kind": "body",
       "text": {
         "mac": null,
-        "windows": "Try again, or email sohum.patnaik@fsi.org."
+        "windows": "Try again, or email sohum.patnaik@fsi.org.",
+        "es": {
+          "mac": null,
+          "windows": "Vuelve a intentarlo o escribe a sohum.patnaik@fsi.org."
+        }
       },
       "mac": null,
       "shared": "shell"
@@ -519,7 +834,11 @@
       "kind": "title",
       "text": {
         "mac": null,
-        "windows": "Start Here is missing"
+        "windows": "Start Here is missing",
+        "es": {
+          "mac": null,
+          "windows": "Falta el archivo Empieza aquí"
+        }
       },
       "mac": null,
       "shared": "shell"
@@ -529,7 +848,11 @@
       "kind": "body",
       "text": {
         "mac": null,
-        "windows": "Reinstall Food Optimizer to get it back."
+        "windows": "Reinstall Food Optimizer to get it back.",
+        "es": {
+          "mac": null,
+          "windows": "Vuelve a instalar Food Optimizer para recuperarlo."
+        }
       },
       "mac": null,
       "shared": "shell"
@@ -540,7 +863,10 @@
       "id": "menu.app.about",
       "kind": "menu",
       "text": {
-        "mac": "About Food Optimizer"
+        "mac": "About Food Optimizer",
+        "es": {
+          "mac": "Acerca de Food Optimizer"
+        }
       },
       "keys": {
         "mac": [],
@@ -554,7 +880,11 @@
       "kind": "menu",
       "text": {
         "mac": "Quit Food Optimizer",
-        "windows": "Exit"
+        "windows": "Exit",
+        "es": {
+          "mac": "Salir de Food Optimizer",
+          "windows": "Salir"
+        }
       },
       "keys": {
         "mac": [
@@ -569,7 +899,10 @@
       "id": "menu.file",
       "kind": "menu",
       "text": {
-        "mac": "File"
+        "mac": "File",
+        "es": {
+          "mac": "Archivo"
+        }
       },
       "keys": {
         "mac": [],
@@ -582,7 +915,10 @@
       "id": "menu.file.open_projects",
       "kind": "menu",
       "text": {
-        "mac": "Open Projects Folder"
+        "mac": "Open Projects Folder",
+        "es": {
+          "mac": "Abrir la carpeta de proyectos"
+        }
       },
       "keys": {
         "mac": [
@@ -600,7 +936,11 @@
       "kind": "menu",
       "text": {
         "mac": "Close Window",
-        "windows": null
+        "windows": null,
+        "es": {
+          "mac": "Cerrar ventana",
+          "windows": null
+        }
       },
       "keys": {
         "mac": [
@@ -616,7 +956,11 @@
       "kind": "menu",
       "text": {
         "mac": "Edit",
-        "windows": null
+        "windows": null,
+        "es": {
+          "mac": "Edición",
+          "windows": null
+        }
       },
       "keys": {
         "mac": [],
@@ -630,7 +974,11 @@
       "kind": "menu",
       "text": {
         "mac": "Undo",
-        "windows": null
+        "windows": null,
+        "es": {
+          "mac": "Deshacer",
+          "windows": null
+        }
       },
       "keys": {
         "mac": [
@@ -646,7 +994,11 @@
       "kind": "menu",
       "text": {
         "mac": "Redo",
-        "windows": null
+        "windows": null,
+        "es": {
+          "mac": "Rehacer",
+          "windows": null
+        }
       },
       "keys": {
         "mac": [
@@ -662,7 +1014,11 @@
       "kind": "menu",
       "text": {
         "mac": "Cut",
-        "windows": null
+        "windows": null,
+        "es": {
+          "mac": "Cortar",
+          "windows": null
+        }
       },
       "keys": {
         "mac": [
@@ -678,7 +1034,11 @@
       "kind": "menu",
       "text": {
         "mac": "Copy",
-        "windows": null
+        "windows": null,
+        "es": {
+          "mac": "Copiar",
+          "windows": null
+        }
       },
       "keys": {
         "mac": [
@@ -694,7 +1054,11 @@
       "kind": "menu",
       "text": {
         "mac": "Paste",
-        "windows": null
+        "windows": null,
+        "es": {
+          "mac": "Pegar",
+          "windows": null
+        }
       },
       "keys": {
         "mac": [
@@ -710,7 +1074,11 @@
       "kind": "menu",
       "text": {
         "mac": "Select All",
-        "windows": null
+        "windows": null,
+        "es": {
+          "mac": "Seleccionar todo",
+          "windows": null
+        }
       },
       "keys": {
         "mac": [
@@ -725,7 +1093,11 @@
       "id": "menu.view",
       "kind": "menu",
       "text": {
-        "mac": "View"
+        "mac": "View",
+        "es": {
+          "mac": "Visualización",
+          "windows": "Ver"
+        }
       },
       "keys": {
         "mac": [],
@@ -738,7 +1110,10 @@
       "id": "menu.view.bigger",
       "kind": "menu",
       "text": {
-        "mac": "Bigger Text"
+        "mac": "Bigger Text",
+        "es": {
+          "mac": "Texto más grande"
+        }
       },
       "keys": {
         "mac": [
@@ -758,7 +1133,10 @@
       "id": "menu.view.smaller",
       "kind": "menu",
       "text": {
-        "mac": "Smaller Text"
+        "mac": "Smaller Text",
+        "es": {
+          "mac": "Texto más pequeño"
+        }
       },
       "keys": {
         "mac": [
@@ -776,7 +1154,10 @@
       "id": "menu.view.actual",
       "kind": "menu",
       "text": {
-        "mac": "Actual Size"
+        "mac": "Actual Size",
+        "es": {
+          "mac": "Tamaño real"
+        }
       },
       "keys": {
         "mac": [
@@ -790,11 +1171,63 @@
       "shared": "shell"
     },
     {
+      "id": "menu.view.language",
+      "kind": "menu",
+      "text": {
+        "mac": "Language / Idioma",
+        "es": {
+          "mac": "Language / Idioma"
+        }
+      },
+      "keys": {
+        "mac": [],
+        "windows": []
+      },
+      "mac": "FoodOptimizerApp.swift:func buildMenus",
+      "shared": "shell"
+    },
+    {
+      "id": "menu.view.language.en",
+      "kind": "menu",
+      "text": {
+        "mac": "English",
+        "es": {
+          "mac": "English"
+        }
+      },
+      "keys": {
+        "mac": [],
+        "windows": []
+      },
+      "mac": "FoodOptimizerApp.swift:func buildMenus",
+      "shared": "shell"
+    },
+    {
+      "id": "menu.view.language.es",
+      "kind": "menu",
+      "text": {
+        "mac": "Español",
+        "es": {
+          "mac": "Español"
+        }
+      },
+      "keys": {
+        "mac": [],
+        "windows": []
+      },
+      "mac": "FoodOptimizerApp.swift:func buildMenus",
+      "shared": "shell"
+    },
+    {
       "id": "menu.window",
       "kind": "menu",
       "text": {
         "mac": "Window",
-        "windows": null
+        "windows": null,
+        "es": {
+          "mac": "Ventana",
+          "windows": null
+        }
       },
       "keys": {
         "mac": [],
@@ -808,7 +1241,11 @@
       "kind": "menu",
       "text": {
         "mac": "Minimize",
-        "windows": null
+        "windows": null,
+        "es": {
+          "mac": "Minimizar",
+          "windows": null
+        }
       },
       "keys": {
         "mac": [
@@ -823,7 +1260,10 @@
       "id": "menu.help",
       "kind": "menu",
       "text": {
-        "mac": "Help"
+        "mac": "Help",
+        "es": {
+          "mac": "Ayuda"
+        }
       },
       "keys": {
         "mac": [],
@@ -837,7 +1277,11 @@
       "kind": "menu",
       "text": {
         "mac": null,
-        "windows": "Start Here"
+        "windows": "Start Here",
+        "es": {
+          "mac": null,
+          "windows": "Empieza aquí"
+        }
       },
       "keys": {
         "mac": [],
@@ -850,7 +1294,10 @@
       "id": "menu.help.get_help",
       "kind": "menu",
       "text": {
-        "mac": "Get Help"
+        "mac": "Get Help",
+        "es": {
+          "mac": "Obtener ayuda"
+        }
       },
       "keys": {
         "mac": [],
@@ -863,7 +1310,10 @@
       "id": "menu.help.show_log",
       "kind": "menu",
       "text": {
-        "mac": "Show Log File"
+        "mac": "Show Log File",
+        "es": {
+          "mac": "Mostrar el archivo de registro"
+        }
       },
       "keys": {
         "mac": [],
@@ -888,7 +1338,9 @@
         "items": [
           "menu.view.bigger",
           "menu.view.smaller",
-          "menu.view.actual"
+          "menu.view.actual",
+          "-",
+          "menu.view.language"
         ]
       },
       {

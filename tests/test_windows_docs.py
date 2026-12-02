@@ -127,9 +127,9 @@ def test_windows_readme_pending_markers():
 
 
 def test_windows_readme_says_the_release_is_unsigned():
-    """0.9.0 ships unsigned (owner, 2026-11-16); signing comes later."""
+    """0.9.0 and 0.10.0 ship unsigned (owner, 2026-11-16); signing comes later."""
     text = WIN_README.read_text(encoding="utf-8")
-    assert "0.9.0 ships unsigned; signing comes in a later release." in text
+    assert "0.10.0 ships unsigned; signing comes in a later release." in text
     assert UNSIGNED_STEP in _windows_half()
     assert "never sent to a recipient" not in text
 

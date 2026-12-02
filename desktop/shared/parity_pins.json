@@ -5,19 +5,19 @@
       "file": "desktop/FoodOptimizerApp.swift",
       "start": "    let setupStepPrefixes = [",
       "end": "    let appVersion = ",
-      "sha256": "5c37791f549b32c44cc133cfb7383b102e2572c214a182e07100dd1e8d37ad82"
+      "sha256": "58cdba9a59a3cc4145159c2737236b8990f6c9420bca66a16be2c540943d834a"
     },
     "mac.swift.page": {
       "file": "desktop/FoodOptimizerApp.swift",
       "start": "    // ---------- status pages ----------",
       "end": "    // ---------- launcher lifecycle ----------",
-      "sha256": "9097b4261fb6f31bdd6d2d0e8bdff22d16bab798f830d716b02e06ca8dfeed23"
+      "sha256": "e46573bfbe9eae8c47551fc1d0bbb77d1d86790e51263dcd766748d6c1ce10e6"
     },
     "mac.swift.page_events": {
       "file": "desktop/FoodOptimizerApp.swift",
       "start": "    func launcherEnded(code: Int32) {",
       "end": "    // Closing the window quits the app; quitting stops the server.",
-      "sha256": "68ecee9fa49bbf55ad55623dcdf52caa352c4a4746d62bab5134f0cb329dd89d"
+      "sha256": "353d912e79d656c9c2774ede51e9dbda6afa54de365a122fe0e45d70fd03c025"
     },
     "mac.launcher.runtime_head": {
       "file": "desktop/launcher.sh",
@@ -39,7 +39,7 @@
         "mac.swift.page",
         "mac.swift.page_events"
       ],
-      "note": "phase 2: shared page ported from the Swift window"
+      "note": "phase 2: shared page ported from the Swift window; Spanish: the window's texts go through t() by messages.json id (the page reads the same ids), and both show launcher lines in the language with the step phrase translated and the grouping comma dropped from numbers"
     },
     "launcher": {
       "sections": [

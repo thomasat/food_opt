@@ -17,4 +17,5 @@ ui_insights.py
 ui_results.py
 ui_setup.py
 wording.py
+wording_es.py
 workbook_flow.py

@@ -21,6 +21,7 @@ public sealed class ShellSettingsTests : IDisposable
             Window = new SavedWindow(@"\\.\DISPLAY1", 320, 90, 1280, 860, true),
             QuickAccessPinned = true,
             QuickAccessChecked = true,
+            Language = "es",
         };
         Assert.True(s.Save(Path));
         var back = ShellSettings.Load(Path);
@@ -30,10 +31,12 @@ public sealed class ShellSettingsTests : IDisposable
         Assert.Equal(s.Window, back.Window);
         Assert.True(back.QuickAccessPinned);
         Assert.True(back.QuickAccessChecked);
+        Assert.Equal("es", back.Language);
         using var doc = JsonDocument.Parse(File.ReadAllBytes(Path));
         Assert.Equal(1, doc.RootElement.GetProperty("version").GetInt32());
         Assert.Equal(@"\\.\DISPLAY1", doc.RootElement.GetProperty("window").GetProperty("monitor").GetString());
         Assert.True(doc.RootElement.GetProperty("window").GetProperty("maximized").GetBoolean());
+        Assert.Equal("es", doc.RootElement.GetProperty("language").GetString());
     }
 
     static void AssertDefaults(ShellSettings s)
@@ -44,6 +47,7 @@ public sealed class ShellSettingsTests : IDisposable
         Assert.Null(s.Window);
         Assert.False(s.QuickAccessPinned);
         Assert.False(s.QuickAccessChecked);
+        Assert.Null(s.Language);
     }
 
     /// <summary>The uninstaller searches settings.json for this exact text
@@ -112,6 +116,32 @@ public sealed class ShellSettingsTests : IDisposable
 
         File.WriteAllText(Path, """{"window":{"monitor":"M","left":1,"top":2,"width":900,"height":600,"maximized":"yes"}}""");
         Assert.Equal(new SavedWindow("M", 1, 2, 900, 600, false), ShellSettings.Load(Path).Window);
+    }
+
+    [Theory]
+    [InlineData("""{"language":"en","zoom":1.2}""", "en")]
+    [InlineData("""{"language":"es","zoom":1.2}""", "es")]
+    [InlineData("""{"language":"fr","zoom":1.2}""", null)]
+    [InlineData("""{"language":"ES","zoom":1.2}""", null)]
+    [InlineData("""{"language":"","zoom":1.2}""", null)]
+    [InlineData("""{"language":7,"zoom":1.2}""", null)]
+    [InlineData("""{"language":null,"zoom":1.2}""", null)]
+    [InlineData("""{"zoom":1.2}""", null)]
+    public void A_bad_language_is_no_choice_and_the_rest_is_kept(string text, string? expected)
+    {
+        File.WriteAllText(Path, text);
+        var s = ShellSettings.Load(Path);
+        Assert.Equal(expected, s.Language);
+        Assert.Equal(1.2, s.Zoom);
+    }
+
+    [Fact]
+    public void No_choice_writes_no_language()
+    {
+        Assert.True(new ShellSettings().Save(Path));
+        Assert.DoesNotContain("language", File.ReadAllText(Path));
+        Assert.True(new ShellSettings { Language = "en" }.Save(Path));
+        Assert.Contains("\"language\": \"en\"", File.ReadAllText(Path));
     }
 
     [Theory]

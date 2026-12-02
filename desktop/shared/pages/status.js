@@ -9,6 +9,22 @@
                              "Updating components", "Installing components",
                              "Finishing setup"];
 
+  // The launcher's lines as it writes them, by message id. They are English
+  // in every language, because they are protocol and log; a line is matched
+  // against these and shown as its message in the page's language
+  // (messages.json launcher.status.*, word for word).
+  var LAUNCHER_LINES = {
+    "launcher.status.load": "Loading the app's components",
+    "launcher.status.starting": "Starting the app",
+    "launcher.status.download_python": "Downloading Python (step 1 of 3)",
+    "launcher.status.updating": "Updating components",
+    "launcher.status.creating_env": "Creating environment ({step})",
+    "launcher.status.installing": "Installing components ({step}): {mb} MB of about {total} MB",
+    "launcher.status.finishing": "Finishing setup ({step})",
+    // Not a line of its own: the {step} value inside the lines above.
+    "launcher.status.step": "step {n} of {total}"
+  };
+
   // The error pages: the message ids each one shows, and whether it offers
   // Try again (FoodOptimizerApp.swift launcherEnded, startLauncher,
   // showCouldNotStartStatus, startHealthWatch).
@@ -62,6 +78,56 @@
   function show(id, on, how) {
     var e = el(id);
     if (e) { e.style.display = on ? (how || "") : "none"; }
+  }
+  // A launcher line in the page's language: the message whose English line
+  // it is, each {name} filled from the line. A line the page does not know,
+  // or one whose message reads the same, is shown as it came.
+  function shownLine(text) {
+    var ids = Object.keys(LAUNCHER_LINES);
+    for (var i = 0; i < ids.length; i++) {
+      if (ids[i] === "launcher.status.step") { continue; }
+      var english = LAUNCHER_LINES[ids[i]], shown = msg(ids[i]);
+      if (!shown || shown === english) { continue; }
+      var values = matchTemplate(english, text);
+      if (!values) { continue; }
+      Object.keys(values).forEach(function (name) {
+        values[name] = shownValue(name, values[name]);
+      });
+      return fill(shown, values);
+    }
+    return text;
+  }
+  // `text` against an English template: the value of each {name}, or null
+  // when the text is not that template filled in.
+  function matchTemplate(english, text) {
+    var names = [];
+    var pattern = english.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+      .replace(/\\\{([a-z_]+)\\\}/g, function (all, name) {
+        names.push(name);
+        return "(.*?)";
+      });
+    var m = new RegExp("^" + pattern + "$").exec(text);
+    if (!m) { return null; }
+    var values = {};
+    for (var k = 0; k < names.length; k++) { values[names[k]] = m[k + 1]; }
+    return values;
+  }
+  function fill(template, values) {
+    Object.keys(values).forEach(function (name) {
+      template = template.split("{" + name + "}").join(values[name]);
+    });
+    return template;
+  }
+  // A value carried from an English line into a translated one: the step
+  // phrase ("step 2 of 3") in the page's language, and a number without its
+  // English grouping comma ("1,750" would read as 1,75).
+  function shownValue(name, value) {
+    if (name === "step") {
+      var step = matchTemplate(LAUNCHER_LINES["launcher.status.step"], value);
+      var phrase = msg("launcher.status.step");
+      return step && phrase ? fill(phrase, step) : value;
+    }
+    return /^\d{1,3}(,\d{3})+$/.test(value) ? value.split(",").join("") : value;
   }
   function footerText() {
     return version ? msg("footer.name") + " " + version : msg("footer.name");
@@ -258,7 +324,8 @@
       percent = line.slice(sep + 1).trim();
     }
     if (!text) { return; }
-    s.lastStepText = text;
+    var shown = shownLine(text);
+    s.lastStepText = shown;
     var pct = null;
     if (/^[+-]?\d+$/.test(percent)) {
       pct = Math.max(0, Math.min(parseInt(percent, 10), 100));
@@ -268,18 +335,18 @@
     var isSetup = SETUP_STEP_PREFIXES.some(function (p) { return text.indexOf(p) === 0; });
     if (pct !== null || isSetup) {
       step = DOWNLOAD;
-    } else if (text.indexOf(msg("steps.load")) === 0) {
+    } else if (text.indexOf(LAUNCHER_LINES["launcher.status.load"]) === 0) {
       step = LOAD;
     } else {
       step = OPEN;
     }
     if (s.stalledShowing) {
-      setText("msg-step", text);
+      setText("msg-step", shown);
       var bar = el("msg-bar");
       if (bar && s.lastProgress !== null) { bar.style.width = s.lastProgress + "%"; }
       return;
     }
-    setActiveStep(step, text);
+    setActiveStep(step, shown);
   }
 
   // The server is up; what is left is Streamlit answering: the last step.

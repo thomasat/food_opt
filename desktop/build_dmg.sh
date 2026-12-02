@@ -137,6 +137,8 @@ for f in "${BUNDLE_FILES[@]}"; do
 done
 cp "$DESKTOP_DIR/requirements.lock.txt" "$APP_DIR/Contents/Resources/requirements.lock.txt"
 cp "$DESKTOP_DIR/icon.icns" "$APP_DIR/Contents/Resources/icon.icns"
+# The window's texts in every language: it shows the Spanish from here.
+cp "$DESKTOP_DIR/shared/messages.json" "$APP_DIR/Contents/Resources/messages.json"
 
 cp "$DESKTOP_DIR/Info.plist" "$APP_DIR/Contents/Info.plist"
 plutil -replace CFBundleShortVersionString -string "$VERSION" "$APP_DIR/Contents/Info.plist"

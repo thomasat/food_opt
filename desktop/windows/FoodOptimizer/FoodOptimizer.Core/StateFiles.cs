@@ -19,6 +19,10 @@ public static partial class StateFiles
         StatusTmp = "status.txt.tmp", LauncherLog = "launcher.log", Settings = "settings.json",
         ShellLog = "shell.log", WebViewData = "WebView2";
 
+    /// <summary>Exists while the app generates a round (FOODOPT_BUSY_FILE):
+    /// the language can't be switched meanwhile.</summary>
+    public const string Busy = "generating.busy";
+
     /// <summary>The file's text and mtime, or null when it is missing or
     /// stays locked. Never throws.</summary>
     public static FileRead? ReadShared(string path, int attempts = 3, int delayMs = 20)

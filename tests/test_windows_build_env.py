@@ -68,6 +68,10 @@ def test_assemble_lays_out_the_image(fake_image):
     assert (fake_image / be.SITE / be.PTH_NAME).read_bytes() == be.PTH_TEXT.encode("utf-8")
     assert (fake_image / "Start Here.txt").read_bytes() == (
         REPO / "desktop" / "windows" / "start_here.txt").read_bytes()
+    # Spanish beside it (spec decided 11): the Help menu opens the one for
+    # the app's language, the installer the one for its own.
+    assert (fake_image / "Empieza aqu\u00ed.txt").read_bytes() == (
+        REPO / "desktop" / "windows" / "start_here_es.txt").read_bytes()
     for entry in be.app_files(REPO):
         assert (fake_image / "app" / entry).read_bytes() == (REPO / entry).read_bytes()
 
@@ -348,7 +352,7 @@ def fake_publish(tmp):
 
 
 def test_shell_constants():
-    assert be.RESERVED_TOP == ("python", "app", "shared", "Start Here.txt")
+    assert be.RESERVED_TOP == ("python", "app", "shared", "Start Here.txt", "Empieza aqu\u00ed.txt")
     assert be.SHELL_EXE == "FoodOptimizer.exe"
 
 

@@ -18,12 +18,14 @@ public sealed class LauncherSessionTests : IDisposable
 
     static string System32(string exe) => Path.Combine(Environment.SystemDirectory, exe);
 
+    static readonly Dictionary<string, string> NoEnv = [];
+
     [Fact]
     public async Task Lifeline_holds_the_launcher_until_stdin_closes()
     {
         Assert.SkipUnless(OperatingSystem.IsWindows(), "Windows only");
         var exited = new TaskCompletionSource<int>();
-        using var s = LauncherSession.Start(System32("findstr.exe"), ["x"], _dir, Log, code => exited.TrySetResult(code));
+        using var s = LauncherSession.Start(System32("findstr.exe"), ["x"], NoEnv, _dir, Log, code => exited.TrySetResult(code));
         Assert.True(s.ProcessId > 0);
         Assert.True(DateTime.UtcNow - s.StartedUtc < TimeSpan.FromSeconds(10));
         Assert.False(await s.WaitForExitAsync(TimeSpan.FromMilliseconds(500)));
@@ -40,7 +42,7 @@ public sealed class LauncherSessionTests : IDisposable
     public async Task KillAll_stops_a_process_that_ignores_stdin()
     {
         Assert.SkipUnless(OperatingSystem.IsWindows(), "Windows only");
-        using var s = LauncherSession.Start(System32("PING.EXE"), ["-n", "60", "127.0.0.1"], _dir, Log, _ => { });
+        using var s = LauncherSession.Start(System32("PING.EXE"), ["-n", "60", "127.0.0.1"], NoEnv, _dir, Log, _ => { });
         s.CloseLifeline();
         Assert.False(await s.WaitForExitAsync(TimeSpan.FromMilliseconds(500)));
         s.KillAll();
@@ -58,7 +60,7 @@ public sealed class LauncherSessionTests : IDisposable
         {
             var got = new TaskCompletionSource<int>();
             var calls = 0;
-            using var s = LauncherSession.Start(System32("cmd.exe"), ["/c", "exit 7"], Path.GetTempPath(), Log, c =>
+            using var s = LauncherSession.Start(System32("cmd.exe"), ["/c", "exit 7"], NoEnv, Path.GetTempPath(), Log, c =>
             {
                 Interlocked.Increment(ref calls);
                 got.TrySetResult(c);
@@ -75,7 +77,21 @@ public sealed class LauncherSessionTests : IDisposable
     {
         Assert.SkipUnless(OperatingSystem.IsWindows(), "Windows only");
         var e = Assert.Throws<LauncherStartException>(() =>
-            LauncherSession.Start(Path.Combine(_dir, "python", "python.exe"), ["-I"], _dir, Log, _ => { }));
+            LauncherSession.Start(Path.Combine(_dir, "python", "python.exe"), ["-I"], NoEnv, _dir, Log, _ => { }));
         Assert.False(string.IsNullOrEmpty(e.Message));
+    }
+
+    /// <summary>The launcher gets the shell's environment plus the
+    /// variables it is given (FOODOPT_LANGUAGE and the others).</summary>
+    [Fact]
+    public async Task The_given_variables_reach_the_launcher()
+    {
+        Assert.SkipUnless(OperatingSystem.IsWindows(), "Windows only");
+        var got = new TaskCompletionSource<int>();
+        var env = new Dictionary<string, string> { ["FOODOPT_TEST_EXIT"] = "9" };
+        using var s = LauncherSession.Start(System32("cmd.exe"), ["/c", "exit %FOODOPT_TEST_EXIT%"], env, _dir, Log,
+            c => got.TrySetResult(c));
+        Assert.True(await Task.WhenAny(got.Task, Task.Delay(5000)) == got.Task, "no exit reported");
+        Assert.Equal(9, await got.Task);
     }
 }

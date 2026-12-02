@@ -43,13 +43,13 @@ _NO_BRIDGE = ('try { delete window.chrome; } catch (e) {}'
 def open_page(browser):
     contexts = []
 
-    def _open(os_name="mac", view=None, version="0.9.0", bridge=True):
+    def _open(os_name="mac", view=None, version="0.9.0", bridge=True, lang="en"):
         ctx = browser.new_context()
         contexts.append(ctx)
         page = ctx.new_page()
         page.clock.install(time=0)
         page.clock.pause_at(0)   # time moves only when a test moves it
-        boot = {"messages": texts(os_name), "version": version, "os": os_name}
+        boot = {"messages": texts(os_name, lang), "version": version, "os": os_name}
         if view is not None:
             boot["view"] = view
         script = f"window.FOODOPT_BOOT = {json.dumps(boot)}; window.__posted = [];"

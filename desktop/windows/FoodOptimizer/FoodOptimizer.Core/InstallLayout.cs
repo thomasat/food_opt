@@ -20,6 +20,7 @@ public sealed record UserPaths(string StateDir, string ProjectsDir)
     public string ShellLogPath => Path.Combine(StateDir, StateFiles.ShellLog);
     public string SettingsPath => Path.Combine(StateDir, StateFiles.Settings);
     public string WebViewData => Path.Combine(StateDir, StateFiles.WebViewData);
+    public string BusyFile => Path.Combine(StateDir, StateFiles.Busy);
 }
 
 /// <summary>The install folder: the exe's folder, holding the bundled
@@ -33,7 +34,13 @@ public sealed record InstallLayout(string Root)
     public string LauncherMain => Path.Combine(Root, "shared", "launcher", "__main__.py");
     public string PagesDir => Path.Combine(Root, "shared", "pages");
     public string StatusPage => Path.Combine(PagesDir, "status.html");
-    public string StartHere => Path.Combine(Root, "Start Here.txt");
+    public string StartHere => StartHereFor("en");
+
+    /// <summary>Start Here in one language: the installer puts both files in
+    /// the folder (build_env.START_HERE_FILES); any language but "es" is
+    /// English.</summary>
+    public string StartHereFor(string lang) =>
+        Path.Combine(Root, lang == "es" ? "Empieza aquí.txt" : "Start Here.txt");
 
     /// <summary>Installed for all users: the all-users installer writes the
     /// file "all-users" into its folder (a per-user one never does).</summary>
@@ -64,4 +71,18 @@ public static class LauncherCommand
         "--app", l.App,
         "--stdin-lifeline",
     ];
+
+    /// <summary>The variables the launcher passes on to the app: the
+    /// language, the file that exists while a round generates, and on the
+    /// relaunch after a switch, the tab to reopen.</summary>
+    public static IReadOnlyDictionary<string, string> Environment(string lang, string busyFile, int? openTab)
+    {
+        var env = new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            [Relaunch.LanguageVariable] = lang,
+            [Relaunch.BusyFileVariable] = busyFile,
+        };
+        if (openTab is { } tab) env[Relaunch.OpenTabVariable] = tab.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        return env;
+    }
 }

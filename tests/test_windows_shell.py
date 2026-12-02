@@ -15,6 +15,7 @@ SHELL_CS = sorted(
 # Literals that read like words but are not screen text.
 ALLOWED_CS_LITERALS = {
     "Start Here.txt",  # a file name; phase 5 installs it
+    "Empieza aquí.txt",  # the Spanish Start Here's file name; installed beside it
     "Food Optimizer",  # the install folder's name (setup.iss DefaultDirName; PerUserCopy.FolderName)
 }
 
@@ -127,7 +128,8 @@ def test_new_shell_messages():
     for i, (kind, text) in NEW_SHELL_MESSAGES.items():
         e = by_id[i]
         assert e["kind"] == kind, i
-        assert e["text"] == {"mac": None, "windows": text}, i
+        english = {k: v for k, v in e["text"].items() if k != "es"}
+        assert english == {"mac": None, "windows": text}, i
         assert e["mac"] is None and e["shared"] == "shell", i
 
 
@@ -139,6 +141,8 @@ def test_a_missing_start_here_says_so():
     case = case[:case.index("case MenuIds.GetHelp:")]
     assert 'Text("error.start_here_missing.title"), _messages.Text("error.start_here_missing.body")' in case, case
     assert "missing_part" not in case
+    # Spanish: the Start Here of the app's current language.
+    assert "_layout.StartHereFor(_language)" in case, case
 
 
 def _method(source: str, signature: str) -> str:

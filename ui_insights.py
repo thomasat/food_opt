@@ -17,7 +17,8 @@ import sample_projects
 import wording
 from food_bo import fmt_setting, join_unit
 from ui_helpers import (
-    SCROLL_KEY, TAB_BATCH, confirmation_open, go_to_tab, open_rows, readiness,
+    SCROLL_KEY, TAB_BATCH, confirmation_open, go_to_tab, localize_chart, open_rows,
+    readiness,
 )
 
 # Text drawn on a chart (labels, the band's name): at least 4.5:1 against
@@ -107,7 +108,7 @@ def _vega_spec(chart):
     scale applied: every chart the app draws goes through here and
     show_spec, so none of a project's data can leave the machine through
     its action menu."""
-    chart = _private(readable(chart))
+    chart = _private(readable(localize_chart(chart)))
     try:
         from streamlit.elements.vega_charts import _convert_altair_to_vega_lite_spec
     except Exception:       # a Streamlit without it: Altair's own
@@ -522,7 +523,7 @@ def cost_example(opt, view):
         return None
     cost, obj, v = worst
     return _say(opt, wording.review_cost_example(obj['name'], _measure_text(v),
-                                                 _measure_text(ideal_value(obj)), f"{cost:.1f}"))
+                                                 _measure_text(ideal_value(obj)), wording.num(cost, 1)))
 
 
 def made_once(opt, view=None):
@@ -559,7 +560,7 @@ def scale_span_text(opt):
     if len(spans) != 1:
         return None
     span = spans.pop()
-    return f"{span:g}" if span > 0 else None
+    return wording.num(span) if span > 0 else None
 
 
 def definitions(opt):
@@ -570,7 +571,7 @@ def definitions(opt):
     except Exception:
         tags = set()
     return [_say(opt, line) for line in wording.method_definitions(
-        top=f"{float(opt.utility_ceiling()):g}", span=scale_span_text(opt),
+        top=wording.num(float(opt.utility_ceiling())), span=scale_span_text(opt),
         count=f"{TOP_COUNT}", once=made_once(opt), limits=tuple(tags - {None}))]
 
 
@@ -802,7 +803,7 @@ def improving_chart(opt, height=None, upto=None):
     layers = []
     if show_top:
         tdf = pd.DataFrame([{"y": ceiling, "x": _x_domain(places)[1],
-                             "text": _say(opt, wording.review_top_line(f"{ceiling:g}"))}])
+                             "text": _say(opt, wording.review_top_line(wording.num(ceiling)))}])
         layers.append(alt.Chart(tdf).mark_rule(color=grey, strokeDash=[2, 3], strokeWidth=1,
                                                tooltip=False)
                       .encode(y=alt.Y("y:Q", scale=y_scale, title=y_title)))
@@ -924,7 +925,7 @@ def _axis_label(opt, rows):
     lo, hi = ranges.pop()
     label = (wording.REVIEW_PANEL_MEDIAN if sample_projects.panel_size(opt)
              else wording.REVIEW_MEASURED)
-    return wording.review_targets_axis(label, f"{lo:g}", f"{hi:g}")
+    return wording.review_targets_axis(label, wording.num(lo), wording.num(hi))
 
 
 def _room_scale(room, gap=_STRIP_GAP_PX):
@@ -973,7 +974,7 @@ def targets_chart(opt, view):
         vals = sorted({lo, hi, *_frange(math.ceil(lo / step) * step, hi, step)})
         axis = alt.Axis(values=[(v - lo) / span for v in vals], title=_say(opt, axis_title),
                         labelExpr=" : ".join(f"abs(datum.value - {(v - lo) / span}) < 1e-6 ? "
-                                             f"'{v:g}'" for v in vals) + " : ''",
+                                             f"'{wording.num(v)}'" for v in vals) + " : ''",
                         grid=False, domain=False, tickColor=muted(), labelColor=muted(),
                         titleColor=muted())
     else:
@@ -1045,9 +1046,9 @@ def targets_chart(opt, view):
         if "" in ways:
             entries.append((wording.REVIEW_KEY_ON, blue, "circle"))
         if "above" in ways:
-            entries.append((wording.ABOVE_TARGET, direction_colour("above"), "circle"))
+            entries.append((wording.REVIEW_KEY_ABOVE, direction_colour("above"), "circle"))
         if "below" in ways:
-            entries.append((wording.BELOW_TARGET, direction_colour("below"), "circle"))
+            entries.append((wording.REVIEW_KEY_BELOW, direction_colour("below"), "circle"))
     if any(r["target"] is None for r in rows):
         entries.append((wording.REVIEW_KEY_NO_TARGET, grey, "circle"))
     # S5: three to a row; in one row "Best, no target" was cut to "Best, no t".
@@ -1182,7 +1183,7 @@ def _total_text(opt, lo, hi):
         d += 1
 
     def fmt(v):
-        return f"{v:g}" if float(v).is_integer() else f"{v:.{d}f}"
+        return wording.num(v) if float(v).is_integer() else wording.num(v, d)
     if lo is None or hi is None or abs(hi - lo) <= 1e-9:
         return join_unit(fmt(hi if lo is None else lo), unit)
     return join_unit(f"{fmt(lo)}–{fmt(hi)}", unit)
@@ -1274,7 +1275,7 @@ def amounts_chart(opt, view):
                               tooltip=alt.Tooltip("tip:N", title=top_label)))
     ends = pd.DataFrame([{"name": r["name"], "x": xx,
                           "text": (_limit_amount(opt, r["name"], v) if xx == 1.0
-                                   else _num(v) if not float(v).is_integer() else f"{v:g}")}
+                                   else _num(v) if not float(v).is_integer() else wording.num(v))}
                          for r in rows for xx, v in ((0.0, r["low"]), (1.0, r["high"]))])
     for xx, align in ((0.0, "left"), (1.0, "right")):
         layers.append(alt.Chart(ends[ends["x"] == xx]).mark_text(
@@ -1390,14 +1391,14 @@ def _num(value):
     if a >= 100:
         return f"{value:.0f}"
     if a >= 10:
-        return f"{value:.1f}"
+        return wording.num(value, 1)
     if a == 0:
         return "0"
     decimals = 2 if a >= 1 else min(6, 1 - math.floor(math.log10(a)))
     text = f"{value:.{decimals}f}".rstrip("0").rstrip(".")
     if text.strip("-") in ("0", ""):
-        return "< 0.000001" if value > 0 else "> -0.000001"
-    return text
+        return wording.decimal_mark("< 0.000001" if value > 0 else "> -0.000001")
+    return wording.decimal_mark(text)
 
 
 def progress_frame(opt):
@@ -1821,7 +1822,7 @@ def _replay_bar(opt, rounds, r):
 
 
 def one_decimal(x):
-    return f"{float(x):.1f}"
+    return wording.num(float(x), 1)
 
 
 def round_averages(opt):

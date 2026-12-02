@@ -20,6 +20,7 @@ Resources/food_bo.py
 Resources/icon.icns
 Resources/insights.py
 Resources/launcher.sh
+Resources/messages.json
 Resources/requirements.lock.txt
 Resources/sample_projects.py
 Resources/storage.py
@@ -29,4 +30,5 @@ Resources/ui_insights.py
 Resources/ui_results.py
 Resources/ui_setup.py
 Resources/wording.py
+Resources/wording_es.py
 Resources/workbook_flow.py
