@@ -2,7 +2,7 @@
 
 ## Status
 
-Windows build: 0.9.0 ships unsigned; signing comes in a later release.
+Windows build: 0.10.0 ships unsigned; signing comes in a later release.
 
 The design is `docs/superpowers/specs/2026-10-23-windows-port-design.md`.
 Releasing: "Release (Windows half)" below, inside the combined ritual in
@@ -278,7 +278,7 @@ FoodOptimizer.exe                        the window (.NET, WebView2)
 
 ### Allow-listing
 
-0.9.0 is unsigned: allow it by hash or path, not by publisher. Publisher
+0.10.0 is unsigned: allow it by hash or path, not by publisher. Publisher
 rules become possible once releases are signed. What the files carry:
 
 - No signature: the installer, the uninstaller, `FoodOptimizer.exe` and
@@ -366,7 +366,7 @@ uninstall a Food Optimizer it did not install.
 
 ## Opening an unsigned build
 
-0.9.0 ships unsigned; signing comes in a later release.
+0.10.0 ships unsigned; signing comes in a later release.
 Opening one shows SmartScreen's "Windows protected your PC": click More
 info, then Run anyway; it shows "Unknown publisher" until signing.
 

@@ -128,6 +128,20 @@ MAC_NEEDS = ("Open it, then drag Food Optimizer into Applications. Needs a Mac w
              "M1 chip or newer and macOS 13 or later. The first opening needs internet.")
 
 
+# Under the three warnings (owner, 0.9.0 page; kept for 0.10.0): the
+# screenshot of the three steps, already uploaded to GitHub.
+NOTES_SCREENSHOT = (
+    '<a href="https://github.com/user-attachments/assets/2bd038b1-1154-4105-ae08-293d81a4dc8c">'
+    '<img width="720" alt="Step 1: in Edge\'s download list, the … button and Keep. Step 2: the '
+    'arrow beside Delete and Keep anyway. Step 3: Run anyway on the blue Windows protected your '
+    'PC screen." src="https://github.com/user-attachments/assets/2bd038b1-1154-4105-ae08-293d81a4dc8c" /></a>')
+SCREENSHOT_URL = "https://github.com/user-attachments/assets/2bd038b1-1154-4105-ae08-293d81a4dc8c"
+
+# 0.10.0 (owner, 2026-12-01): what is new is Spanish, plus how to switch.
+NEW_IN_0_10 = ["Food Optimizer is now in Spanish (Spain) as well as English, on Mac and Windows.",
+               'In Spanish, numbers use a decimal comma. "1,5" and "1.5" are both accepted.']
+
+
 def test_mac_requirement_line_is_what_the_mac_app_enforces():
     readme = flowed((REPO / "desktop" / "README.md").read_text(encoding="utf-8"))
     assert "Apple silicon" in readme and "macOS 13" in readme
@@ -157,26 +171,27 @@ def test_notes_warnings_are_the_same_steps_in_markdown():
 
 
 def test_notes_are_the_owners_five_parts():
-    """Two download links, what is new, the update line, the IT lines:
-    nothing else (no sizes, no steps, no checksums, no Assets paragraph)."""
+    """Two download links with the Windows warnings and their screenshot,
+    what is new, the update line, how to switch to Spanish, the IT lines:
+    nothing else (no sizes, no checksums, no Assets paragraph)."""
     text = _visible(NOTES.read_text(encoding="utf-8"))
-    assert re.findall(r"^## (.+)$", text, re.M) == [f"What is new in {VERSION}", "For IT teams"]
+    assert re.findall(r"^## (.+)$", text, re.M) == [f"What is new in {VERSION}",
+                                                    "Switching to Spanish", "For IT teams"]
     head = text[:text.index("## What is new")]
     assert _lines(head) == [f"**[Download for Mac]({_url('dmg')})**", MAC_NEEDS,
                             f"**[Download for Windows]({_url('exe')})**",
-                            WARNINGS_INTRO, *NOTES_WARNINGS]
+                            WARNINGS_INTRO, *NOTES_WARNINGS, NOTES_SCREENSHOT]
     for gone in ("{{", "MB", "Assets", "Checksums", "SHA-256", "Source code", "IT sheet", "SBOM"):
         assert gone not in text, gone
 
 
-def test_notes_say_what_changed_in_four_lines():
+def test_notes_say_what_changed_in_short_lines():
     section = _section(_visible(NOTES.read_text(encoding="utf-8")), "## What is new in")
     bullets = [line[2:] for line in section.splitlines() if line.startswith("- ")]
-    assert len(bullets) == 4, bullets
+    assert 1 <= len(bullets) <= 4, bullets
     for bullet in bullets:
         for sentence in _sentences(bullet):
             assert len(sentence.split()) <= 15, sentence
-    assert any("0.8.0" in b and "differ" in b for b in bullets), bullets
 
 
 def test_notes_have_one_update_line_for_both():
@@ -209,11 +224,25 @@ def test_it_unsigned_line_matches_the_readme():
     assert "allow it by hash or path, not by publisher" in allow
 
 
-def test_notes_last_two_bullets_name_csv_and_get_help():
+def test_notes_bullets_name_spanish_and_the_decimal_comma():
     section = _section(_visible(NOTES.read_text(encoding="utf-8")), "## What is new in")
     bullets = [line[2:] for line in section.splitlines() if line.startswith("- ")]
-    assert bullets[-2:] == ["CSV files saved from Excel in other languages now upload correctly.",
-                            "Get Help now gives an email address."]
+    assert bullets == NEW_IN_0_10
+
+
+def test_notes_switching_names_the_apps_own_words():
+    """The sidebar link and the menu item, as the app names them (English
+    menus: the reader switching to Spanish is still in English)."""
+    import wording
+    data = json.loads((REPO / "desktop" / "shared" / "messages.json").read_text(encoding="utf-8"))
+    messages = {m["id"]: m for m in data["messages"] + data["menus"]}
+    section = _section(_visible(NOTES.read_text(encoding="utf-8")), "## Switching to Spanish")
+    view = messages["menu.view"]["text"]["mac"]
+    item = messages["menu.view.language"]["text"]["mac"]
+    assert f"**{wording.LANGUAGE_LINK_TO_SPANISH}**" in section
+    assert section.count(f"{view} › **{item}**") == 2
+    for sentence in _sentences(re.sub(r"^#+ .*$", "", section, flags=re.M)):
+        assert len(sentence.split()) <= 15, sentence
 
 
 def test_it_exit_line_names_the_documented_codes():
@@ -273,8 +302,10 @@ def test_it_contact_is_get_helps_address():
 
 
 def test_notes_links_are_the_two_downloads():
-    urls = re.findall(r"https://\S+?(?=[)\s])", NOTES.read_text(encoding="utf-8"))
+    text = NOTES.read_text(encoding="utf-8").replace(NOTES_SCREENSHOT, "")
+    urls = re.findall(r"https://\S+?(?=[)\s])", text)
     assert urls == [_url("dmg"), _url("exe")]
+    assert NOTES_SCREENSHOT.count(SCREENSHOT_URL) == 2
 
 
 # W1 recorded Edge's words (2026-11-16): no sent text waits on anything.
@@ -291,7 +322,7 @@ def test_notes_sentences_are_short():
     """Copy rules for the food-scientist parts: short sentences. The IT
     lines may be technical (the command is one long token)."""
     text = _visible(NOTES.read_text(encoding="utf-8"))
-    text = text[:text.index("## For IT teams")]
+    text = text[:text.index("## For IT teams")].replace(NOTES_SCREENSHOT, "")
     text = re.sub(r"\*\*\[[^\]]+\]\([^)]+\)\*\*", "", text)
     for sentence in _sentences(re.sub(r"^#+ .*$|^- ", "", text, flags=re.M)):
         assert len(sentence.split()) <= 15, sentence
