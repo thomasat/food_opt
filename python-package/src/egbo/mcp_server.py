@@ -6,6 +6,7 @@ other's changes.
 """
 import argparse
 import functools
+import math
 import threading
 import warnings
 from typing import Literal
@@ -28,7 +29,10 @@ INSTRUCTIONS = (
     "Before record_results, show the user the rows you will record and wait "
     "for their yes; recording is permanent. You may suggest adding or removing "
     "ingredients; ask before making the change. To remove an ingredient, fix "
-    "it at 0. Projects are saved in ~/Documents/EGBO.")
+    "it at 0. Changing ingredients, settings, ranges or limits drops "
+    "suggested formulations not yet recorded: record their results first. "
+    "If a score is off its scale, ask the user; don't change the scale. "
+    "Projects are saved in ~/Documents/EGBO.")
 
 server = MCPServer("egbo", instructions=INSTRUCTIONS)
 
@@ -52,6 +56,12 @@ def _tool(annotations: ToolAnnotations):
                     raise ToolError(str(e.args[0]) if e.args else str(e)) from e
                 except ValueError as e:
                     raise ToolError(str(e)) from e
+                except OSError as e:
+                    raise ToolError(
+                        f"Can't read or write {_projects.projects_dir()}: "
+                        f"{e.strerror or e}. On a Mac, allow Claude to use "
+                        "that folder in System Settings → Privacy & Security "
+                        "→ Files and Folders.") from e
             notes = [f"Note: {w.message}" for w in caught
                      if issubclass(w.category, UserWarning)]
             return "\n".join([text, *notes])
@@ -61,8 +71,13 @@ def _tool(annotations: ToolAnnotations):
 
 
 def _num(x) -> str:
-    """2 decimals, trailing zeros dropped: 4.85, 3, 0.19."""
-    text = f"{float(x):.2f}".rstrip("0").rstrip(".")
+    """2 decimals, or 3 significant digits below 1, trailing zeros dropped:
+    4.85, 3, 0.186, 0.004."""
+    x = float(x)
+    decimals = 2
+    if 0 < abs(x) < 1:
+        decimals = max(2, 2 - math.floor(math.log10(abs(x))))
+    text = f"{x:.{decimals}f}".rstrip("0").rstrip(".")
     return "0" if text == "-0" else text
 
 
@@ -74,15 +89,23 @@ def _bounds(lowest, highest) -> str:
     return f"at most {_num(highest)}"
 
 
-def _dropped(open_before: int, opt) -> list[str]:
-    gone = open_before - len(opt.pending())
-    return [f"Dropped {gone} open formulations."] if gone > 0 else []
+def _open_numbers(opt) -> list[int]:
+    return [row["formulation"] for row in opt.pending()]
+
+
+def _dropped(open_before: list[int], opt) -> list[str]:
+    still = set(_open_numbers(opt))
+    gone = [no for no in open_before if no not in still]
+    if not gone:
+        return []
+    return [f"Dropped {len(gone)} open formulations "
+            f"({', '.join(map(str, gone))})."]
 
 
 def _change(project, change, summary: str) -> str:
     """Apply change(opt) to the project and say what happened."""
     with open_project(project) as opt:
-        open_before = len(opt.pending())
+        open_before = _open_numbers(opt)
         change(opt)
         return "\n".join([summary, *_dropped(open_before, opt)])
 
@@ -247,12 +270,18 @@ def _history_table(opt, rows: list[dict]) -> str:
 
 
 @_tool(CHANGE)
-def suggest_batch(project: str, count: int) -> str:
-    """Suggest `count` formulations to make next. Replaces any open
-    suggestions not yet recorded."""
+def suggest_batch(project: str, count: int, replace_open: bool = False) -> str:
+    """Suggest `count` formulations to make next. Refused while suggested
+    formulations are still open, unless replace_open (which drops them)."""
     with open_project(project) as opt:
+        open_before = _open_numbers(opt)
+        if open_before and not replace_open:
+            raise ValueError(
+                f"Formulations {', '.join(map(str, open_before))} are still "
+                "open. Record their results first, or ask the user before "
+                "dropping them with replace_open=true")
         opt.ask(count)
-        return _pending_table(opt)
+        return "\n".join([_pending_table(opt), *_dropped(open_before, opt)])
 
 
 def _recipe_for(opt, row: ResultRow) -> dict:
@@ -267,9 +296,29 @@ def _recipe_for(opt, row: ResultRow) -> dict:
         return open_rows[row.formulation]
     if row.formulation in opt.formulation_ids:
         raise ValueError(f"formulation {row.formulation} is already recorded")
+    if 1 <= row.formulation < opt.next_formulation_no:
+        raise ValueError(f"formulation {row.formulation} was dropped by a "
+                         "later change; record it with its recipe instead")
     listed = (", ".join(str(n) for n in open_rows) if open_rows
               else "none")
     raise ValueError(f"no open formulation {row.formulation}; open: {listed}")
+
+
+def _tell(opt, row: ResultRow) -> int:
+    """Record one row. A numbered row closes that number even when another
+    open formulation has the same amounts."""
+    recipe = _recipe_for(opt, row)
+    if row.formulation is None:
+        return opt.tell(recipe, row.results)
+    everything = opt.open_rows
+    opt.open_rows = [r for r in everything
+                     if r["formulation"] == row.formulation]
+    try:
+        return opt.tell(recipe, row.results)
+    finally:
+        opt.open_rows = [r for r in everything
+                         if r["formulation"] != row.formulation
+                         or r in opt.open_rows]
 
 
 @_tool(PERMANENT)
@@ -282,9 +331,12 @@ def record_results(project: str, rows: list[ResultRow]) -> str:
         done = []
         for k, row in enumerate(rows, 1):
             try:
-                number = opt.tell(_recipe_for(opt, row), row.results)
+                number = _tell(opt, row)
             except ValueError as e:
-                raise ValueError(f"Row {k}: {e}") from e
+                message = str(e).split("; set the scale with")[0]
+                if message != str(e):
+                    message += "; check this score with the user"
+                raise ValueError(f"Row {k}: {message}") from e
             done.append(f"#{number} score {_num(opt.scores[-1])}")
         return f"Recorded {len(done)}: " + ", ".join(done)
 

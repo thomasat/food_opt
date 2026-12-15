@@ -93,3 +93,16 @@ def test_load_project_reads_without_saving(folder):
     opt.add_ingredient("Sugar", 0, 5)
     assert (folder / "p.json").stat().st_mtime_ns == before
     assert load_project("p").variables == []
+
+
+def test_unicode_forms_of_one_name_are_one_project(folder):
+    import unicodedata
+    composed = unicodedata.normalize("NFC", "Café")
+    decomposed = unicodedata.normalize("NFD", "Café")
+    create_project(composed)
+    with open_project(composed) as opt:
+        opt.add_ingredient("Sugar", 0, 5)
+    with pytest.raises(ProjectError, match="already exists"):
+        create_project(decomposed)
+    with open_project(decomposed) as opt:
+        assert [v.name for v in opt.variables] == ["Sugar"]

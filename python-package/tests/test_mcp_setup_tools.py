@@ -169,3 +169,27 @@ def test_process_parameter_and_range():
     assert not any(err for _, err in results), results
     with open_project("Oat") as opt:
         assert (opt.variables[0].low, opt.variables[0].high) == (2, 6)
+
+
+def test_unwritable_folder_explained(tmp_path, monkeypatch):
+    locked = tmp_path / "locked"
+    locked.mkdir()
+    locked.chmod(0o500)
+    monkeypatch.setenv("EGBO_PROJECTS_DIR", str(locked))
+    try:
+        text, err = call("new_project", name="Oat")
+    finally:
+        locked.chmod(0o700)
+    assert err
+    assert f"Can't read or write {locked}" in text
+    assert "Privacy & Security" in text
+
+
+def test_setup_drop_lists_numbers():
+    call("new_project", name="Oat")
+    with open_project("Oat") as opt:
+        opt.add_ingredient("A", 0, 5)
+        opt.add_objective("Taste", weight=1)
+        opt.ask(2)
+    text, _ = call("set_range", project="Oat", name="A", lowest=1, highest=5)
+    assert "Dropped 2 open formulations (1, 2)." in text

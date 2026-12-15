@@ -1,6 +1,7 @@
 """Projects for the MCP server: one egbo file per project, in one folder."""
 import contextlib
 import os
+import unicodedata
 from pathlib import Path
 
 from egbo.optimizer import Optimizer
@@ -18,8 +19,13 @@ def projects_dir() -> Path:
     return Path(folder) if folder else Path.home() / "Documents" / "EGBO"
 
 
+def _key(name: str) -> str:
+    """How the Mac file system compares names: case and accent form ignored."""
+    return unicodedata.normalize("NFC", name).casefold()
+
+
 def _clean(name) -> str:
-    name = str(name).strip()
+    name = unicodedata.normalize("NFC", str(name).strip())
     if not name:
         raise ProjectError("A project needs a name")
     if len(name) > MAX_NAME:
@@ -41,9 +47,9 @@ def _files() -> dict[str, Path]:
 
 
 def _find(name: str) -> Path | None:
-    key = name.casefold()
+    key = _key(name)
     for stem, path in _files().items():
-        if stem.casefold() == key:
+        if _key(stem) == key:
             return path
     return None
 
@@ -61,7 +67,10 @@ def create_project(name) -> str:
         raise ProjectError(f"A project named '{existing.stem}' already exists")
     folder = projects_dir()
     folder.mkdir(parents=True, exist_ok=True)
-    Optimizer().save(folder / f"{name}.json")
+    path = folder / f"{name}.json"
+    if path.exists():  # another spelling the file system treats as the same
+        raise ProjectError(f"A project named '{name}' already exists")
+    Optimizer().save(path)
     return name
 
 

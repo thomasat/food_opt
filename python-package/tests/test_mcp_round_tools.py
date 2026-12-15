@@ -180,3 +180,56 @@ def test_record_is_marked_destructive():
     assert tools["record_results"].annotations.destructive_hint is True
     for name in ("show_history", "show_pending", "best_so_far"):
         assert tools[name].annotations.read_only_hint is True
+
+
+def test_repeated_recipes_recorded_under_the_number_asked():
+    ok("new_project", name="Oven")
+    ok("add_process_parameter", project="Oven", name="Temp", lowest=60,
+       highest=70, step=10)
+    ok("add_measurement", project="Oven", name="Crisp", weight=1)
+    ok("suggest_batch", project="Oven", count=4)
+    pending = load_project("Oven").pending()
+    by_temp = {}
+    for row in pending:
+        by_temp.setdefault(row["recipe"]["Temp"], []).append(row["formulation"])
+    first, second = next(nos for nos in by_temp.values() if len(nos) > 1)[:2]
+    text = ok("record_results", project="Oven", rows=[
+        {"formulation": second, "results": {"Crisp": 5}},
+        {"formulation": first, "results": {"Crisp": 6}}])
+    assert text.startswith(f"Recorded 2: #{second} score 0.5, #{first} score 0.6")
+    assert load_project("Oven").formulation_ids == [second, first]
+
+
+def test_suggest_batch_refuses_while_formulations_open():
+    setup()
+    ok("suggest_batch", project="Oat", count=2)
+    text, err = call("suggest_batch", project="Oat", count=2)
+    assert err and "Formulations 1, 2 are still open" in text
+    assert [r["formulation"] for r in load_project("Oat").pending()] == [1, 2]
+    table = ok("suggest_batch", project="Oat", count=2, replace_open=True)
+    assert "| 3 |" in table and "Dropped 2 open formulations (1, 2)." in table
+
+
+def test_dropped_number_says_it_was_replaced():
+    setup()
+    ok("suggest_batch", project="Oat", count=2)
+    ok("add_ingredient", project="Oat", name="Sugar", lowest=0, highest=3)
+    text, err = call("record_results", project="Oat",
+                     rows=[{"formulation": 1, "results": {"Creaminess": 5}}])
+    assert err and "formulation 1 was dropped" in text
+
+
+def test_off_scale_message_does_not_suggest_changing_the_scale():
+    setup()
+    ok("suggest_batch", project="Oat", count=1)
+    text, err = call("record_results", project="Oat",
+                     rows=[{"formulation": 1, "results": {"Creaminess": 75}}])
+    assert err and "Row 1: Creaminess: 75 is outside its scale 0 to 10" in text
+    assert "add_objective" not in text
+    assert "check this score with the user" in text
+
+
+def test_small_amounts_keep_three_significant_digits():
+    from egbo.mcp_server import _num
+    assert [_num(x) for x in (0.004, 0.00123, 0.18560, 4.85064, 3, 0, 1234.567)] \
+        == ["0.004", "0.00123", "0.186", "4.85", "3", "0", "1234.57"]
