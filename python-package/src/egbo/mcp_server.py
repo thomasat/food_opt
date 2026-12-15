@@ -12,9 +12,11 @@ from typing import Literal
 from mcp.server.mcpserver import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 from mcp.types import ToolAnnotations
+from pydantic import BaseModel
 
 from egbo import _projects
 from egbo._projects import load_project, open_project
+from egbo.optimizer import COLD_START_RUNS
 
 INSTRUCTIONS = (
     "egbo suggests formulations to make next from tasting results. Record only "
@@ -200,3 +202,113 @@ def add_property_limit(project: str, property: str,
         o.add_constraint(property, min_val=lowest, max_val=highest)
     return _change(project, change,
                    f"{property}: {_bounds(lowest, highest)} per 100 g.")
+
+
+# -------------------------------------------------------------------- rounds
+
+class ResultRow(BaseModel):
+    """One tasted formulation: its number from suggest_batch, or for the
+    user's own formulation its recipe; and a score for every measurement."""
+    formulation: int | None = None
+    recipe: dict[str, float] | None = None
+    results: dict[str, float]
+
+
+def _table(header: list[str], rows: list[list[str]]) -> str:
+    lines = ["| " + " | ".join(header) + " |",
+             "|" + "---|" * len(header)]
+    lines += ["| " + " | ".join(row) + " |" for row in rows]
+    return "\n".join(lines)
+
+
+def _amounts(opt, recipe: dict) -> list[str]:
+    return [_num(recipe[v.name]) if v.name in recipe else "—"
+            for v in opt.variables]
+
+
+def _pending_table(opt) -> str:
+    return _table(["#", *(v.name for v in opt.variables)],
+                  [[str(row["formulation"]), *_amounts(opt, row["recipe"])]
+                   for row in opt.pending()])
+
+
+def _history_table(opt, rows: list[dict]) -> str:
+    measures = [o.name for o in opt.objectives]
+    return _table(
+        ["#", *(v.name for v in opt.variables), *measures, "score"],
+        [[str(r["formulation"]), *_amounts(opt, r["recipe"]),
+          *(_num(r["results"][m]) if m in r["results"] else "—"
+            for m in measures),
+          _num(r["score"])] for r in rows])
+
+
+@_tool(CHANGE)
+def suggest_batch(project: str, count: int) -> str:
+    """Suggest `count` formulations to make next. Replaces any open
+    suggestions not yet recorded."""
+    with open_project(project) as opt:
+        opt.ask(count)
+        return _pending_table(opt)
+
+
+def _recipe_for(opt, row: ResultRow) -> dict:
+    if (row.formulation is None) == (row.recipe is None):
+        raise ValueError("give a formulation number or a recipe, not both"
+                         if row.recipe is not None else
+                         "give a formulation number or a recipe")
+    if row.recipe is not None:
+        return row.recipe
+    open_rows = {r["formulation"]: r["recipe"] for r in opt.pending()}
+    if row.formulation in open_rows:
+        return open_rows[row.formulation]
+    if row.formulation in opt.formulation_ids:
+        raise ValueError(f"formulation {row.formulation} is already recorded")
+    listed = (", ".join(str(n) for n in open_rows) if open_rows
+              else "none")
+    raise ValueError(f"no open formulation {row.formulation}; open: {listed}")
+
+
+@_tool(PERMANENT)
+def record_results(project: str, rows: list[ResultRow]) -> str:
+    """Record tasting results. Permanent. Only scores the user reported;
+    show them the rows and get their yes first. Use the formulation number
+    from suggest_batch; give a recipe only for the user's own formulation.
+    If any row is refused, nothing is recorded."""
+    with open_project(project) as opt:
+        done = []
+        for k, row in enumerate(rows, 1):
+            try:
+                number = opt.tell(_recipe_for(opt, row), row.results)
+            except ValueError as e:
+                raise ValueError(f"Row {k}: {e}") from e
+            done.append(f"#{number} score {_num(opt.scores[-1])}")
+        return f"Recorded {len(done)}: " + ", ".join(done)
+
+
+@_tool(READ)
+def show_pending(project: str) -> str:
+    """Formulations suggested but not yet recorded."""
+    opt = load_project(project)
+    return _pending_table(opt) if opt.pending() else "No open formulations."
+
+
+@_tool(READ)
+def show_history(project: str) -> str:
+    """Every recorded formulation with its results and score."""
+    opt = load_project(project)
+    history = opt.history()
+    return _history_table(opt, history) if history else "No results recorded yet."
+
+
+@_tool(READ)
+def best_so_far(project: str, count: int = 3) -> str:
+    """The recorded formulations predicted best (from 5 results on; before
+    that, the highest scores)."""
+    opt = load_project(project)
+    history = opt.history()
+    if not history:
+        return "No results recorded yet."
+    best = [history[i] for i in opt.finalists(count)]
+    title = ("Predicted best" if len(history) >= COLD_START_RUNS
+             else "Best scores so far")
+    return f"{title}\n\n" + _history_table(opt, best)
