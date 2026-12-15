@@ -37,7 +37,7 @@ def test_full_round_over_stdio(tmp_path):
                        lowest=2, highest=8)
             await call("add_measurement", project="Oat", name="Creaminess",
                        weight=1)
-            await call("suggest_batch", project="Oat", count=2)
+            await call("suggest_round", project="Oat", count=2)
             await call("record_results", project="Oat", rows=[
                 {"formulation": 1, "results": {"Creaminess": 6}},
                 {"formulation": 2, "results": {"Creaminess": 4}}])

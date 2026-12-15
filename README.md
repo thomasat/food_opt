@@ -1,6 +1,6 @@
 # Food Optimizer
 
-[**Download Food Optimizer 0.10.0 for Mac**](https://github.com/thomasat/food_opt/releases/download/v0.10.0/FoodOptimizer-0.10.0.dmg) · [**Download Food Optimizer 0.10.0 for Windows**](https://github.com/thomasat/food_opt/releases/download/v0.10.0/FoodOptimizer-0.10.0-Windows.exe)
+[**Download Food Optimizer 0.10.0 for Mac**](https://github.com/thomasat/food_opt/releases/download/v0.10.0/FoodOptimizer-0.10.0.dmg) · [**Download Food Optimizer 0.10.0 for Windows**](https://github.com/thomasat/food_opt/releases/download/v0.10.0/FoodOptimizer-0.10.0-Windows.exe) · [**Use it in Claude**](#use-it-in-claude)
 
 Food Optimizer helps food scientists explore ingredient compositions and process settings. Define what can vary, choose measurements and targets, then generate formulations to prepare and evaluate. The app uses recorded results to suggest what to try next.
 
@@ -24,6 +24,35 @@ In Numbers, select the sheet tabs if workbook links do not open.
 [**Download FoodOptimizer-0.10.0-Windows.exe**](https://github.com/thomasat/food_opt/releases/download/v0.10.0/FoodOptimizer-0.10.0-Windows.exe)
 
 Needs 64-bit Windows 10 (22H2) or Windows 11 and 2 GB free. Works offline.
+
+## Use it in Claude
+
+Chat with Claude Desktop, and Claude runs Food Optimizer's engine for you. No app needed. Needs Claude Desktop, signed in.
+
+**Mac** (Apple silicon). In Terminal, paste each line and press Return:
+
+```bash
+curl -LsSf https://astral.sh/uv/install.sh | sh
+~/.local/bin/uvx --python 3.13 --from "egbo[mcp] @ https://github.com/thomasat/food_opt/archive/refs/heads/main.zip#subdirectory=python-package" egbo-mcp --setup
+```
+
+**Windows** (64-bit). In PowerShell, paste each line and press Enter:
+
+```powershell
+powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+~\.local\bin\uvx.exe --python cpython-3.13-windows-x86_64-none --from "egbo[mcp] @ https://github.com/thomasat/food_opt/archive/refs/heads/main.zip#subdirectory=python-package" egbo-mcp --setup
+```
+
+The second line downloads about 1.5 GB, once, and ends with **Added Food Optimizer to Claude Desktop**. Quit Claude and open it again.
+
+In a new chat, say what you're making:
+
+- *Start a Food Optimizer project for oat yogurt: oat base 70–90 g, sugar 0–8 g. Score taste 1–9.*
+- *Suggest the first round: 4 formulations.*
+- *Taste scores: formulation 1: 6, 2: 4, 3: 7, 4: 5.* Claude shows the rows; say yes to record.
+- *What's best so far?*
+
+Projects are saved in **Documents/EGBO**, separate from the app's projects. Your chats, including recipes and scores, go to Anthropic. Anthropic doesn't train on Team or Enterprise chats; on other plans, turn off model training in Claude's privacy settings.
 
 ## Start with the example
 

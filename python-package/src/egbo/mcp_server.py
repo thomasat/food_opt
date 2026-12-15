@@ -26,16 +26,24 @@ from egbo.optimizer import COLD_START_RUNS
 
 def _instructions() -> str:
     return (
-        "egbo suggests formulations to make next from tasting results. Record "
-        "only scores the user reported: never invent, estimate or fill in a "
-        "result. Before record_results, show the user the rows you will record "
-        "and wait for their yes; recording is permanent. You may suggest "
-        "adding or removing ingredients; ask before making the change. To "
-        "remove an ingredient, fix it at 0. Changing ingredients, settings, "
-        "ranges or limits drops suggested formulations not yet recorded: "
-        "record their results first. If a score is off its scale, ask the "
-        "user; don't change the scale. "
-        f"Projects are saved in {_projects.projects_dir()}.")
+        "Food Optimizer (the egbo engine) suggests formulations to make next "
+        "from tasting results. Use the Food Optimizer app's words: a round is "
+        "the formulations suggested together; call each one a formulation, by "
+        "its number (formulation 3), never a batch. If the user has no "
+        "projects yet or asks how this works, explain in three short lines: "
+        "describe what you're making (ingredients with lowest and highest "
+        "amounts, and what you'll score); make and taste the round; send the "
+        "scores to get the next round. Then ask what they're making. "
+        "Record only scores the user reported: never invent, estimate or fill "
+        "in a result. Before record_results, show the user the rows you will "
+        "record and wait for their yes; recording is permanent. You may "
+        "suggest adding or removing ingredients; ask before making the "
+        "change. To remove an ingredient, fix it at 0. Changing ingredients, "
+        "settings, ranges or limits drops suggested formulations not yet "
+        "recorded: record their results first. If a score is off its scale, "
+        "ask the user; don't change the scale. "
+        f"Projects are saved in {_projects.projects_dir()}, separate from the "
+        "Food Optimizer app's projects.")
 
 
 def _access_hint() -> str:
@@ -49,7 +57,7 @@ def _access_hint() -> str:
     return ""
 
 
-server = MCPServer("egbo", instructions=_instructions())
+server = MCPServer("Food Optimizer", instructions=_instructions())
 
 _lock = threading.Lock()
 READ = ToolAnnotations(read_only_hint=True)
@@ -247,7 +255,7 @@ def add_property_limit(project: str, property: str,
 # -------------------------------------------------------------------- rounds
 
 class ResultRow(BaseModel):
-    """One tasted formulation: its number from suggest_batch, or for the
+    """One tasted formulation: its number from suggest_round, or for the
     user's own formulation its recipe; and a score for every measurement."""
     formulation: int | None = None
     recipe: dict[str, float] | None = None
@@ -283,9 +291,10 @@ def _history_table(opt, rows: list[dict]) -> str:
 
 
 @_tool(CHANGE)
-def suggest_batch(project: str, count: int, replace_open: bool = False) -> str:
-    """Suggest `count` formulations to make next. Refused while suggested
-    formulations are still open, unless replace_open (which drops them)."""
+def suggest_round(project: str, count: int, replace_open: bool = False) -> str:
+    """Suggest the next round: `count` formulations to make. Refused while
+    suggested formulations are still open, unless replace_open (which drops
+    them)."""
     with open_project(project) as opt:
         open_before = _open_numbers(opt)
         if open_before and not replace_open:
@@ -338,7 +347,7 @@ def _tell(opt, row: ResultRow) -> int:
 def record_results(project: str, rows: list[ResultRow]) -> str:
     """Record tasting results. Permanent. Only scores the user reported;
     show them the rows and get their yes first. Use the formulation number
-    from suggest_batch; give a recipe only for the user's own formulation.
+    from suggest_round; give a recipe only for the user's own formulation.
     If any row is refused, nothing is recorded."""
     with open_project(project) as opt:
         done = []
@@ -383,6 +392,28 @@ def best_so_far(project: str, count: int = 3) -> str:
     return f"{title}\n\n" + _history_table(opt, best)
 
 
+# ------------------------------------------------- starting messages (+ menu)
+
+@server.prompt(title="Start a project")
+def start_project() -> str:
+    return ("Help me start a Food Optimizer project. Ask me one question at a "
+            "time: what I'm making, each ingredient with its lowest and "
+            "highest amount, and what I'll score (for example taste, 1 to 9). "
+            "Then set it up and suggest the first round.")
+
+
+@server.prompt(title="Record tasting scores")
+def record_scores() -> str:
+    return ("I have tasting scores to record. Show my open formulations, then "
+            "ask me for the scores.")
+
+
+@server.prompt(title="What's best so far")
+def best() -> str:
+    return ("Which formulations are best so far, and what should I make "
+            "next?")
+
+
 # ---------------------------------------------------------------------- main
 
 def _check() -> None:
@@ -396,13 +427,45 @@ def _check() -> None:
     print("egbo is ready")
 
 
+def _setup(source: str) -> None:
+    """Warm up, then add Food Optimizer to Claude Desktop."""
+    import os
+    from pathlib import Path
+    from egbo import _claude_setup as setup
+    for stream in (sys.stdout, sys.stderr):  # a user name the console can't show
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(errors="replace")
+    _check()
+    try:
+        home = Path.home()
+        path = setup.config_path(sys.platform, home=home, env=os.environ)
+        uvx = setup.find_uvx(home, sys.platform)
+        setup.connect(path, setup.server_entry(sys.platform, uvx, source))
+    except (setup.SetupError, OSError) as e:
+        print(e, file=sys.stderr)
+        raise SystemExit(1) from e
+    quit_claude = ("File > Exit" if sys.platform == "win32"
+                   else "Claude > Quit Claude")
+    print(f"Added Food Optimizer to Claude Desktop ({path}).\n"
+          f"Quit Claude ({quit_claude}) and open it again.")
+
+
 def main(argv: list[str] | None = None) -> None:
-    """egbo-mcp: serve egbo over stdio; --check to warm up and exit."""
+    """egbo-mcp: serve egbo over stdio; --check to warm up and exit;
+    --setup to also add it to Claude Desktop."""
     parser = argparse.ArgumentParser(
         prog="egbo-mcp", description="egbo for Claude Desktop and Claude Code")
     parser.add_argument("--check", action="store_true",
                         help="load everything once, print 'egbo is ready'")
-    if parser.parse_args(argv).check:
+    parser.add_argument("--setup", action="store_true",
+                        help="--check, then add Food Optimizer to Claude Desktop")
+    parser.add_argument("--source", help=argparse.SUPPRESS)
+    args = parser.parse_args(argv)
+    if args.setup:
+        from egbo._claude_setup import SOURCE
+        _setup(args.source or SOURCE)
+        return
+    if args.check:
         _check()
         return
     server.run("stdio")

@@ -197,7 +197,7 @@ def test_access_hint_on_windows(monkeypatch):
 
 def test_instructions_name_the_real_folder(tmp_path):
     text = mcp_server._instructions()
-    assert f"Projects are saved in {tmp_path}." in text
+    assert f"Projects are saved in {tmp_path}, " in text
     assert "~/Documents" not in text
 
 

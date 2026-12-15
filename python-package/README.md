@@ -67,81 +67,43 @@ batch = opt.ask(3)
 
 ## Use from Claude
 
-Chat with Claude, and Claude runs egbo for you.
+Chat with Claude, and Claude runs egbo for you. In Claude it's called **Food Optimizer**. Needs Claude Desktop, signed in, on a Mac with Apple silicon or a 64-bit Windows PC. No Git needed.
 
 ### Mac
 
-Apple Silicon Macs only.
-
-1. Install uv (once), in Terminal:
+In Terminal, paste each line and press Return:
 
 ```bash
 curl -LsSf https://astral.sh/uv/install.sh | sh
+~/.local/bin/uvx --python 3.13 --from "egbo[mcp] @ https://github.com/thomasat/food_opt/archive/refs/heads/main.zip#subdirectory=python-package" egbo-mcp --setup
 ```
-
-2. Download egbo (about 1 GB, once). Wait for `egbo is ready`:
-
-```bash
-~/.local/bin/uvx --python 3.13 --from "egbo[mcp] @ git+https://github.com/thomasat/food_opt#subdirectory=python-package" egbo-mcp --check
-```
-
-3. Claude Desktop: Settings → Developer → Edit Config, add this, then restart Claude. Replace `YOU` with your Mac user name (Claude Desktop needs the full path).
-
-```json
-{
-  "mcpServers": {
-    "egbo": {
-      "command": "/Users/YOU/.local/bin/uvx",
-      "args": ["--python", "3.13", "--from", "egbo[mcp] @ git+https://github.com/thomasat/food_opt#subdirectory=python-package", "egbo-mcp"]
-    }
-  }
-}
-```
-
-Claude Code instead:
-
-```bash
-claude mcp add egbo -- uvx --python 3.13 --from "egbo[mcp] @ git+https://github.com/thomasat/food_opt#subdirectory=python-package" egbo-mcp
-```
-
-Projects are saved in `~/Documents/EGBO`.
 
 ### Windows
 
-No Git needed.
-
-1. Install uv (once), in PowerShell:
+In PowerShell, paste each line and press Enter:
 
 ```powershell
 powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+~\.local\bin\uvx.exe --python cpython-3.13-windows-x86_64-none --from "egbo[mcp] @ https://github.com/thomasat/food_opt/archive/refs/heads/main.zip#subdirectory=python-package" egbo-mcp --setup
 ```
 
-2. Download egbo (about 1.5 GB, once). Wait for `egbo is ready`:
+The second line downloads about 1.5 GB, once. It ends with `Added Food Optimizer to Claude Desktop`. Quit Claude and open it again.
 
-```powershell
-~\.local\bin\uvx.exe --python cpython-3.13-windows-x86_64-none --from "egbo[mcp] @ https://github.com/thomasat/food_opt/archive/refs/heads/main.zip#subdirectory=python-package" egbo-mcp --check
+`--setup` adds Food Optimizer to Claude Desktop's settings file and keeps a copy of the original beside it (`claude_desktop_config.before-food-optimizer.json`).
+
+### Claude Code
+
+```bash
+claude mcp add food-optimizer -- uvx --python 3.13 --from "egbo[mcp] @ https://github.com/thomasat/food_opt/archive/refs/heads/main.zip#subdirectory=python-package" egbo-mcp
 ```
 
-3. Claude Desktop: Settings → Developer → Edit Config, add this, then restart Claude (File → Exit, then open it again).
+On Windows, use `--python cpython-3.13-windows-x86_64-none`.
 
-```json
-{
-  "mcpServers": {
-    "egbo": {
-      "command": "uvx",
-      "args": ["--python", "cpython-3.13-windows-x86_64-none", "--from", "egbo[mcp] @ https://github.com/thomasat/food_opt/archive/refs/heads/main.zip#subdirectory=python-package", "egbo-mcp"]
-    }
-  }
-}
-```
+### Using it
 
-Claude Code instead:
+In a new chat, say what you're making, or choose a starting message from **+** → **food-optimizer**. Claude shows the rows before recording scores; recording is permanent.
 
-```powershell
-claude mcp add egbo -- uvx --python cpython-3.13-windows-x86_64-none --from "egbo[mcp] @ https://github.com/thomasat/food_opt/archive/refs/heads/main.zip#subdirectory=python-package" egbo-mcp
-```
-
-Projects are saved in `Documents\EGBO` (on OneDrive, if Windows keeps Documents there).
+Projects are saved in `Documents/EGBO` (on Windows, wherever Windows keeps Documents, often OneDrive). They are separate from the Food Optimizer app's projects.
 
 ## Tests
 
