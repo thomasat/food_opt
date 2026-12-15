@@ -38,7 +38,7 @@ jobs:
             LOCK=desktop/requirements.lock.txt
           fi
           uv pip install --system --require-hashes -r "$LOCK"
-          uv pip install --system pytest -e python-package
+          uv pip install --system pytest -e "python-package[mcp]"
 
       - name: Run the package tests
         run: python -m pytest python-package/tests -q -p no:cacheprovider

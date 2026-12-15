@@ -4,15 +4,19 @@ Every tool loads one project file, does one thing and saves it. Tools run one
 at a time under a lock, so calls Claude makes in parallel can't lose each
 other's changes.
 """
+import argparse
 import functools
 import threading
 import warnings
 from typing import Literal
 
-from mcp.server.mcpserver import MCPServer
-from mcp.server.mcpserver.exceptions import ToolError
-from mcp.types import ToolAnnotations
-from pydantic import BaseModel
+try:
+    from mcp.server.mcpserver import MCPServer
+    from mcp.server.mcpserver.exceptions import ToolError
+    from mcp.types import ToolAnnotations
+    from pydantic import BaseModel
+except ModuleNotFoundError as e:  # installed without the extra
+    raise ModuleNotFoundError("Install with the mcp extra: egbo[mcp]") from e
 
 from egbo import _projects
 from egbo._projects import load_project, open_project
@@ -312,3 +316,32 @@ def best_so_far(project: str, count: int = 3) -> str:
     title = ("Predicted best" if len(history) >= COLD_START_RUNS
              else "Best scores so far")
     return f"{title}\n\n" + _history_table(opt, best)
+
+
+# ---------------------------------------------------------------------- main
+
+def _check() -> None:
+    """Load PyTorch and run one suggestion, so the first launch from Claude
+    doesn't wait on downloads."""
+    from egbo import Optimizer
+    opt = Optimizer(seed=0)
+    opt.add_ingredient("A", 0, 1)
+    opt.add_objective("Taste", weight=1)
+    opt.ask(1)
+    print("egbo is ready")
+
+
+def main(argv: list[str] | None = None) -> None:
+    """egbo-mcp: serve egbo over stdio; --check to warm up and exit."""
+    parser = argparse.ArgumentParser(
+        prog="egbo-mcp", description="egbo for Claude Desktop and Claude Code")
+    parser.add_argument("--check", action="store_true",
+                        help="load everything once, print 'egbo is ready'")
+    if parser.parse_args(argv).check:
+        _check()
+        return
+    server.run("stdio")
+
+
+if __name__ == "__main__":
+    main()
