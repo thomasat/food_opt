@@ -65,15 +65,25 @@ def create_project(name) -> str:
     return name
 
 
-@contextlib.contextmanager
-def open_project(name):
-    """Yield the project's Optimizer; save it only if the block succeeds."""
+def _path(name) -> Path:
     name = _clean(name)
     path = _find(name)
     if path is None:
         known = list_projects()
         listed = ("projects: " + ", ".join(known)) if known else "no projects yet"
         raise ProjectError(f"No project named '{name}'; {listed}")
+    return path
+
+
+def load_project(name) -> Optimizer:
+    """Read a project without saving it back."""
+    return Optimizer.load(_path(name))
+
+
+@contextlib.contextmanager
+def open_project(name):
+    """Yield the project's Optimizer; save it only if the block succeeds."""
+    path = _path(name)
     opt = Optimizer.load(path)
     yield opt
     opt.save(path)

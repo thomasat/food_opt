@@ -20,6 +20,10 @@ dependencies = [
 
 [project.optional-dependencies]
 test = ["pytest"]
+mcp = ["mcp>=2.3,<3"]
+
+[project.scripts]
+egbo-mcp = "egbo.mcp_server:main"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/egbo"]

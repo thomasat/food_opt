@@ -83,3 +83,13 @@ def test_folder_created_on_first_write(folder):
     assert not folder.exists()
     create_project("p")
     assert (folder / "p.json").exists()
+
+
+def test_load_project_reads_without_saving(folder):
+    from egbo._projects import load_project
+    create_project("p")
+    before = (folder / "p.json").stat().st_mtime_ns
+    opt = load_project("P")
+    opt.add_ingredient("Sugar", 0, 5)
+    assert (folder / "p.json").stat().st_mtime_ns == before
+    assert load_project("p").variables == []
