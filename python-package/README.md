@@ -65,6 +65,43 @@ batch = opt.ask(3)
 - Rounded amounts are fine: a recipe that matches no suggestion counts as your own formulation.
 - A property limit applies to the mass-weighted average, per 100 g.
 
+## Use from Claude (Mac)
+
+Chat with Claude, and Claude runs egbo for you. Apple Silicon Macs only.
+
+1. Install uv (once), in Terminal:
+
+```bash
+curl -LsSf https://astral.sh/uv/install.sh | sh
+```
+
+2. Download egbo (about 1 GB, once). Wait for `egbo is ready`:
+
+```bash
+~/.local/bin/uvx --from "egbo[mcp] @ git+https://github.com/thomasat/food_opt#subdirectory=python-package" egbo-mcp --check
+```
+
+3. Claude Desktop: Settings → Developer → Edit Config, add this, then restart Claude. Replace `YOU` with your Mac user name (Claude Desktop needs the full path).
+
+```json
+{
+  "mcpServers": {
+    "egbo": {
+      "command": "/Users/YOU/.local/bin/uvx",
+      "args": ["--from", "egbo[mcp] @ git+https://github.com/thomasat/food_opt#subdirectory=python-package", "egbo-mcp"]
+    }
+  }
+}
+```
+
+Claude Code instead:
+
+```bash
+claude mcp add egbo -- uvx --from "egbo[mcp] @ git+https://github.com/thomasat/food_opt#subdirectory=python-package" egbo-mcp
+```
+
+Projects are saved in `~/Documents/EGBO`.
+
 ## Tests
 
 From the repository root:
