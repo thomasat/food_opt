@@ -7,6 +7,7 @@ other's changes.
 import argparse
 import functools
 import math
+import sys
 import threading
 import warnings
 from typing import Literal
@@ -23,18 +24,32 @@ from egbo import _projects
 from egbo._projects import load_project, open_project
 from egbo.optimizer import COLD_START_RUNS
 
-INSTRUCTIONS = (
-    "egbo suggests formulations to make next from tasting results. Record only "
-    "scores the user reported: never invent, estimate or fill in a result. "
-    "Before record_results, show the user the rows you will record and wait "
-    "for their yes; recording is permanent. You may suggest adding or removing "
-    "ingredients; ask before making the change. To remove an ingredient, fix "
-    "it at 0. Changing ingredients, settings, ranges or limits drops "
-    "suggested formulations not yet recorded: record their results first. "
-    "If a score is off its scale, ask the user; don't change the scale. "
-    "Projects are saved in ~/Documents/EGBO.")
+def _instructions() -> str:
+    return (
+        "egbo suggests formulations to make next from tasting results. Record "
+        "only scores the user reported: never invent, estimate or fill in a "
+        "result. Before record_results, show the user the rows you will record "
+        "and wait for their yes; recording is permanent. You may suggest "
+        "adding or removing ingredients; ask before making the change. To "
+        "remove an ingredient, fix it at 0. Changing ingredients, settings, "
+        "ranges or limits drops suggested formulations not yet recorded: "
+        "record their results first. If a score is off its scale, ask the "
+        "user; don't change the scale. "
+        f"Projects are saved in {_projects.projects_dir()}.")
 
-server = MCPServer("egbo", instructions=INSTRUCTIONS)
+
+def _access_hint() -> str:
+    """Where to let egbo use the projects folder, on this computer."""
+    if sys.platform == "darwin":
+        return (" On a Mac, allow Claude to use that folder in System Settings"
+                " → Privacy & Security → Files and Folders.")
+    if sys.platform == "win32":
+        return (" On Windows, Ransomware protection may block it: allow Python"
+                " in Windows Security, or ask IT.")
+    return ""
+
+
+server = MCPServer("egbo", instructions=_instructions())
 
 _lock = threading.Lock()
 READ = ToolAnnotations(read_only_hint=True)
@@ -59,9 +74,7 @@ def _tool(annotations: ToolAnnotations):
                 except OSError as e:
                     raise ToolError(
                         f"Can't read or write {_projects.projects_dir()}: "
-                        f"{e.strerror or e}. On a Mac, allow Claude to use "
-                        "that folder in System Settings → Privacy & Security "
-                        "→ Files and Folders.") from e
+                        f"{e.strerror or e}.{_access_hint()}") from e
             notes = [f"Note: {w.message}" for w in caught
                      if issubclass(w.category, UserWarning)]
             return "\n".join([text, *notes])

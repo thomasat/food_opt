@@ -65,9 +65,13 @@ batch = opt.ask(3)
 - Rounded amounts are fine: a recipe that matches no suggestion counts as your own formulation.
 - A property limit applies to the mass-weighted average, per 100 g.
 
-## Use from Claude (Mac)
+## Use from Claude
 
-Chat with Claude, and Claude runs egbo for you. Apple Silicon Macs only.
+Chat with Claude, and Claude runs egbo for you.
+
+### Mac
+
+Apple Silicon Macs only.
 
 1. Install uv (once), in Terminal:
 
@@ -78,7 +82,7 @@ curl -LsSf https://astral.sh/uv/install.sh | sh
 2. Download egbo (about 1 GB, once). Wait for `egbo is ready`:
 
 ```bash
-~/.local/bin/uvx --from "egbo[mcp] @ git+https://github.com/thomasat/food_opt#subdirectory=python-package" egbo-mcp --check
+~/.local/bin/uvx --python 3.13 --from "egbo[mcp] @ git+https://github.com/thomasat/food_opt#subdirectory=python-package" egbo-mcp --check
 ```
 
 3. Claude Desktop: Settings → Developer → Edit Config, add this, then restart Claude. Replace `YOU` with your Mac user name (Claude Desktop needs the full path).
@@ -88,7 +92,7 @@ curl -LsSf https://astral.sh/uv/install.sh | sh
   "mcpServers": {
     "egbo": {
       "command": "/Users/YOU/.local/bin/uvx",
-      "args": ["--from", "egbo[mcp] @ git+https://github.com/thomasat/food_opt#subdirectory=python-package", "egbo-mcp"]
+      "args": ["--python", "3.13", "--from", "egbo[mcp] @ git+https://github.com/thomasat/food_opt#subdirectory=python-package", "egbo-mcp"]
     }
   }
 }
@@ -97,10 +101,47 @@ curl -LsSf https://astral.sh/uv/install.sh | sh
 Claude Code instead:
 
 ```bash
-claude mcp add egbo -- uvx --from "egbo[mcp] @ git+https://github.com/thomasat/food_opt#subdirectory=python-package" egbo-mcp
+claude mcp add egbo -- uvx --python 3.13 --from "egbo[mcp] @ git+https://github.com/thomasat/food_opt#subdirectory=python-package" egbo-mcp
 ```
 
 Projects are saved in `~/Documents/EGBO`.
+
+### Windows
+
+No Git needed.
+
+1. Install uv (once), in PowerShell:
+
+```powershell
+powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+```
+
+2. Download egbo (about 1.5 GB, once). Wait for `egbo is ready`:
+
+```powershell
+~\.local\bin\uvx.exe --python cpython-3.13-windows-x86_64-none --from "egbo[mcp] @ https://github.com/thomasat/food_opt/archive/refs/heads/main.zip#subdirectory=python-package" egbo-mcp --check
+```
+
+3. Claude Desktop: Settings → Developer → Edit Config, add this, then restart Claude (File → Exit, then open it again).
+
+```json
+{
+  "mcpServers": {
+    "egbo": {
+      "command": "uvx",
+      "args": ["--python", "cpython-3.13-windows-x86_64-none", "--from", "egbo[mcp] @ https://github.com/thomasat/food_opt/archive/refs/heads/main.zip#subdirectory=python-package", "egbo-mcp"]
+    }
+  }
+}
+```
+
+Claude Code instead:
+
+```powershell
+claude mcp add egbo -- uvx --python cpython-3.13-windows-x86_64-none --from "egbo[mcp] @ https://github.com/thomasat/food_opt/archive/refs/heads/main.zip#subdirectory=python-package" egbo-mcp
+```
+
+Projects are saved in `Documents\EGBO` (on OneDrive, if Windows keeps Documents there).
 
 ## Tests
 

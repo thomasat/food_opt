@@ -1,4 +1,6 @@
 """MCP setup tools, called the way Claude calls them."""
+import sys
+
 import pytest
 
 pytest.importorskip("mcp")
@@ -6,6 +8,7 @@ pytest.importorskip("mcp")
 import anyio  # noqa: E402
 from mcp.client import Client  # noqa: E402
 
+from egbo import _projects, mcp_server  # noqa: E402
 from egbo._projects import open_project  # noqa: E402
 from egbo.mcp_server import server  # noqa: E402
 
@@ -172,17 +175,30 @@ def test_process_parameter_and_range():
 
 
 def test_unwritable_folder_explained(tmp_path, monkeypatch):
-    locked = tmp_path / "locked"
-    locked.mkdir()
-    locked.chmod(0o500)
-    monkeypatch.setenv("EGBO_PROJECTS_DIR", str(locked))
-    try:
-        text, err = call("new_project", name="Oat")
-    finally:
-        locked.chmod(0o700)
+    def refuse(name):
+        raise PermissionError(13, "Permission denied")
+    monkeypatch.setattr(_projects, "create_project", refuse)
+    text, err = call("new_project", name="Oat")
     assert err
-    assert f"Can't read or write {locked}" in text
-    assert "Privacy & Security" in text
+    assert f"Can't read or write {tmp_path}: Permission denied." in text
+
+
+def test_access_hint_on_mac(monkeypatch):
+    monkeypatch.setattr(sys, "platform", "darwin")
+    assert "Privacy & Security" in mcp_server._access_hint()
+
+
+def test_access_hint_on_windows(monkeypatch):
+    monkeypatch.setattr(sys, "platform", "win32")
+    hint = mcp_server._access_hint()
+    assert "Ransomware protection" in hint
+    assert "Privacy & Security" not in hint
+
+
+def test_instructions_name_the_real_folder(tmp_path):
+    text = mcp_server._instructions()
+    assert f"Projects are saved in {tmp_path}." in text
+    assert "~/Documents" not in text
 
 
 def test_setup_drop_lists_numbers():
