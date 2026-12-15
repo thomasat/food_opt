@@ -43,7 +43,7 @@ powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | ie
 ~\.local\bin\uvx.exe --python cpython-3.13-windows-x86_64-none --from "egbo[mcp] @ https://github.com/thomasat/food_opt/archive/refs/heads/main.zip#subdirectory=python-package" egbo-mcp --setup
 ```
 
-The second line downloads about 1.5 GB, once, and ends with **Added Food Optimizer to Claude Desktop**. Quit Claude and open it again.
+The second line downloads about 1.5 GB, once, and ends with **Added Food Optimizer to Claude Desktop**. Then quit Claude and open it again: on a Mac, **Claude → Quit Claude**; on Windows, **≡ → File → Exit** (closing the window isn't enough).
 
 In a new chat, say what you're making:
 

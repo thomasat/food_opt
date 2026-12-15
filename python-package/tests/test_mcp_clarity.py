@@ -52,23 +52,42 @@ def test_suggest_round_replaces_suggest_batch():
     assert "suggest_batch" not in tools
 
 
-STARTERS = {"start_project": "Start a project",
-            "record_scores": "Record tasting scores",
-            "best": "What's best so far"}
+def tool_text():
+    async def tools(c):
+        return {t.name: " ".join(t.description.split())
+                for t in (await c.list_tools()).tools}
+    return run(tools)
 
 
-def test_starting_messages_listed():
+@pytest.mark.parametrize("tool,words", [
+    # Claude Desktop's chat passes tool descriptions, not server instructions:
+    # every rule that matters is in the description of the tool it governs.
+    ("record_results", "never invent"),
+    ("record_results", "get their yes first"),
+    ("record_results", "ask the user; don't change the scale"),
+    ("suggest_round", "never a batch"),
+    ("suggest_round", "formulation 3"),
+    ("list_projects", "explain in three short lines"),
+    ("list_projects", "ask what they're making"),
+    ("new_project", "separate from the Food Optimizer app"),
+    ("add_ingredient", "ask before adding"),
+    ("fix_ingredient", "fix it at 0"),
+    ("set_range", "record their results first"),
+])
+def test_rules_are_in_tool_descriptions(tool, words):
+    assert words in tool_text()[tool]
+
+
+def test_no_starting_messages():
+    """Claude Desktop's chat doesn't show MCP prompts; none are offered."""
     async def prompts(c):
-        return {p.name: p.title for p in (await c.list_prompts()).prompts}
-    assert run(prompts) == STARTERS
+        return (await c.list_prompts()).prompts
+    assert run(prompts) == []
 
 
-@pytest.mark.parametrize("name,words", [
-    ("start_project", "lowest and highest"),
-    ("record_scores", "open formulations"),
-    ("best", "best so far")])
-def test_starting_message_text(name, words):
-    async def text(c):
-        r = await c.get_prompt(name)
-        return r.messages[0].content.text
-    assert words in run(text)
+@pytest.mark.parametrize("tool", ["add_ingredient", "add_process_parameter",
+                                  "add_measurement", "fix_ingredient",
+                                  "set_range", "set_total", "add_limit",
+                                  "add_property_limit"])
+def test_changes_that_drop_open_formulations_say_so(tool):
+    assert mcp_server.DROPS in tool_text()[tool]

@@ -65,9 +65,15 @@ CHANGE = ToolAnnotations(read_only_hint=False, destructive_hint=False)
 PERMANENT = ToolAnnotations(read_only_hint=False, destructive_hint=True)
 
 
-def _tool(annotations: ToolAnnotations):
+DROPS = ("If formulations are open (suggested, not recorded), this drops "
+         "them: record their results first.")
+
+
+def _tool(annotations: ToolAnnotations, note: str = ""):
     """Register a tool: one call at a time, egbo errors passed to Claude,
-    egbo warnings appended as notes."""
+    egbo warnings appended as notes. `note` is added to the description:
+    Claude Desktop's chat passes tool descriptions, not server instructions,
+    so every rule that matters goes in the tool it governs."""
     def register(fn):
         @functools.wraps(fn)
         def run(*args, **kwargs):
@@ -86,6 +92,8 @@ def _tool(annotations: ToolAnnotations):
             notes = [f"Note: {w.message}" for w in caught
                      if issubclass(w.category, UserWarning)]
             return "\n".join([text, *notes])
+        if note:
+            run.__doc__ = f"{fn.__doc__.rstrip()} {note}"
         server.tool(annotations=annotations)(run)
         return run
     return register
@@ -135,14 +143,19 @@ def _change(project, change, summary: str) -> str:
 
 @_tool(CHANGE)
 def new_project(name: str) -> str:
-    """Create an empty project. Add ingredients and measurements next."""
+    """Create an empty project. Add ingredients and measurements next.
+    Projects are separate from the Food Optimizer app's projects."""
     name = _projects.create_project(name)
     return f"Created '{name}' in {_projects.projects_dir()}."
 
 
 @_tool(READ)
 def list_projects() -> str:
-    """List projects with how many results are recorded and open."""
+    """List projects with how many results are recorded and open. If there
+    are none, or the user asks how this works, explain in three short lines:
+    describe what you're making (ingredients with lowest and highest amounts,
+    and what you'll score); make and taste the round; send the scores to get
+    the next round. Then ask what they're making."""
     names = _projects.list_projects()
     if not names:
         return "No projects yet."
@@ -160,19 +173,20 @@ def list_projects() -> str:
 
 # --------------------------------------------------------------------- setup
 
-@_tool(CHANGE)
+@_tool(CHANGE, DROPS)
 def add_ingredient(project: str, name: str, lowest: float, highest: float,
                    keep_lowest: bool = False,
                    baseline: float | None = None) -> str:
     """Add an ingredient with the range to vary it over, or change an
     existing one's range. Mid-project, earlier formulations count as having
-    none of it (or `baseline`, the amount they all used)."""
+    none of it (or `baseline`, the amount they all used). You may suggest
+    ingredients to add; ask before adding."""
     return _change(project, lambda o: o.add_ingredient(
         name, lowest, highest, keep_lowest=keep_lowest, baseline=baseline),
         f"{name.strip()}: {_bounds(lowest, highest)}.")
 
 
-@_tool(CHANGE)
+@_tool(CHANGE, DROPS)
 def add_process_parameter(project: str, name: str, lowest: float,
                           highest: float, baseline: float | None = None,
                           step: float | None = None) -> str:
@@ -183,7 +197,7 @@ def add_process_parameter(project: str, name: str, lowest: float,
         f"{name.strip()}: {_bounds(lowest, highest)}.")
 
 
-@_tool(CHANGE)
+@_tool(CHANGE, DROPS)
 def add_measurement(project: str, name: str, weight: float,
                     goal: Literal["max", "min", "target"] = "max",
                     target: float | None = None,
@@ -203,22 +217,23 @@ def add_measurement(project: str, name: str, weight: float,
                    f"scale {scale}.")
 
 
-@_tool(CHANGE)
+@_tool(CHANGE, DROPS)
 def fix_ingredient(project: str, name: str, value: float) -> str:
-    """Stop varying an ingredient or setting and hold it at `value`. Fix an
-    ingredient at 0 to remove it. Its history stays."""
+    """Stop varying an ingredient or setting and hold it at `value`. To
+    remove an ingredient, fix it at 0; its history stays. Ask before
+    removing one."""
     return _change(project, lambda o: o.fix(name, value),
                    f"{name} fixed at {_num(value)}.")
 
 
-@_tool(CHANGE)
+@_tool(CHANGE, DROPS)
 def set_range(project: str, name: str, lowest: float, highest: float) -> str:
     """Change the range of an ingredient or setting; also un-fixes it."""
     return _change(project, lambda o: o.set_range(name, lowest, highest),
                    f"{name}: {_bounds(lowest, highest)}.")
 
 
-@_tool(CHANGE)
+@_tool(CHANGE, DROPS)
 def set_total(project: str, total: float | None) -> str:
     """Make all ingredients add up to `total` (e.g. 100). None removes it."""
     if total is None:
@@ -228,7 +243,7 @@ def set_total(project: str, total: float | None) -> str:
                    f"Ingredients add up to {_num(total)}.")
 
 
-@_tool(CHANGE)
+@_tool(CHANGE, DROPS)
 def add_limit(project: str, ingredients: list[str],
               lowest: float | None = None,
               highest: float | None = None) -> str:
@@ -238,7 +253,7 @@ def add_limit(project: str, ingredients: list[str],
         f"{' + '.join(ingredients)}: {_bounds(lowest, highest)}.")
 
 
-@_tool(CHANGE)
+@_tool(CHANGE, DROPS)
 def add_property_limit(project: str, property: str,
                        values_per_100g: dict[str, float],
                        lowest: float | None = None,
@@ -292,9 +307,10 @@ def _history_table(opt, rows: list[dict]) -> str:
 
 @_tool(CHANGE)
 def suggest_round(project: str, count: int, replace_open: bool = False) -> str:
-    """Suggest the next round: `count` formulations to make. Refused while
+    """Suggest the next round: `count` formulations to make. Call each one a
+    formulation, by its number (formulation 3), never a batch. Refused while
     suggested formulations are still open, unless replace_open (which drops
-    them)."""
+    them; ask the user first)."""
     with open_project(project) as opt:
         open_before = _open_numbers(opt)
         if open_before and not replace_open:
@@ -345,8 +361,10 @@ def _tell(opt, row: ResultRow) -> int:
 
 @_tool(PERMANENT)
 def record_results(project: str, rows: list[ResultRow]) -> str:
-    """Record tasting results. Permanent. Only scores the user reported;
-    show them the rows and get their yes first. Use the formulation number
+    """Record tasting results. Permanent. Only scores the user reported:
+    never invent, estimate or fill in a result. Show them the rows and get
+    their yes first. If a score is off its scale, ask the user; don't change
+    the scale. Use the formulation number
     from suggest_round; give a recipe only for the user's own formulation.
     If any row is refused, nothing is recorded."""
     with open_project(project) as opt:
@@ -392,28 +410,6 @@ def best_so_far(project: str, count: int = 3) -> str:
     return f"{title}\n\n" + _history_table(opt, best)
 
 
-# ------------------------------------------------- starting messages (+ menu)
-
-@server.prompt(title="Start a project")
-def start_project() -> str:
-    return ("Help me start a Food Optimizer project. Ask me one question at a "
-            "time: what I'm making, each ingredient with its lowest and "
-            "highest amount, and what I'll score (for example taste, 1 to 9). "
-            "Then set it up and suggest the first round.")
-
-
-@server.prompt(title="Record tasting scores")
-def record_scores() -> str:
-    return ("I have tasting scores to record. Show my open formulations, then "
-            "ask me for the scores.")
-
-
-@server.prompt(title="What's best so far")
-def best() -> str:
-    return ("Which formulations are best so far, and what should I make "
-            "next?")
-
-
 # ---------------------------------------------------------------------- main
 
 def _check() -> None:
@@ -444,7 +440,7 @@ def _setup(source: str) -> None:
     except (setup.SetupError, OSError) as e:
         print(e, file=sys.stderr)
         raise SystemExit(1) from e
-    quit_claude = ("File > Exit" if sys.platform == "win32"
+    quit_claude = ("Menu > File > Exit" if sys.platform == "win32"
                    else "Claude > Quit Claude")
     print(f"Added Food Optimizer to Claude Desktop ({path}).\n"
           f"Quit Claude ({quit_claude}) and open it again.")

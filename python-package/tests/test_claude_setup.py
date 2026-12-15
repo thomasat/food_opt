@@ -190,3 +190,14 @@ def test_broken_file_message_prints_on_an_old_windows_console(tmp_path):
     with pytest.raises(setup.SetupError) as e:
         setup.connect(cfg, entry())
     str(e.value).encode("cp1252")
+
+
+@pytest.mark.parametrize("platform,words", [
+    ("win32", "Quit Claude (Menu > File > Exit)"),
+    ("darwin", "Quit Claude (Claude > Quit Claude)")])
+def test_setup_says_how_to_quit_claude(setup_run, monkeypatch, capsys,
+                                       platform, words):
+    mcp_server, _ = setup_run
+    monkeypatch.setattr("sys.platform", platform)
+    mcp_server.main(["--setup"])
+    assert words in capsys.readouterr().out
