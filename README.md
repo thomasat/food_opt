@@ -27,32 +27,41 @@ Needs 64-bit Windows 10 (22H2) or Windows 11 and 2 GB free. Works offline.
 
 ## Use it in Claude
 
-Chat with Claude in the **Claude Desktop** app, and Claude runs Food Optimizer for you. You don't need the Food Optimizer app. It doesn't work in a browser or on a phone. Using Claude Code? See [these steps](python-package/README.md#claude-code).
+Chat with Claude, and Claude runs Food Optimizer for you. Works in the **Claude Desktop** app on Mac or Windows, not in a browser or on a phone. You don't need the Food Optimizer app.
 
-**Mac** (Apple silicon). In Terminal, paste each line and press Return:
+**Set up once:**
 
-```bash
-curl -LsSf https://astral.sh/uv/install.sh | sh
-~/.local/bin/uvx --python 3.13 --from "egbo[mcp] @ https://github.com/thomasat/food_opt/archive/refs/heads/main.zip#subdirectory=python-package" egbo-mcp --setup
-```
+1. Install [Claude Desktop](https://claude.ai/download) and sign in.
+2. Open **Terminal** (Mac: press ⌘ Space, type *Terminal*) or **PowerShell** (Windows: open Start, type *PowerShell*).
+3. Copy the first line for your computer, paste it, and press Return. When it finishes, do the same with the second line.
 
-**Windows** (64-bit). In PowerShell, paste each line and press Enter:
+   **Mac** (M1 or newer):
 
-```powershell
-powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
-~\.local\bin\uvx.exe --python cpython-3.13-windows-x86_64-none --from "egbo[mcp] @ https://github.com/thomasat/food_opt/archive/refs/heads/main.zip#subdirectory=python-package" egbo-mcp --setup
-```
+   ```bash
+   curl -LsSf https://astral.sh/uv/install.sh | sh
+   ~/.local/bin/uvx --python 3.13 --from "egbo[mcp] @ https://github.com/thomasat/food_opt/archive/refs/heads/main.zip#subdirectory=python-package" egbo-mcp --setup
+   ```
 
-The second line downloads about 1.5 GB, once, and ends with **Added Food Optimizer to Claude Desktop**. Then quit Claude and open it again: on a Mac, **Claude → Quit Claude**; on Windows, **≡ → File → Exit** (closing the window isn't enough).
+   **Windows:**
 
-In a new chat, say what you're making:
+   ```powershell
+   powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+   ~\.local\bin\uvx.exe --python cpython-3.13-windows-x86_64-none --from "egbo[mcp] @ https://github.com/thomasat/food_opt/archive/refs/heads/main.zip#subdirectory=python-package" egbo-mcp --setup
+   ```
+
+   The second line downloads about 1.5 GB, so it can take several minutes. It's done when it says **Added Food Optimizer to Claude Desktop**.
+4. Quit Claude and open it again. Mac: **Claude → Quit Claude**. Windows: **≡ → File → Exit** (closing the window isn't enough).
+
+**Then start a new chat**, for example:
 
 - *Start a Food Optimizer project for oat yogurt: oat base 70–90 g, sugar 0–8 g. Score taste 1–9.*
 - *Suggest the first round: 4 formulations.*
-- *Taste scores: formulation 1: 6, 2: 4, 3: 7, 4: 5.* Claude shows the rows; say yes to record.
+- *Taste scores: formulation 1: 6, 2: 4, 3: 7, 4: 5.* (Claude shows the rows; say yes to save them.)
 - *What's best so far?*
 
-Projects are saved in **Documents/EGBO**, separate from the app's projects. Your chats, including recipes and scores, go to Anthropic. Anthropic doesn't train on Team or Enterprise chats; on other plans, turn off model training in Claude's privacy settings.
+Projects are saved in **Documents/EGBO**, apart from the app's projects. Your chats, including recipes and scores, go to Anthropic. Team and Enterprise chats aren't used for training; on other plans, turn off model training in Claude's privacy settings.
+
+Using Claude Code instead? See [these steps](python-package/README.md#claude-code).
 
 ## Start with the example
 
