@@ -27,7 +27,7 @@ Needs 64-bit Windows 10 (22H2) or Windows 11 and 2 GB free. Works offline.
 
 ## Use it in Claude
 
-Chat with Claude Desktop, and Claude runs Food Optimizer's engine for you. No app needed. Needs Claude Desktop, signed in.
+Chat with Claude in the **Claude Desktop** app, and Claude runs Food Optimizer for you. You don't need the Food Optimizer app. It doesn't work in a browser or on a phone. Using Claude Code? See [these steps](python-package/README.md#claude-code).
 
 **Mac** (Apple silicon). In Terminal, paste each line and press Return:
 
