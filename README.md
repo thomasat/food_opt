@@ -33,23 +33,37 @@ Chat with Claude, and Claude runs Food Optimizer for you. Works in the **Claude 
 
 1. Install [Claude Desktop](https://claude.ai/download) and sign in.
 2. Open **Terminal** (Mac: press ⌘ Space, type *Terminal*) or **PowerShell** (Windows: open Start, type *PowerShell*).
-3. Copy the first line for your computer, paste it, and press Return. When it finishes, do the same with the second line.
+3. Run two commands, one at a time. For each: click the copy button at the top right of its box, paste into Terminal or PowerShell, and press Return (Enter on Windows). Wait for the first to finish before the second.
 
-   **Mac** (M1 or newer):
+   **Mac** (M1 or newer)
+
+   First:
 
    ```bash
    curl -LsSf https://astral.sh/uv/install.sh | sh
+   ```
+
+   Then:
+
+   ```bash
    ~/.local/bin/uvx --python 3.13 --from "egbo[mcp] @ https://github.com/thomasat/food_opt/archive/refs/heads/main.zip#subdirectory=python-package" egbo-mcp --setup
    ```
 
-   **Windows:**
+   **Windows**
+
+   First:
 
    ```powershell
    powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+   ```
+
+   Then:
+
+   ```powershell
    ~\.local\bin\uvx.exe --python cpython-3.13-windows-x86_64-none --from "egbo[mcp] @ https://github.com/thomasat/food_opt/archive/refs/heads/main.zip#subdirectory=python-package" egbo-mcp --setup
    ```
 
-   The second line downloads about 1.5 GB, so it can take several minutes. It's done when it says **Added Food Optimizer to Claude Desktop**.
+   The second command downloads about 1.5 GB, so it can take several minutes. It's done when it says **Added Food Optimizer to Claude Desktop**.
 4. Quit Claude and open it again. Mac: **Claude → Quit Claude**. Windows: **≡ → File → Exit** (closing the window isn't enough).
 
 **Then start a new chat**, for example:
