@@ -1,0 +1,21 @@
+# Sets up Food Optimizer in Claude Desktop on Windows.
+# Installs uv if needed, then connects Food Optimizer to Claude Desktop.
+# Usage: powershell -ExecutionPolicy ByPass -c "irm https://raw.githubusercontent.com/thomasat/food_opt/main/python-package/setup/windows.ps1 | iex"
+$source = $env:EGBO_SOURCE
+if (-not $source) {
+    $source = 'egbo[mcp] @ https://github.com/thomasat/food_opt/archive/refs/heads/main.zip#subdirectory=python-package'
+}
+
+$uvx = (Get-Command uvx -ErrorAction SilentlyContinue).Source
+if (-not $uvx) {
+    Write-Host 'Installing uv...'
+    Invoke-RestMethod https://astral.sh/uv/install.ps1 | Invoke-Expression
+    $uvx = Join-Path $HOME '.local\bin\uvx.exe'
+}
+
+if (-not (Test-Path $uvx)) {
+    Write-Host "Couldn't install uv. Check your internet connection and run the command again." -ForegroundColor Red
+} else {
+    Write-Host 'Downloading Food Optimizer (about 1.5 GB, several minutes)...'
+    & $uvx --python cpython-3.13-windows-x86_64-none --from $source egbo-mcp --setup
+}
