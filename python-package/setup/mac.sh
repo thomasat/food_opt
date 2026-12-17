@@ -21,4 +21,5 @@ if [ ! -x "$UVX" ]; then
 fi
 
 echo "Downloading Food Optimizer (about 1.5 GB, several minutes)..."
+export PYTHONWARNINGS=ignore  # library notices would read as errors
 exec "$UVX" --python 3.13 --from "$SOURCE" egbo-mcp --setup

@@ -61,12 +61,14 @@ mac_only = pytest.mark.skipif(sys.platform == "win32", reason="sh script")
 
 @mac_only
 def test_mac_runs_setup_with_installed_uvx(tmp_path):
+    """PyTorch's deprecation notices would read as errors: setup hides them."""
     args = tmp_path / "args"
-    fake_bin(tmp_path, "uvx", f'printf "%s\\n" "$@" > {args}\n')
+    fake_bin(tmp_path, "uvx",
+             f'printf "%s\\n" "$PYTHONWARNINGS" "$@" > {args}\n')
     result = run_mac(tmp_path)
     assert result.returncode == 0, result.stderr
     assert args.read_text().splitlines() == [
-        "--python", "3.13", "--from", SOURCE, "egbo-mcp", "--setup"]
+        "ignore", "--python", "3.13", "--from", SOURCE, "egbo-mcp", "--setup"]
 
 
 @mac_only
@@ -104,7 +106,8 @@ def test_mac_refuses_intel_and_other_systems(tmp_path, arm64, system):
 @pytest.mark.skipif(sys.platform != "win32", reason="PowerShell script")
 def test_windows_runs_setup_with_installed_uvx(tmp_path):
     args = tmp_path / "args.txt"
-    (tmp_path / "uvx.cmd").write_text(f"@echo %* > \"{args}\"\r\n")
+    (tmp_path / "uvx.cmd").write_text(
+        f"@echo %PYTHONWARNINGS% %* > \"{args}\"\r\n")
     env = dict(os.environ, PATH=f"{tmp_path};{os.environ['PATH']}")
     env.pop("EGBO_SOURCE", None)
     result = subprocess.run(
@@ -114,5 +117,6 @@ def test_windows_runs_setup_with_installed_uvx(tmp_path):
         env=env, text=True, capture_output=True)
     assert result.returncode == 0, result.stderr
     line = args.read_text()
+    assert line.startswith("ignore ")
     assert f"--python {PYTHON['win32']} --from" in line
     assert "egbo-mcp --setup" in line

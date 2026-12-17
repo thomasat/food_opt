@@ -17,5 +17,7 @@ if (-not (Test-Path $uvx)) {
     Write-Host "Couldn't install uv. Check your internet connection and run the command again." -ForegroundColor Red
 } else {
     Write-Host 'Downloading Food Optimizer (about 1.5 GB, several minutes)...'
+    $env:PYTHONWARNINGS = 'ignore'  # library notices would read as errors
     & $uvx --python cpython-3.13-windows-x86_64-none --from $source egbo-mcp --setup
+    Remove-Item Env:PYTHONWARNINGS
 }

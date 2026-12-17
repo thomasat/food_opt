@@ -426,10 +426,8 @@ def _check() -> None:
 def _setup(source: str) -> None:
     """Warm up, then add Food Optimizer to Claude Desktop."""
     import os
-    import warnings
     from pathlib import Path
     from egbo import _claude_setup as setup
-    warnings.simplefilter("ignore")  # library notices read as errors here
     for stream in (sys.stdout, sys.stderr):  # a user name the console can't show
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(errors="replace")

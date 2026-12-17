@@ -202,16 +202,3 @@ def test_setup_says_how_to_quit_claude(setup_run, monkeypatch, capsys,
     mcp_server.main(["--setup"])
     assert words in capsys.readouterr().out
 
-
-def test_setup_hides_python_warnings(setup_run, monkeypatch):
-    """PyTorch's deprecation notices look like errors to someone who just
-    pasted one command."""
-    import warnings
-    mcp_server, cfg = setup_run
-    monkeypatch.setattr(mcp_server, "_check", lambda: warnings.warn(
-        "torch.jit.script is deprecated", FutureWarning))
-    with warnings.catch_warnings(record=True) as seen:
-        warnings.simplefilter("always")
-        mcp_server.main(["--setup"])
-    assert seen == []
-    assert "food-optimizer" in json.loads(cfg.read_text())["mcpServers"]
