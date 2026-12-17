@@ -1,6 +1,6 @@
 # Food Optimizer
 
-[**Download Food Optimizer 0.10.0 for Mac**](https://github.com/thomasat/food_opt/releases/download/v0.10.0/FoodOptimizer-0.10.0.dmg) · [**Download Food Optimizer 0.10.0 for Windows**](https://github.com/thomasat/food_opt/releases/download/v0.10.0/FoodOptimizer-0.10.0-Windows.exe)
+[**Download Food Optimizer 0.10.0 for Mac**](https://github.com/thomasat/food_opt/releases/download/v0.10.0/FoodOptimizer-0.10.0.dmg) · [**Download Food Optimizer 0.10.0 for Windows**](https://github.com/thomasat/food_opt/releases/download/v0.10.0/FoodOptimizer-0.10.0-Windows.exe) · [**Use it in Claude**](#use-it-in-claude)
 
 Food Optimizer helps food scientists explore ingredient compositions and process settings. Define what can vary, choose measurements and targets, then generate formulations to prepare and evaluate. The app uses recorded results to suggest what to try next.
 
@@ -24,6 +24,33 @@ In Numbers, select the sheet tabs if workbook links do not open.
 [**Download FoodOptimizer-0.10.0-Windows.exe**](https://github.com/thomasat/food_opt/releases/download/v0.10.0/FoodOptimizer-0.10.0-Windows.exe)
 
 Needs 64-bit Windows 10 (22H2) or Windows 11 and 2 GB free. Works offline.
+
+## Use it in Claude
+
+Chat with Claude, and Claude runs Food Optimizer for you. Needs the **Claude Desktop** app on a Mac (M1 or newer) or a Windows PC.
+
+**Set up once**
+
+1. Install [Claude Desktop](https://claude.ai/download) and sign in.
+2. Open **Terminal** (Mac: press ⌘ Space, type *Terminal*) or **PowerShell** (Windows: open Start, type *PowerShell*).
+3. Copy the line for your computer with the copy icon at the right of its box. Paste it in and press Return.
+
+   **Mac**
+   ```bash
+   curl -LsSf https://raw.githubusercontent.com/thomasat/food_opt/main/python-package/setup/mac.sh | sh
+   ```
+   **Windows**
+   ```powershell
+   powershell -ExecutionPolicy ByPass -c "irm https://raw.githubusercontent.com/thomasat/food_opt/main/python-package/setup/windows.ps1 | iex"
+   ```
+   Text scrolls for several minutes. It's done when it says **Added Food Optimizer to Claude Desktop**.
+4. Quit Claude and open it again. Mac: **Claude → Quit Claude**. Windows: **≡ → File → Exit** (closing the window isn't enough).
+
+**Then chat**, for example: *Start a Food Optimizer project for oat yogurt: oat base 70–90 g, sugar 0–8 g. Score taste 1–9.*
+
+Projects are saved in **Documents/EGBO**. Your chats, including recipes and scores, go to Anthropic; Claude's privacy settings control whether they're used for training.
+
+Using Claude Code? See [these steps](python-package/README.md#claude-code).
 
 ## Start with the example
 

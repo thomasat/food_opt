@@ -5,6 +5,7 @@ import copy
 import json
 import os
 import tempfile
+import time
 from dataclasses import asdict
 
 from egbo._limits import PropertyLimit, QuantityLimit
@@ -80,6 +81,19 @@ def from_dict(cls, d: dict):
     return opt
 
 
+def _replace(temp, path, tries: int = 10) -> None:
+    """os.replace, retried while another program briefly holds the file (on
+    Windows, antivirus or OneDrive)."""
+    for attempt in range(tries):
+        try:
+            os.replace(temp, path)
+            return
+        except PermissionError:
+            if attempt == tries - 1:
+                raise
+            time.sleep(0.1)
+
+
 def save(opt, path) -> None:
     """Write beside the target, then replace it: a failed save leaves the
     old file whole."""
@@ -89,7 +103,7 @@ def save(opt, path) -> None:
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as fh:
             json.dump(to_dict(opt), fh, indent=2, allow_nan=False)
-        os.replace(temp, path)
+        _replace(temp, path)
     except BaseException:
         if os.path.exists(temp):
             os.remove(temp)

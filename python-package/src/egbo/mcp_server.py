@@ -7,6 +7,7 @@ other's changes.
 import argparse
 import functools
 import math
+import sys
 import threading
 import warnings
 from typing import Literal
@@ -23,18 +24,40 @@ from egbo import _projects
 from egbo._projects import load_project, open_project
 from egbo.optimizer import COLD_START_RUNS
 
-INSTRUCTIONS = (
-    "egbo suggests formulations to make next from tasting results. Record only "
-    "scores the user reported: never invent, estimate or fill in a result. "
-    "Before record_results, show the user the rows you will record and wait "
-    "for their yes; recording is permanent. You may suggest adding or removing "
-    "ingredients; ask before making the change. To remove an ingredient, fix "
-    "it at 0. Changing ingredients, settings, ranges or limits drops "
-    "suggested formulations not yet recorded: record their results first. "
-    "If a score is off its scale, ask the user; don't change the scale. "
-    "Projects are saved in ~/Documents/EGBO.")
+def _instructions() -> str:
+    return (
+        "Food Optimizer (the egbo engine) suggests formulations to make next "
+        "from tasting results. Use the Food Optimizer app's words: a round is "
+        "the formulations suggested together; call each one a formulation, by "
+        "its number (formulation 3), never a batch. If the user has no "
+        "projects yet or asks how this works, explain in three short lines: "
+        "describe what you're making (ingredients with lowest and highest "
+        "amounts, and what you'll score); make and taste the round; send the "
+        "scores to get the next round. Then ask what they're making. "
+        "Record only scores the user reported: never invent, estimate or fill "
+        "in a result. Before record_results, show the user the rows you will "
+        "record and wait for their yes; recording is permanent. You may "
+        "suggest adding or removing ingredients; ask before making the "
+        "change. To remove an ingredient, fix it at 0. Changing ingredients, "
+        "settings, ranges or limits drops suggested formulations not yet "
+        "recorded: record their results first. If a score is off its scale, "
+        "ask the user; don't change the scale. "
+        f"Projects are saved in {_projects.projects_dir()}, separate from the "
+        "Food Optimizer app's projects.")
 
-server = MCPServer("egbo", instructions=INSTRUCTIONS)
+
+def _access_hint() -> str:
+    """Where to let egbo use the projects folder, on this computer."""
+    if sys.platform == "darwin":
+        return (" On a Mac, allow Claude to use that folder in System Settings"
+                " → Privacy & Security → Files and Folders.")
+    if sys.platform == "win32":
+        return (" On Windows, Ransomware protection may block it: allow Python"
+                " in Windows Security, or ask IT.")
+    return ""
+
+
+server = MCPServer("Food Optimizer", instructions=_instructions())
 
 _lock = threading.Lock()
 READ = ToolAnnotations(read_only_hint=True)
@@ -42,9 +65,15 @@ CHANGE = ToolAnnotations(read_only_hint=False, destructive_hint=False)
 PERMANENT = ToolAnnotations(read_only_hint=False, destructive_hint=True)
 
 
-def _tool(annotations: ToolAnnotations):
+DROPS = ("If formulations are open (suggested, not recorded), this drops "
+         "them: record their results first.")
+
+
+def _tool(annotations: ToolAnnotations, note: str = ""):
     """Register a tool: one call at a time, egbo errors passed to Claude,
-    egbo warnings appended as notes."""
+    egbo warnings appended as notes. `note` is added to the description:
+    Claude Desktop's chat passes tool descriptions, not server instructions,
+    so every rule that matters goes in the tool it governs."""
     def register(fn):
         @functools.wraps(fn)
         def run(*args, **kwargs):
@@ -59,12 +88,12 @@ def _tool(annotations: ToolAnnotations):
                 except OSError as e:
                     raise ToolError(
                         f"Can't read or write {_projects.projects_dir()}: "
-                        f"{e.strerror or e}. On a Mac, allow Claude to use "
-                        "that folder in System Settings → Privacy & Security "
-                        "→ Files and Folders.") from e
+                        f"{e.strerror or e}.{_access_hint()}") from e
             notes = [f"Note: {w.message}" for w in caught
                      if issubclass(w.category, UserWarning)]
             return "\n".join([text, *notes])
+        if note:
+            run.__doc__ = f"{fn.__doc__.rstrip()} {note}"
         server.tool(annotations=annotations)(run)
         return run
     return register
@@ -114,14 +143,19 @@ def _change(project, change, summary: str) -> str:
 
 @_tool(CHANGE)
 def new_project(name: str) -> str:
-    """Create an empty project. Add ingredients and measurements next."""
+    """Create an empty project. Add ingredients and measurements next.
+    Projects are separate from the Food Optimizer app's projects."""
     name = _projects.create_project(name)
     return f"Created '{name}' in {_projects.projects_dir()}."
 
 
 @_tool(READ)
 def list_projects() -> str:
-    """List projects with how many results are recorded and open."""
+    """List projects with how many results are recorded and open. If there
+    are none, or the user asks how this works, explain in three short lines:
+    describe what you're making (ingredients with lowest and highest amounts,
+    and what you'll score); make and taste the round; send the scores to get
+    the next round. Then ask what they're making."""
     names = _projects.list_projects()
     if not names:
         return "No projects yet."
@@ -139,19 +173,20 @@ def list_projects() -> str:
 
 # --------------------------------------------------------------------- setup
 
-@_tool(CHANGE)
+@_tool(CHANGE, DROPS)
 def add_ingredient(project: str, name: str, lowest: float, highest: float,
                    keep_lowest: bool = False,
                    baseline: float | None = None) -> str:
     """Add an ingredient with the range to vary it over, or change an
     existing one's range. Mid-project, earlier formulations count as having
-    none of it (or `baseline`, the amount they all used)."""
+    none of it (or `baseline`, the amount they all used). You may suggest
+    ingredients to add; ask before adding."""
     return _change(project, lambda o: o.add_ingredient(
         name, lowest, highest, keep_lowest=keep_lowest, baseline=baseline),
         f"{name.strip()}: {_bounds(lowest, highest)}.")
 
 
-@_tool(CHANGE)
+@_tool(CHANGE, DROPS)
 def add_process_parameter(project: str, name: str, lowest: float,
                           highest: float, baseline: float | None = None,
                           step: float | None = None) -> str:
@@ -162,7 +197,7 @@ def add_process_parameter(project: str, name: str, lowest: float,
         f"{name.strip()}: {_bounds(lowest, highest)}.")
 
 
-@_tool(CHANGE)
+@_tool(CHANGE, DROPS)
 def add_measurement(project: str, name: str, weight: float,
                     goal: Literal["max", "min", "target"] = "max",
                     target: float | None = None,
@@ -182,22 +217,23 @@ def add_measurement(project: str, name: str, weight: float,
                    f"scale {scale}.")
 
 
-@_tool(CHANGE)
+@_tool(CHANGE, DROPS)
 def fix_ingredient(project: str, name: str, value: float) -> str:
-    """Stop varying an ingredient or setting and hold it at `value`. Fix an
-    ingredient at 0 to remove it. Its history stays."""
+    """Stop varying an ingredient or setting and hold it at `value`. To
+    remove an ingredient, fix it at 0; its history stays. Ask before
+    removing one."""
     return _change(project, lambda o: o.fix(name, value),
                    f"{name} fixed at {_num(value)}.")
 
 
-@_tool(CHANGE)
+@_tool(CHANGE, DROPS)
 def set_range(project: str, name: str, lowest: float, highest: float) -> str:
     """Change the range of an ingredient or setting; also un-fixes it."""
     return _change(project, lambda o: o.set_range(name, lowest, highest),
                    f"{name}: {_bounds(lowest, highest)}.")
 
 
-@_tool(CHANGE)
+@_tool(CHANGE, DROPS)
 def set_total(project: str, total: float | None) -> str:
     """Make all ingredients add up to `total` (e.g. 100). None removes it."""
     if total is None:
@@ -207,7 +243,7 @@ def set_total(project: str, total: float | None) -> str:
                    f"Ingredients add up to {_num(total)}.")
 
 
-@_tool(CHANGE)
+@_tool(CHANGE, DROPS)
 def add_limit(project: str, ingredients: list[str],
               lowest: float | None = None,
               highest: float | None = None) -> str:
@@ -217,7 +253,7 @@ def add_limit(project: str, ingredients: list[str],
         f"{' + '.join(ingredients)}: {_bounds(lowest, highest)}.")
 
 
-@_tool(CHANGE)
+@_tool(CHANGE, DROPS)
 def add_property_limit(project: str, property: str,
                        values_per_100g: dict[str, float],
                        lowest: float | None = None,
@@ -234,7 +270,7 @@ def add_property_limit(project: str, property: str,
 # -------------------------------------------------------------------- rounds
 
 class ResultRow(BaseModel):
-    """One tasted formulation: its number from suggest_batch, or for the
+    """One tasted formulation: its number from suggest_round, or for the
     user's own formulation its recipe; and a score for every measurement."""
     formulation: int | None = None
     recipe: dict[str, float] | None = None
@@ -270,9 +306,11 @@ def _history_table(opt, rows: list[dict]) -> str:
 
 
 @_tool(CHANGE)
-def suggest_batch(project: str, count: int, replace_open: bool = False) -> str:
-    """Suggest `count` formulations to make next. Refused while suggested
-    formulations are still open, unless replace_open (which drops them)."""
+def suggest_round(project: str, count: int, replace_open: bool = False) -> str:
+    """Suggest the next round: `count` formulations to make. Call each one a
+    formulation, by its number (formulation 3), never a batch. Refused while
+    suggested formulations are still open, unless replace_open (which drops
+    them; ask the user first)."""
     with open_project(project) as opt:
         open_before = _open_numbers(opt)
         if open_before and not replace_open:
@@ -323,9 +361,11 @@ def _tell(opt, row: ResultRow) -> int:
 
 @_tool(PERMANENT)
 def record_results(project: str, rows: list[ResultRow]) -> str:
-    """Record tasting results. Permanent. Only scores the user reported;
-    show them the rows and get their yes first. Use the formulation number
-    from suggest_batch; give a recipe only for the user's own formulation.
+    """Record tasting results. Permanent. Only scores the user reported:
+    never invent, estimate or fill in a result. Show them the rows and get
+    their yes first. If a score is off its scale, ask the user; don't change
+    the scale. Use the formulation number
+    from suggest_round; give a recipe only for the user's own formulation.
     If any row is refused, nothing is recorded."""
     with open_project(project) as opt:
         done = []
@@ -383,13 +423,45 @@ def _check() -> None:
     print("egbo is ready")
 
 
+def _setup(source: str) -> None:
+    """Warm up, then add Food Optimizer to Claude Desktop."""
+    import os
+    from pathlib import Path
+    from egbo import _claude_setup as setup
+    for stream in (sys.stdout, sys.stderr):  # a user name the console can't show
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(errors="replace")
+    _check()
+    try:
+        home = Path.home()
+        path = setup.config_path(sys.platform, home=home, env=os.environ)
+        uvx = setup.find_uvx(home, sys.platform)
+        setup.connect(path, setup.server_entry(sys.platform, uvx, source))
+    except (setup.SetupError, OSError) as e:
+        print(e, file=sys.stderr)
+        raise SystemExit(1) from e
+    quit_claude = ("Menu > File > Exit" if sys.platform == "win32"
+                   else "Claude > Quit Claude")
+    print(f"Added Food Optimizer to Claude Desktop ({path}).\n"
+          f"Quit Claude ({quit_claude}) and open it again.")
+
+
 def main(argv: list[str] | None = None) -> None:
-    """egbo-mcp: serve egbo over stdio; --check to warm up and exit."""
+    """egbo-mcp: serve egbo over stdio; --check to warm up and exit;
+    --setup to also add it to Claude Desktop."""
     parser = argparse.ArgumentParser(
         prog="egbo-mcp", description="egbo for Claude Desktop and Claude Code")
     parser.add_argument("--check", action="store_true",
                         help="load everything once, print 'egbo is ready'")
-    if parser.parse_args(argv).check:
+    parser.add_argument("--setup", action="store_true",
+                        help="--check, then add Food Optimizer to Claude Desktop")
+    parser.add_argument("--source", help=argparse.SUPPRESS)
+    args = parser.parse_args(argv)
+    if args.setup:
+        from egbo._claude_setup import SOURCE
+        _setup(args.source or SOURCE)
+        return
+    if args.check:
         _check()
         return
     server.run("stdio")

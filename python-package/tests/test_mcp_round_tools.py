@@ -37,7 +37,7 @@ def setup():
 
 
 def record_round(n, first_score=3):
-    ok("suggest_batch", project="Oat", count=n)
+    ok("suggest_round", project="Oat", count=n)
     numbers = [row["formulation"] for row in load_project("Oat").pending()]
     rows = [{"formulation": no, "results": {"Creaminess": first_score + k}}
             for k, no in enumerate(numbers)]
@@ -46,7 +46,7 @@ def record_round(n, first_score=3):
 
 def test_full_round_and_reload():
     setup()
-    table = ok("suggest_batch", project="Oat", count=3)
+    table = ok("suggest_round", project="Oat", count=3)
     assert "| # | Pea protein | Coconut oil |" in table
     for no in (1, 2, 3):
         assert f"| {no} |" in table
@@ -65,7 +65,7 @@ def test_full_round_and_reload():
 
 def test_show_pending_lists_open_rows():
     setup()
-    ok("suggest_batch", project="Oat", count=2)
+    ok("suggest_round", project="Oat", count=2)
     pending = ok("show_pending", project="Oat")
     assert "| 1 |" in pending and "| 2 |" in pending
 
@@ -77,7 +77,7 @@ def test_empty_history():
 
 def test_recorded_recipe_is_exact_not_rounded():
     setup()
-    ok("suggest_batch", project="Oat", count=1)
+    ok("suggest_round", project="Oat", count=1)
     suggested = load_project("Oat").pending()[0]["recipe"]
     ok("record_results", project="Oat",
        rows=[{"formulation": 1, "results": {"Creaminess": 5}}])
@@ -86,7 +86,7 @@ def test_recorded_recipe_is_exact_not_rounded():
 
 def test_bad_row_records_nothing():
     setup()
-    ok("suggest_batch", project="Oat", count=2)
+    ok("suggest_round", project="Oat", count=2)
     text, err = call("record_results", project="Oat", rows=[
         {"formulation": 1, "results": {"Creaminess": 5}},
         {"formulation": 2, "results": {"Creaminess": 99}}])
@@ -98,7 +98,7 @@ def test_bad_row_records_nothing():
 
 def test_unknown_measurement_row_refused():
     setup()
-    ok("suggest_batch", project="Oat", count=1)
+    ok("suggest_round", project="Oat", count=1)
     text, err = call("record_results", project="Oat", rows=[
         {"formulation": 1, "results": {"Creaminess": 5, "Sweet": 3}}])
     assert err and "Row 1: 'Sweet' is not a measurement" in text
@@ -106,7 +106,7 @@ def test_unknown_measurement_row_refused():
 
 def test_recorded_number_refused():
     setup()
-    ok("suggest_batch", project="Oat", count=3)
+    ok("suggest_round", project="Oat", count=3)
     ok("record_results", project="Oat",
        rows=[{"formulation": 1, "results": {"Creaminess": 5}}])
     text, err = call("record_results", project="Oat",
@@ -119,7 +119,7 @@ def test_recorded_number_refused():
 
 def test_same_number_twice_in_one_call_refused():
     setup()
-    ok("suggest_batch", project="Oat", count=2)
+    ok("suggest_round", project="Oat", count=2)
     text, err = call("record_results", project="Oat", rows=[
         {"formulation": 1, "results": {"Creaminess": 5}},
         {"formulation": 1, "results": {"Creaminess": 6}}])
@@ -129,7 +129,7 @@ def test_same_number_twice_in_one_call_refused():
 
 def test_own_formulation():
     setup()
-    ok("suggest_batch", project="Oat", count=2)
+    ok("suggest_round", project="Oat", count=2)
     text = ok("record_results", project="Oat", rows=[
         {"recipe": {"Pea protein": 5, "Coconut oil": 1},
          "results": {"Creaminess": 6}}])
@@ -139,7 +139,7 @@ def test_own_formulation():
 
 def test_both_or_neither_refused():
     setup()
-    ok("suggest_batch", project="Oat", count=1)
+    ok("suggest_round", project="Oat", count=1)
     text, err = call("record_results", project="Oat", rows=[
         {"formulation": 1, "recipe": {"Pea protein": 5, "Coconut oil": 1},
          "results": {"Creaminess": 6}}])
@@ -153,7 +153,7 @@ def test_mid_project_add_then_suggest():
     setup()
     record_round(3)
     ok("add_ingredient", project="Oat", name="Sugar", lowest=0, highest=3)
-    table = ok("suggest_batch", project="Oat", count=2)
+    table = ok("suggest_round", project="Oat", count=2)
     assert "| # | Pea protein | Coconut oil | Sugar |" in table
 
 
@@ -187,7 +187,7 @@ def test_repeated_recipes_recorded_under_the_number_asked():
     ok("add_process_parameter", project="Oven", name="Temp", lowest=60,
        highest=70, step=10)
     ok("add_measurement", project="Oven", name="Crisp", weight=1)
-    ok("suggest_batch", project="Oven", count=4)
+    ok("suggest_round", project="Oven", count=4)
     pending = load_project("Oven").pending()
     by_temp = {}
     for row in pending:
@@ -200,19 +200,19 @@ def test_repeated_recipes_recorded_under_the_number_asked():
     assert load_project("Oven").formulation_ids == [second, first]
 
 
-def test_suggest_batch_refuses_while_formulations_open():
+def test_suggest_round_refuses_while_formulations_open():
     setup()
-    ok("suggest_batch", project="Oat", count=2)
-    text, err = call("suggest_batch", project="Oat", count=2)
+    ok("suggest_round", project="Oat", count=2)
+    text, err = call("suggest_round", project="Oat", count=2)
     assert err and "Formulations 1, 2 are still open" in text
     assert [r["formulation"] for r in load_project("Oat").pending()] == [1, 2]
-    table = ok("suggest_batch", project="Oat", count=2, replace_open=True)
+    table = ok("suggest_round", project="Oat", count=2, replace_open=True)
     assert "| 3 |" in table and "Dropped 2 open formulations (1, 2)." in table
 
 
 def test_dropped_number_says_it_was_replaced():
     setup()
-    ok("suggest_batch", project="Oat", count=2)
+    ok("suggest_round", project="Oat", count=2)
     ok("add_ingredient", project="Oat", name="Sugar", lowest=0, highest=3)
     text, err = call("record_results", project="Oat",
                      rows=[{"formulation": 1, "results": {"Creaminess": 5}}])
@@ -221,7 +221,7 @@ def test_dropped_number_says_it_was_replaced():
 
 def test_off_scale_message_does_not_suggest_changing_the_scale():
     setup()
-    ok("suggest_batch", project="Oat", count=1)
+    ok("suggest_round", project="Oat", count=1)
     text, err = call("record_results", project="Oat",
                      rows=[{"formulation": 1, "results": {"Creaminess": 75}}])
     assert err and "Row 1: Creaminess: 75 is outside its scale 0 to 10" in text

@@ -1,6 +1,7 @@
 """Inputs that would be silently changed are refused; state is left alone."""
 import json
 import os
+import time
 
 import pytest
 import torch
@@ -144,6 +145,32 @@ def test_save_is_atomic(tmp_path, monkeypatch):
         opt.save(path)
     assert path.read_text(encoding="utf-8") == original
     assert [p.name for p in tmp_path.iterdir()] == ["o.json"]
+
+
+def test_save_retries_a_briefly_locked_file(tmp_path, monkeypatch):
+    """Windows: antivirus or OneDrive can hold the file for a moment."""
+    real, calls = os.replace, []
+
+    def flaky(src, dst):
+        calls.append(1)
+        if len(calls) < 3:
+            raise PermissionError(13, "Access is denied")
+        real(src, dst)
+    monkeypatch.setattr(os, "replace", flaky)
+    monkeypatch.setattr(time, "sleep", lambda s: None)
+    _two().save(tmp_path / "o.json")
+    assert len(calls) == 3
+    assert [p.name for p in tmp_path.iterdir()] == ["o.json"]
+
+
+def test_save_gives_up_on_a_locked_file(tmp_path, monkeypatch):
+    def locked(src, dst):
+        raise PermissionError(13, "Access is denied")
+    monkeypatch.setattr(os, "replace", locked)
+    monkeypatch.setattr(time, "sleep", lambda s: None)
+    with pytest.raises(PermissionError):
+        _two().save(tmp_path / "o.json")
+    assert list(tmp_path.iterdir()) == []
 
 
 def test_from_dict_missing_key_named():
