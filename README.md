@@ -33,15 +33,19 @@ Chat with Claude, and Claude runs Food Optimizer for you. Needs the **Claude Des
 
 1. Install [Claude Desktop](https://claude.ai/download) and sign in.
 2. Open **Terminal** (Mac: press ⌘ Space, type *Terminal*) or **PowerShell** (Windows: open Start, type *PowerShell*).
-3. Copy the line for your computer with the copy icon at the right of its box. Paste it in and press Return.
+3. Copy the command for your computer with the copy icon at the right of its box. Paste it in and press Return.
 
    **Mac**
    ```bash
    curl -LsSf https://raw.githubusercontent.com/thomasat/food_opt/main/python-package/setup/mac.sh | sh
    ```
-   **Windows**
+   **Windows** has two. Run the first:
    ```powershell
-   powershell -ExecutionPolicy ByPass -c "irm https://raw.githubusercontent.com/thomasat/food_opt/main/python-package/setup/windows.ps1 | iex"
+   winget install --id astral-sh.uv -e --accept-source-agreements --accept-package-agreements
+   ```
+   Close PowerShell, open it again, and run the second:
+   ```powershell
+   uvx --python cpython-3.13-windows-x86_64-none --from "egbo[mcp] @ https://github.com/thomasat/food_opt/archive/refs/heads/main.zip#subdirectory=python-package" egbo-mcp --setup
    ```
    Text scrolls for several minutes. It's done when it says **Added Food Optimizer to Claude Desktop**.
 4. Quit Claude and open it again. Mac: **Claude → Quit Claude**. Windows: **≡ → File → Exit** (closing the window isn't enough).

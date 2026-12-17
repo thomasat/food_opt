@@ -80,11 +80,16 @@ curl -LsSf https://astral.sh/uv/install.sh | sh
 
 ### Windows
 
-In PowerShell, paste each line and press Enter:
+In PowerShell, install uv with winget:
 
 ```powershell
-powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
-~\.local\bin\uvx.exe --python cpython-3.13-windows-x86_64-none --from "egbo[mcp] @ https://github.com/thomasat/food_opt/archive/refs/heads/main.zip#subdirectory=python-package" egbo-mcp --setup
+winget install --id astral-sh.uv -e --accept-source-agreements --accept-package-agreements
+```
+
+Then close PowerShell, open it again (so it finds `uvx`), and run:
+
+```powershell
+uvx --python cpython-3.13-windows-x86_64-none --from "egbo[mcp] @ https://github.com/thomasat/food_opt/archive/refs/heads/main.zip#subdirectory=python-package" egbo-mcp --setup
 ```
 
 The second line downloads about 1.5 GB, once. It ends with `Added Food Optimizer to Claude Desktop`. Then quit Claude and open it again: on a Mac, **Claude → Quit Claude**; on Windows, **≡ → File → Exit** (closing the window isn't enough).
