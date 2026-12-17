@@ -9,7 +9,7 @@ if (-not $source) {
 $uvx = (Get-Command uvx -ErrorAction SilentlyContinue).Source
 if (-not $uvx) {
     Write-Host 'Installing uv...'
-    Invoke-RestMethod https://astral.sh/uv/install.ps1 | Invoke-Expression
+    Invoke-RestMethod https://astral.sh/uv/install.ps1 | Invoke-Expression 6>$null  # its PATH advice doesn't apply here
     $uvx = Join-Path $HOME '.local\bin\uvx.exe'
 }
 

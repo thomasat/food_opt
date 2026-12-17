@@ -12,7 +12,7 @@ fi
 UVX="$(command -v uvx)"
 if [ -z "$UVX" ]; then
   echo "Installing uv..."
-  curl -LsSf https://astral.sh/uv/install.sh | sh
+  curl -LsSf https://astral.sh/uv/install.sh | sh -s -- --quiet
   UVX="${XDG_BIN_HOME:-$HOME/.local/bin}/uvx"
 fi
 if [ ! -x "$UVX" ]; then
