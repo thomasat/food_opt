@@ -1,11 +1,10 @@
-"""One pasted command sets up Food Optimizer in Claude Desktop.
+"""The download page's setup commands for Claude Desktop.
 
-The download page gives one command per computer. Each fetches a small
-script from GitHub that installs uv if needed, then runs egbo-mcp --setup
-with the same Python and download as the rest of the package."""
-import os
+Mac: one command fetches a small script that installs uv if needed, then
+runs egbo-mcp --setup. Windows: uv comes from winget, then the uvx line runs
+egbo-mcp --setup directly. Microsoft Defender flags PowerShell commands that
+download a script and run it (irm ... | iex), so Windows has none."""
 import re
-import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -16,27 +15,36 @@ from egbo._claude_setup import PYTHON, SOURCE
 
 PACKAGE = Path(__file__).resolve().parents[1]
 MAC = PACKAGE / "setup" / "mac.sh"
-WINDOWS = PACKAGE / "setup" / "windows.ps1"
 ROOT_README = PACKAGE.parent / "README.md"
 RAW = "https://raw.githubusercontent.com/thomasat/food_opt/main/"
 
 
-def test_scripts_use_the_same_python_and_download():
-    mac, win = MAC.read_text(), WINDOWS.read_text()
+def test_mac_script_uses_the_same_python_and_download():
+    mac = MAC.read_text()
     assert SOURCE in mac and "--python 3.13 " in mac
-    assert SOURCE in win and f"--python {PYTHON['win32']} " in win
-    for text in (mac, win):
-        assert "egbo-mcp --setup" in text
-        assert text.isascii(), "PowerShell 5 misreads non-ASCII text"
+    assert "egbo-mcp --setup" in mac
 
 
-def test_download_page_gives_one_command_per_computer():
-    text = ROOT_README.read_text()
-    urls = re.findall(re.escape(RAW) + r"(\S+?)[\s\"]", text)
-    assert sorted(urls) == ["python-package/setup/mac.sh",
-                            "python-package/setup/windows.ps1"]
-    for path in urls:
-        assert (PACKAGE.parent / path).is_file()
+def test_download_page_mac_command_fetches_the_script():
+    urls = re.findall(re.escape(RAW) + r"(\S+?)[\s\"]", ROOT_README.read_text())
+    assert urls == ["python-package/setup/mac.sh"]
+    assert (PACKAGE.parent / urls[0]).is_file()
+
+
+WINGET = ("winget install --id astral-sh.uv -e --accept-source-agreements "
+          "--accept-package-agreements")
+
+
+@pytest.mark.parametrize("readme", [ROOT_README, PACKAGE / "README.md"],
+                         ids=["app", "egbo"])
+def test_windows_setup_runs_no_downloaded_script(readme):
+    text = readme.read_text()
+    assert WINGET in text
+    setup = [ln.strip() for ln in text.splitlines()
+             if ln.strip().startswith("uvx --python")]
+    assert setup == [f'uvx --python {PYTHON["win32"]} --from "{SOURCE}" '
+                     "egbo-mcp --setup"]
+    assert "| iex" not in text and "ExecutionPolicy" not in text
 
 
 def fake_bin(tmp_path, name, body):
@@ -119,44 +127,3 @@ def test_mac_asks_for_claude_before_downloading(tmp_path):
     assert NO_CLAUDE in result.stderr
     assert not args.exists()
 
-
-windows_only = pytest.mark.skipif(sys.platform != "win32",
-                                  reason="PowerShell script")
-
-
-def run_windows(tmp_path, claude=True):
-    args = tmp_path / "args.txt"
-    (tmp_path / "uvx.cmd").write_text(
-        f"@echo %PYTHONWARNINGS% %* > \"{args}\"\r\n")
-    local, roaming = tmp_path / "local", tmp_path / "roaming"
-    roaming.mkdir()
-    (local / "Claude-Data" / "claude_x").mkdir(parents=True)
-    if claude:  # Claude Desktop writes this file when it first opens
-        (local / "Claude-Data" / "claude_x" /
-         "claude_desktop_config.json").write_text("{}")
-    env = dict(os.environ, PATH=f"{tmp_path};{os.environ['PATH']}",
-               LOCALAPPDATA=str(local), APPDATA=str(roaming))
-    env.pop("EGBO_SOURCE", None)
-    result = subprocess.run(
-        [shutil.which("powershell"), "-NoProfile", "-ExecutionPolicy",
-         "Bypass", "-Command",
-         f"Get-Content -Raw '{WINDOWS}' | Invoke-Expression"],
-        env=env, text=True, capture_output=True)
-    return result, args
-
-
-@windows_only
-def test_windows_asks_for_claude_before_downloading(tmp_path):
-    result, args = run_windows(tmp_path, claude=False)
-    assert NO_CLAUDE in result.stdout
-    assert not args.exists()
-
-
-@windows_only
-def test_windows_runs_setup_with_installed_uvx(tmp_path):
-    result, args = run_windows(tmp_path)
-    assert result.returncode == 0, result.stderr
-    line = args.read_text()
-    assert line.startswith("ignore ")
-    assert f"--python {PYTHON['win32']} --from" in line
-    assert "egbo-mcp --setup" in line

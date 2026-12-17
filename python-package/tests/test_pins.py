@@ -38,3 +38,18 @@ def test_pyproject_ranges_admit_the_pins():
                                           "numpy", "scipy"}
     for req in declared:
         assert req.specifier.contains(pins[req.name]), (req, pins[req.name])
+
+
+def test_torch_capped_below_2_16():
+    """PyTorch 2.16 removed torch.jit.script, which linear_operator 0.6.1
+    (GPyTorch's newest dependency) still uses at import, so a fresh install
+    with 2.16 can't load egbo."""
+    import tomllib
+    from packaging.requirements import Requirement
+
+    project = tomllib.loads((PINS.parent / "pyproject.toml").read_text(
+        encoding="utf-8"))["project"]
+    torch = next(Requirement(r) for r in project["dependencies"]
+                 if r.startswith("torch"))
+    assert torch.specifier.contains("2.15.0")
+    assert not torch.specifier.contains("2.16.0")
