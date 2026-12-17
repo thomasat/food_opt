@@ -47,7 +47,13 @@ def fake_bin(tmp_path, name, body):
     return path
 
 
-def run_mac(tmp_path, arm64="1", system="Darwin"):
+NO_CLAUDE = "Install Claude Desktop and open it once"
+
+
+def run_mac(tmp_path, arm64="1", system="Darwin", claude=True):
+    if claude:  # Claude Desktop makes this folder when it first opens
+        (tmp_path / "home/Library/Application Support/Claude").mkdir(
+            parents=True)
     fake_bin(tmp_path, "uname", f'echo {system}\n')
     fake_bin(tmp_path, "sysctl", f'echo {arm64}\n')
     env = {"HOME": str(tmp_path / "home"),
@@ -103,18 +109,52 @@ def test_mac_refuses_intel_and_other_systems(tmp_path, arm64, system):
     assert "M1 or newer" in result.stderr
 
 
-@pytest.mark.skipif(sys.platform != "win32", reason="PowerShell script")
-def test_windows_runs_setup_with_installed_uvx(tmp_path):
+@mac_only
+def test_mac_asks_for_claude_before_downloading(tmp_path):
+    """The download takes minutes: check for Claude Desktop first."""
+    args = tmp_path / "args"
+    fake_bin(tmp_path, "uvx", f'echo ran > {args}\n')
+    result = run_mac(tmp_path, claude=False)
+    assert result.returncode == 1
+    assert NO_CLAUDE in result.stderr
+    assert not args.exists()
+
+
+windows_only = pytest.mark.skipif(sys.platform != "win32",
+                                  reason="PowerShell script")
+
+
+def run_windows(tmp_path, claude=True):
     args = tmp_path / "args.txt"
     (tmp_path / "uvx.cmd").write_text(
         f"@echo %PYTHONWARNINGS% %* > \"{args}\"\r\n")
-    env = dict(os.environ, PATH=f"{tmp_path};{os.environ['PATH']}")
+    local, roaming = tmp_path / "local", tmp_path / "roaming"
+    roaming.mkdir()
+    (local / "Claude-Data" / "claude_x").mkdir(parents=True)
+    if claude:  # Claude Desktop writes this file when it first opens
+        (local / "Claude-Data" / "claude_x" /
+         "claude_desktop_config.json").write_text("{}")
+    env = dict(os.environ, PATH=f"{tmp_path};{os.environ['PATH']}",
+               LOCALAPPDATA=str(local), APPDATA=str(roaming))
     env.pop("EGBO_SOURCE", None)
     result = subprocess.run(
         [shutil.which("powershell"), "-NoProfile", "-ExecutionPolicy",
          "Bypass", "-Command",
          f"Get-Content -Raw '{WINDOWS}' | Invoke-Expression"],
         env=env, text=True, capture_output=True)
+    return result, args
+
+
+@windows_only
+def test_windows_asks_for_claude_before_downloading(tmp_path):
+    result, args = run_windows(tmp_path, claude=False)
+    assert NO_CLAUDE in result.stdout
+    assert not args.exists()
+
+
+@windows_only
+def test_windows_runs_setup_with_installed_uvx(tmp_path):
+    result, args = run_windows(tmp_path)
     assert result.returncode == 0, result.stderr
     line = args.read_text()
     assert line.startswith("ignore ")

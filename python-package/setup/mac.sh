@@ -9,6 +9,11 @@ if [ "$(uname -s)" != "Darwin" ] || [ "$(sysctl -n hw.optional.arm64 2>/dev/null
   exit 1
 fi
 
+if [ ! -d "$HOME/Library/Application Support/Claude" ]; then
+  echo "Install Claude Desktop and open it once, then run this command again." >&2
+  exit 1
+fi
+
 UVX="$(command -v uvx)"
 if [ -z "$UVX" ]; then
   echo "Installing uv..."
