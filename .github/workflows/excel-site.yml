@@ -1,11 +1,7 @@
-# Tests the Excel plugin. Publishes it to GitHub Pages only when started by hand (Actions > excel-site > Run workflow, "publish" ticked).
+# Tests the Excel plugin, and publishes it to GitHub Pages if "publish" is ticked. Started by hand: Actions > excel-site > Run workflow.
 name: excel-site
 
 on:
-  push:
-    paths: ["deployments/excel/**", "python-package/src/egbo/**", ".github/workflows/excel-site.yml"]
-  pull_request:
-    paths: ["deployments/excel/**", "python-package/src/egbo/**", ".github/workflows/excel-site.yml"]
   workflow_dispatch:
     inputs:
       publish:
