@@ -58,7 +58,7 @@ Using Claude Code? See [these steps](python-package/README.md#claude-code).
 
 ## Use it in Excel
 
-Get suggestions for what to make next, inside your own workbook. Your recipes and scores stay in your workbook.
+Get suggestions for what to make next, inside your own workbook. Your formulations and scores stay in your workbook.
 
 Set up once. Choose where you use Excel:
 
