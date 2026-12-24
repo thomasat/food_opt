@@ -1,6 +1,6 @@
 # Food Optimizer
 
-[**Download Food Optimizer 0.10.0 for Mac**](https://github.com/thomasat/food_opt/releases/download/v0.10.0/FoodOptimizer-0.10.0.dmg) · [**Download Food Optimizer 0.10.0 for Windows**](https://github.com/thomasat/food_opt/releases/download/v0.10.0/FoodOptimizer-0.10.0-Windows.exe) · [**Use it in Claude**](#use-it-in-claude)
+[**Download Food Optimizer 0.10.0 for Mac**](https://github.com/thomasat/food_opt/releases/download/v0.10.0/FoodOptimizer-0.10.0.dmg) · [**Download Food Optimizer 0.10.0 for Windows**](https://github.com/thomasat/food_opt/releases/download/v0.10.0/FoodOptimizer-0.10.0-Windows.exe) · [**Use it in Claude**](#use-it-in-claude) · [**Use it in Excel**](#use-it-in-excel)
 
 Food Optimizer helps food scientists explore ingredient compositions and process settings. Define what can vary, choose measurements and targets, then generate formulations to prepare and evaluate. The app uses recorded results to suggest what to try next.
 
@@ -55,6 +55,45 @@ Chat with Claude, and Claude runs Food Optimizer for you. Needs the **Claude Des
 Projects are saved in **Documents/EGBO**. Your chats, including recipes and scores, go to Anthropic; Claude's privacy settings control whether they're used for training.
 
 Using Claude Code? See [these steps](python-package/README.md#claude-code).
+
+## Use it in Excel
+
+Get suggestions for what to make next, inside your own workbook. Your formulations and scores stay in your workbook.
+
+Set up once. Choose where you use Excel:
+
+<details><summary><b>Excel on a Mac</b></summary>
+
+1. Quit Excel.
+2. Press ⌘ Space, type *Terminal*, and press Return.
+3. Copy this line, paste it into Terminal, and press Return. If your Mac asks for permission, click **Allow**.
+   ```bash
+   W=~/Library/Containers/com.microsoft.Excel/Data/Documents/wef; mkdir -p "$W" && curl -fsSL https://food-intelligence-lab.github.io/excel/manifest.xml -o "$W/FoodOptimizer-Excel.xml" && echo "Added Food Optimizer to Excel"
+   ```
+4. When it says **Added Food Optimizer to Excel**, open a workbook in Excel and click **Home → Add-ins → Food Optimizer**.
+</details>
+
+<details><summary><b>Excel on Windows</b></summary>
+
+1. Close Excel.
+2. Open Start, type *PowerShell*, and press Enter.
+3. Copy this line, paste it into PowerShell, and press Enter.
+   ```powershell
+   $ErrorActionPreference="Stop"; $d="$env:APPDATA\FoodOptimizerExcel"; $f="$d\FoodOptimizer-Excel.xml"; $k="HKCU:\Software\Microsoft\Office\16.0\WEF\Developer"; New-Item -ItemType Directory -Force $d | Out-Null; Invoke-WebRequest https://food-intelligence-lab.github.io/excel/manifest.xml -OutFile $f -UseBasicParsing; if(-not (Test-Path $k)){ New-Item -Force $k | Out-Null }; Set-ItemProperty $k "ad892539-019b-4bc5-b361-1e878e4e9c4e" $f; "Added Food Optimizer to Excel"
+   ```
+4. When it says **Added Food Optimizer to Excel**, open a workbook in Excel and click **Home → Add-ins → Food Optimizer**.
+</details>
+
+<details><summary><b>Excel in your browser</b></summary>
+
+1. Right-click [this link](https://food-intelligence-lab.github.io/excel/manifest.xml) and save the file.
+2. Open a workbook at [excel.cloud.microsoft](https://excel.cloud.microsoft).
+3. Click **Home → Add-ins → More Add-ins → My Add-ins → Manage My Add-ins → Upload My Add-in**.
+4. Choose the file you saved and click **Upload**.
+5. Click **Food Optimizer** on the Home tab. If you don't see it, click **…** at the right end of the toolbar.
+
+No **Upload My Add-in**? Your company may block it. Ask your IT team.
+</details>
 
 ## Start with the example
 
