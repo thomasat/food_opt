@@ -6,7 +6,7 @@
 | Mac app | `desktop/` | Signed DMG on the GitHub release page |
 | Windows app | `desktop/windows/` | Installer on the GitHub release page |
 | Claude Desktop | `python-package/` | People's setups download it from `main`, so this folder must not move |
-| Excel | `deployments/excel/` | GitHub Pages, from the `excel-site` workflow. Not published yet |
+| Excel | `deployments/excel/` | A copy in the Food Intelligence Lab site's `excel/` folder. Not published yet |
 
 ## Excel
 
@@ -28,10 +28,16 @@ appears on Home. If the browser asks to let the page reach this computer, allow 
 
 To remove it: delete the add-in in the same window, then run `npx office-addin-dev-certs@3.0.1 uninstall`.
 
-**Publishing.** `manifest.xml` is the file people upload; it points at `https://thomasat.github.io/food_opt/excel/`.
-Run the `excel-site` workflow by hand on `main` with **publish** ticked. GitHub Pages must be on first
-(Settings > Pages > Source: GitHub Actions), which needs a repository admin. People get the new version the next time they
-open the panel; they upload `manifest.xml` again only if that file changed.
+**Publishing.** `manifest.xml` is the file people install; it points at `https://food-intelligence-lab.github.io/excel/`.
+Changing that address means everyone has to install again. To publish, from `main` with the tests passing:
+
+```bash
+npm run setup && node scripts/build-site.mjs dist   # makes dist/excel
+```
+
+In [the site's repo](https://github.com/Food-Intelligence-Lab/Food-Intelligence-Lab.github.io), replace the `excel` folder with
+`dist/excel` and open a pull request. It is live a few minutes after the merge. People get the new version the next time they
+open the panel; they install again only if `manifest.xml` changed.
 
 Tests use a stand-in for Excel (`tests/fake-excel.js`). When real Excel refuses something the stand-in allowed,
 teach the stand-in first.

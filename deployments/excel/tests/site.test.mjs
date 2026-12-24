@@ -6,7 +6,7 @@ import { test } from "node:test";
 import { build } from "../scripts/build-site.mjs";
 import { built } from "./built.mjs";
 
-const HOME = "https://thomasat.github.io/food_opt/excel/";
+const HOME = "https://food-intelligence-lab.github.io/excel/";
 const list = async (folder, from = folder) => (await Promise.all((await readdir(folder, { withFileTypes: true })).map(e => e.isDirectory() ? list(path.join(folder, e.name), from) : path.relative(from, path.join(folder, e.name))))).flat();
 const site = async () => { const { root, under } = await built(); return path.join(root, under); };
 

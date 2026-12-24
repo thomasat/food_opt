@@ -9,8 +9,8 @@
   <DefaultLocale>en-US</DefaultLocale>
   <DisplayName DefaultValue="Food Optimizer"/>
   <Description DefaultValue="Suggests what to make next, from your results. Your data stays on your computer."/>
-  <IconUrl DefaultValue="https://thomasat.github.io/food_opt/excel/icons/icon-32.png"/>
-  <HighResolutionIconUrl DefaultValue="https://thomasat.github.io/food_opt/excel/icons/icon-64.png"/>
+  <IconUrl DefaultValue="https://food-intelligence-lab.github.io/excel/icons/icon-32.png"/>
+  <HighResolutionIconUrl DefaultValue="https://food-intelligence-lab.github.io/excel/icons/icon-64.png"/>
   <SupportUrl DefaultValue="https://github.com/thomasat/food_opt"/>
   <Hosts>
     <Host Name="Workbook"/>
@@ -21,7 +21,7 @@
     </Sets>
   </Requirements>
   <DefaultSettings>
-    <SourceLocation DefaultValue="https://thomasat.github.io/food_opt/excel/panel.html"/>
+    <SourceLocation DefaultValue="https://food-intelligence-lab.github.io/excel/panel.html"/>
   </DefaultSettings>
   <Permissions>ReadWriteDocument</Permissions>
   <VersionOverrides xmlns="http://schemas.microsoft.com/office/taskpaneappversionoverrides" xsi:type="VersionOverridesV1_0">
@@ -61,12 +61,12 @@
     </Hosts>
     <Resources>
       <bt:Images>
-        <bt:Image id="Icon.16" DefaultValue="https://thomasat.github.io/food_opt/excel/icons/icon-16.png"/>
-        <bt:Image id="Icon.32" DefaultValue="https://thomasat.github.io/food_opt/excel/icons/icon-32.png"/>
-        <bt:Image id="Icon.80" DefaultValue="https://thomasat.github.io/food_opt/excel/icons/icon-80.png"/>
+        <bt:Image id="Icon.16" DefaultValue="https://food-intelligence-lab.github.io/excel/icons/icon-16.png"/>
+        <bt:Image id="Icon.32" DefaultValue="https://food-intelligence-lab.github.io/excel/icons/icon-32.png"/>
+        <bt:Image id="Icon.80" DefaultValue="https://food-intelligence-lab.github.io/excel/icons/icon-80.png"/>
       </bt:Images>
       <bt:Urls>
-        <bt:Url id="Panel.Url" DefaultValue="https://thomasat.github.io/food_opt/excel/panel.html"/>
+        <bt:Url id="Panel.Url" DefaultValue="https://food-intelligence-lab.github.io/excel/panel.html"/>
       </bt:Urls>
       <bt:ShortStrings>
         <bt:String id="Group.Label" DefaultValue="Food Optimizer"/>
