@@ -1,0 +1,44 @@
+/* The look of Excel's own panels: Segoe UI at 14 px, small buttons, one green. Excel shows the title. */
+:root{color-scheme:light;--sheet:light-dark(#fff,#292929);--line:light-dark(#d1d1d1,#666);--ink:light-dark(#242424,#fff);--mute:light-dark(#616161,#adadad);--go:light-dark(#0f703b,#5ec28b);--goink:light-dark(#fff,#0b2417);--bad:light-dark(#b10e1c,#f1707b);--ri:light-dark(#e4f3ea,#1f3329);--rs:light-dark(#dcebfb,#1d3247);--rm:light-dark(#efe6fb,#352a49)}
+:root.dark{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--sheet);color:var(--ink);font:14px/20px "Segoe UI","Segoe UI Web (West European)",system-ui,-apple-system,sans-serif}
+main{display:flex;flex-direction:column;align-items:stretch;gap:16px;padding:16px}
+main:empty,[hidden],.err:empty{display:none!important}
+footer>div{display:grid;justify-items:start;gap:8px;padding:0 16px 16px}
+h1{font-size:14px;line-height:20px;font-weight:600;margin:0}
+p,ol{margin:0}ol{padding-left:20px}
+main>h1+p,main>h1+.list{margin-top:-12px}
+.q{color:var(--mute);overflow-wrap:anywhere}.err{color:var(--bad)}
+button{min-height:32px;min-width:96px;padding:5px 12px;border:1px solid var(--line);border-radius:4px;background:var(--sheet);color:inherit;font:inherit;font-weight:600;cursor:pointer}
+main>button{align-self:flex-start}
+button.p{background:var(--go);border-color:var(--go);color:var(--goink)}
+button.l{min-width:0;min-height:0;padding:0;border:0;background:none;color:var(--go);font-weight:400;text-align:left}
+button.l:hover{text-decoration:underline}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.acts,.chips{display:flex;flex-wrap:wrap;gap:8px}.chips{gap:6px}
+.chips button{min-width:0;min-height:28px;padding:3px 9px;font-weight:400}
+.links{display:grid;justify-items:start;gap:10px;border-top:1px solid var(--line);padding-top:14px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.list button{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;border:0;border-radius:0;padding:7px 0;background:none;font-weight:400;text-align:left}
+.list button+button{border-top:1px solid var(--line)}.list button:hover{color:var(--go)}
+.list span:last-child{color:var(--mute);font-variant-numeric:tabular-nums}
+.best button:first-child,.best button:first-child span{font-weight:600;color:var(--ink)}
+.start button{padding:9px 0}.start span{flex:1}.start span:last-of-type{color:inherit}
+svg{flex:none;fill:none;stroke:currentColor;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round}
+.fm{display:grid;gap:12px}.fm label:not(.c){display:grid;gap:4px}.fm button.l{justify-self:start}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label.c{display:flex;gap:8px;align-items:center;min-height:30px}label.c input{width:16px;height:16px;flex:none;margin:0}
+select,input:not([type=checkbox]){height:32px;width:100%;border:1px solid var(--line);border-bottom-color:var(--mute);border-radius:4px;background:var(--sheet);color:inherit;font:inherit;padding:0 10px}
+input[type=file]{padding:4px 6px;height:auto}
+#n{width:64px;text-align:right}
+.map{display:grid;grid-template-columns:minmax(0,1fr) 136px;gap:8px;align-items:center}
+.map label{display:flex;align-items:center;gap:8px;overflow-wrap:anywhere}
+.map i{flex:none;width:12px;height:12px;border:1px solid var(--line);border-radius:2px}.ri{background:var(--ri)}.rs{background:var(--rs)}.rm{background:var(--rm)}
+.eg{border-collapse:collapse;font-size:13px;width:100%}.eg caption{text-align:left;color:var(--mute);padding-bottom:4px}
+.eg td,.eg th{border:1px solid var(--line);padding:2px 8px;text-align:left;font-weight:400}.eg th{font-weight:600}.eg .role td{color:var(--mute);border:0;padding-top:4px}
+#wait{width:100%;color:var(--mute)}.bar{display:flex;align-items:center;gap:8px;width:100%}
+#percent{width:4ch;text-align:right;font-variant-numeric:tabular-nums}
+#bar{flex:1;height:4px;border-radius:2px;background:var(--line);overflow:hidden}
+#bar i{display:block;height:100%;background:var(--go);transform:scaleX(0);transform-origin:left;transition:transform .15s}

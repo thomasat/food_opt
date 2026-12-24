@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://officeapis.public.onecdn.static.microsoft; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Food Optimizer</title>
+<script src="https://officeapis.public.onecdn.static.microsoft/1/office.js"></script>
+<link rel="stylesheet" href="panel.css">
+</head>
+<body>
+<main id="view"></main>
+<footer>
+<div id="wait" hidden><span id="doing" role="status"></span><div class="bar"><div id="bar" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="100"><i></i></div><span id="percent" aria-hidden="true"></span></div></div>
+<div id="trouble" hidden><p class="err" id="problem" role="alert"></p><p class="q" id="detail"></p><button id="retry">Try again</button></div>
+</footer>
+<script type="module" src="panel.js"></script>
+</body>
+</html>
