@@ -6,7 +6,7 @@
 | Mac app | `desktop/` | Signed DMG on the GitHub release page |
 | Windows app | `desktop/windows/` | Installer on the GitHub release page |
 | Claude Desktop | `python-package/` | People's setups download it from `main`, so this folder must not move |
-| Excel | `deployments/excel/` | A copy in the Food Intelligence Lab site's `excel/` folder. Not published yet |
+| Excel | `deployments/excel/` | A copy in the Food Intelligence Lab site's `excel/` folder |
 
 ## Excel
 
