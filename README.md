@@ -58,9 +58,9 @@ Using Claude Code? See [these steps](python-package/README.md#claude-code).
 
 ## Use it in Excel
 
-Get suggestions for what to make next, inside your own workbook. Your formulations and scores stay in your workbook.
+Get suggestions for what to make next, inside your own workbook. Your formulations and scores stay in your workbook, even if you uninstall the add-in.
 
-Set up once. Choose where you use Excel:
+Set up once. Updates are automatic. Choose where you use Excel:
 
 <details><summary><b>Excel on a Mac</b></summary>
 
@@ -71,6 +71,11 @@ Set up once. Choose where you use Excel:
    W=~/Library/Containers/com.microsoft.Excel/Data/Documents/wef; mkdir -p "$W" && curl -fsSL https://food-intelligence-lab.github.io/excel/manifest.xml -o "$W/FoodOptimizer-Excel.xml" && echo "Added Food Optimizer to Excel"
    ```
 4. When it says **Added Food Optimizer to Excel**, open a workbook in Excel and click **Home → Add-ins → Food Optimizer**.
+
+To uninstall, quit Excel and run this in Terminal:
+```bash
+rm ~/Library/Containers/com.microsoft.Excel/Data/Documents/wef/FoodOptimizer-Excel.xml
+```
 </details>
 
 <details><summary><b>Excel on Windows</b></summary>
@@ -82,6 +87,11 @@ Set up once. Choose where you use Excel:
    $ErrorActionPreference="Stop"; $d="$env:APPDATA\FoodOptimizerExcel"; $f="$d\FoodOptimizer-Excel.xml"; $k="HKCU:\Software\Microsoft\Office\16.0\WEF\Developer"; New-Item -ItemType Directory -Force $d | Out-Null; Invoke-WebRequest https://food-intelligence-lab.github.io/excel/manifest.xml -OutFile $f -UseBasicParsing; if(-not (Test-Path $k)){ New-Item -Force $k | Out-Null }; Set-ItemProperty $k "ad892539-019b-4bc5-b361-1e878e4e9c4e" $f; "Added Food Optimizer to Excel"
    ```
 4. When it says **Added Food Optimizer to Excel**, open a workbook in Excel and click **Home → Add-ins → Food Optimizer**.
+
+To uninstall, close Excel and run this in PowerShell:
+```powershell
+rp HKCU:\Software\Microsoft\Office\16.0\WEF\Developer "ad892539-019b-4bc5-b361-1e878e4e9c4e"; rm -r "$env:APPDATA\FoodOptimizerExcel"
+```
 </details>
 
 <details><summary><b>Excel in your browser</b></summary>
@@ -93,6 +103,8 @@ Set up once. Choose where you use Excel:
 5. Click **Food Optimizer** on the Home tab. If you don't see it, click **…** at the right end of the toolbar.
 
 No **Upload My Add-in**? Your company may block it. Ask your IT team.
+
+To uninstall, clear your browser's saved data for Microsoft's sites. You may need to sign in again.
 </details>
 
 ## Start with the example
