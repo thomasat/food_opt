@@ -1,0 +1,56 @@
+# Tests the Excel plugin, and publishes it to GitHub Pages if "publish" is ticked. Started by hand: Actions > excel-site > Run workflow.
+name: excel-site
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: "Publish to GitHub Pages"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: deployments/excel
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13.7"
+      - uses: astral-sh/setup-uv@v6
+      - run: npm ci
+      - run: npm run setup
+      - run: npx playwright install --with-deps chromium webkit
+      - run: npm test
+      - name: Test the Python side
+        run: |
+          uv pip install --system pytest numpy==2.4.6 scipy==1.18.0
+          PYTHONPATH=../../python-package/src python -m pytest tests -q -p no:cacheprovider
+      - run: node scripts/build-site.mjs dist
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: deployments/excel/dist
+
+  publish:
+    if: github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/main'
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4

@@ -12,3 +12,7 @@ docs/
 # Try the sample copies the Round 6 results file into the projects folder
 # (the cwd when running from source).
 /Round 6 results (pilot).xlsx
+
+# Excel plugin: downloaded, never committed
+deployments/excel/node_modules/
+deployments/excel/src/py/

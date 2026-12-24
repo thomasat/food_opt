@@ -1,0 +1,13 @@
+{
+  "name": "food-optimizer-excel",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node scripts/start.mjs",
+    "setup": "node scripts/get-python.mjs",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "dependencies": { "pyodide": "314.0.8" },
+  "devDependencies": { "playwright": "1.66.1" }
+}
