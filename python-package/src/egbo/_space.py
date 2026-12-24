@@ -6,8 +6,6 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 
-import torch
-
 _FIXED_SPAN_FLOOR = 1e-9
 
 
@@ -24,6 +22,9 @@ class Variable:
     # The range a fixed variable was searched over before it was fixed
     # (food_bo.py _write_bounds): its column stays normalized on that range.
     search_range: list[float] | None = None
+    # How an ingredient's amount is worked out from the others (_formulas.py),
+    # as typed; None when it is searched. A calculated one has no column.
+    calculation: str | None = None
 
     def __post_init__(self):
         # An ingredient missing from a recipe is at 0 (food_bo.py 7768).
@@ -93,7 +94,9 @@ def search_bounds(variables: list[Variable], recipes: list[dict],
     return spans
 
 
-def bounds_tensor(spans) -> torch.Tensor:
+def bounds_tensor(spans):
+    """The spans as a PyTorch tensor."""
+    import torch
     return torch.tensor([[lo for lo, _ in spans], [hi for _, hi in spans]],
                         dtype=torch.double)
 
@@ -110,7 +113,7 @@ def fixed_features(variables: list[Variable], spans) -> dict[int, float]:
 
 
 def active_names(variables: list[Variable]) -> list[str]:
-    return [v.name for v in variables if not v.fixed]
+    return [v.name for v in variables if not v.fixed and not v.calculation]
 
 
 def snap_settings(variables: list[Variable], recipe: dict) -> dict:

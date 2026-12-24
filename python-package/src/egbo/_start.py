@@ -4,9 +4,6 @@ from __future__ import annotations
 from typing import Callable
 
 import numpy as np
-import torch
-from botorch.utils.sampling import get_polytope_samples
-from torch.quasirandom import SobolEngine
 
 COLD_START_RUNS = 5
 COLD_START_POOLS = (2048, 8192)
@@ -17,10 +14,11 @@ FEASIBLE_SAMPLE_DRAWS = 4
 
 
 def sobol_pool(size: int, dim: int, sobol_seed: int, already: int,
-               fixed: dict[int, float]) -> torch.Tensor:
+               fixed: dict[int, float]):
     """`size` normalized points of the project's one Sobol sequence, after
     skipping `already`. A fresh engine each time, so a larger pool opens with
     exactly the points a smaller one held."""
+    from torch.quasirandom import SobolEngine
     sobol = SobolEngine(dimension=dim, scramble=True, seed=sobol_seed)
     if already > 0:
         sobol.fast_forward(already)
@@ -79,17 +77,19 @@ def fill_from_repeats(repeat_recipes: list[dict], chosen, k: int,
 
 
 def polytope_points(n: int, dim: int, inequalities, fixed: dict[int, float],
-                    seed: int) -> torch.Tensor:
+                    seed: int, equalities=()):
     """`FEASIBLE_SAMPLE_DRAWS * n` normalized points from a hit-and-run chain
     inside the limits (`inequalities`, over the [0, 1] frame), with each
     fixed column pinned as an equality. Run in its own torch random state."""
+    import torch
+    from botorch.utils.sampling import get_polytope_samples
     equalities = [(torch.tensor([col], dtype=torch.long),
                    torch.tensor([1.0], dtype=torch.double), float(z))
-                  for col, z in fixed.items()] or None
+                  for col, z in fixed.items()] + list(equalities)
     with torch.random.fork_rng(devices=[]):
         return get_polytope_samples(
             n=FEASIBLE_SAMPLE_DRAWS * n,
             bounds=torch.stack([torch.zeros(dim), torch.ones(dim)]).double(),
             inequality_constraints=inequalities or None,
-            equality_constraints=equalities,
+            equality_constraints=equalities or None,
             seed=int(seed), n_burnin=2000, n_thinning=64)

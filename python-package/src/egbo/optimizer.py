@@ -9,41 +9,35 @@ import os
 import warnings
 
 import numpy as np
-import torch
-from botorch.exceptions.errors import BotorchError, InfeasibilityError
-from botorch.fit import fit_gpytorch_mll
-from botorch.utils.transforms import normalize, unnormalize
-from gpytorch.mlls import ExactMarginalLogLikelihood
 
+from egbo import _engine, _state
+from egbo._config import check_bo_config, validate_bo_config
+from egbo._formulas import Form, calculated, searched
 from egbo._limits import (
     PropertyLimit,
     QuantityLimit,
+    _form_reach,
     _property_limit_refusal,
     _quantity_limit_refusal,
     at_total,
     check,
+    fill_range_refusal,
+    fill_reach,
     limited_total_reach,
     linear_constraints,
+    linear_equalities,
     missing_property_values,
     off_total,
-    project_onto_total,
+    snap_to_total,
     snapped_if_it_still_fits,
     total_band,
     total_reach,
     widened,
 )
-from egbo._model import (
-    build_gp,
-    check_bo_config,
-    suggest,
-    validate_bo_config,
-)
-from egbo import _state
-from egbo._score import Objective, score
+from egbo._score import Objective, full_score
 from egbo._space import (
     Variable,
     active_names,
-    bounds_tensor,
     decode,
     encode,
     fixed_features,
@@ -55,10 +49,8 @@ from egbo._start import (
     COLD_START_POOLS,
     COLD_START_RUNS,
     fill_from_repeats,
-    polytope_points,
     repeats as _repeats,
     select,
-    sobol_pool,
 )
 
 NO_FORMULATION = "No formulation meets all the limits"
@@ -76,6 +68,17 @@ def _finite(label, value) -> float:
             or not math.isfinite(value)):
         raise ValueError(f"{label} {value!r} is not a finite number")
     return float(value)
+
+
+def _ends(spans):
+    """search_bounds' spans as (every low, every high)."""
+    return np.array(spans, dtype=float).T
+
+
+def _raw(points, bounds):
+    """Points of the [0, 1] frame in the variables' own units."""
+    low, high = np.asarray(bounds)
+    return points * (high - low) + low
 
 
 def _optional(label, value) -> float | None:
@@ -125,6 +128,7 @@ class Optimizer:
         self.formulation_ids: list[int] = []
         self.open_rows: list[dict] = []    # [{"formulation", "recipe"}]
         self.retired: list[dict] = []      # dropped rows, on their generated basis
+        self._progress = None              # ask's `progress`, while it runs
 
     # ------------------------------------------------------------ variables
 
@@ -161,14 +165,27 @@ class Optimizer:
                 raise ValueError(f"{name} is already a measurement")
         return name
 
+    def _calc(self):
+        return calculated(self.variables, self.formulation_total)
+
+    def _encode(self, recipe):
+        return encode(searched(self.variables), recipe)
+
+    def _decode(self, vector):
+        recipe = decode(searched(self.variables), vector)
+        calc = self._calc()
+        return recipe if calc is None else calc.filled(recipe)
+
     def _limit_refusals(self, pinned="fixed amounts"):
         refusals = {}
+        calc = self._calc()
         for pl in self.property_limits:
-            message = _property_limit_refusal(self.variables, self.properties, pl)
+            message = _property_limit_refusal(self.variables, self.properties,
+                                              pl, calc)
             if message:
                 refusals[("property", pl.metric)] = message
         for ql in self.quantity_limits:
-            message = _quantity_limit_refusal(self.variables, ql, pinned)
+            message = _quantity_limit_refusal(self.variables, ql, pinned, calc)
             if message:
                 key = (("total",) if ql.source == _TOTAL
                        else ("quantity", tuple(ql.ingredients)))
@@ -221,6 +238,11 @@ class Optimizer:
         baseline = None if baseline is None or cleared else float(baseline)
         var = self._var(name)
         if var is not None:
+            if var.calculation and self._calc().fill != name:
+                raise ValueError(
+                    f"{name} is calculated ({var.calculation}), so a range "
+                    f"or fixed amount would not be used; call "
+                    f"clear_calculation('{name}') first")
             stored = float(var.absent) or None
             if baseline is not None and stored is None:
                 if not self.recipes:
@@ -334,14 +356,81 @@ class Optimizer:
         """Names of the variables still searched (not fixed)."""
         return active_names(self.variables)
 
+    # --------------------------------------------------------- calculations
+
+    def set_calculation(self, name, text) -> None:
+        """Work an ingredient's amount out from the others instead of searching it: '2.2 * Protein', '50% of Butter', 'batch size - Water', or 'Fill to total' for what the others leave. Its own range is then unused, except that Fill to total stays inside it. Refused, with nothing changed, if it cannot be read, leads back to itself, or can only come out below 0. Drops the open batch."""
+        var = self._var(name)
+        if var is None:
+            raise ValueError(f"No ingredient named '{name}'"
+                             + _known(self._ingredient_names(), "ingredient"))
+        if var.kind != "ingredient":
+            raise ValueError(f"{name} is a process setting; only an "
+                             "ingredient can be calculated")
+        self._write_calculation(var, str(text).strip())
+
+    def clear_calculation(self, name) -> None:
+        """Search a calculated ingredient again, between its min and max. Drops the open batch."""
+        var = self._var(name)
+        if var is None or not var.calculation:
+            raise ValueError(f"{name} has no calculation")
+        self._write_calculation(var, None)
+
+    def _write_calculation(self, var, text):
+        # `or " "`: an empty text is a mistake to name, not "no calculation".
+        was, var.calculation = var.calculation, text if text is None else text or " "
+        try:
+            calc = self._calc()
+            waiting = (self.formulation_total is None and calc is not None
+                       and var.name in calc.needs_size())
+            if text is not None and not waiting:
+                _, highest = _form_reach(self.variables, {var.name: 1.0}, calc)
+                if highest < 0:
+                    raise ValueError(f"{var.name}: its calculation comes out "
+                                     "below 0 for every amount allowed")
+            if self.formulation_total is not None:
+                lowest, highest = total_reach(self.variables, calc)
+                if not lowest <= self.formulation_total <= highest:
+                    raise ValueError(
+                        f"{var.name}: this makes the ingredients add up to "
+                        f"{_num(lowest)} to {_num(highest)}, which cannot reach "
+                        f"the formulation total {_num(self.formulation_total)}")
+        except ValueError:
+            var.calculation = was
+            raise
+        self.discard_pending()
+
+    def fill_calculations(self, recipe) -> dict:
+        """`recipe` with each calculated ingredient it leaves out worked out from the amounts it holds. Amounts already there are kept, also where they do not follow the calculation."""
+        calc = self._calc()
+        out = dict(recipe)
+        if calc is None:
+            return out
+        for name in calc.forms:
+            if out.get(name) is not None:
+                continue
+            form = calc.raw[name]
+            if form.rest:
+                others = [n for n in self._ingredient_names() if n != name]
+                form = Form(batch=1.0, terms={n: -1.0 for n in others})
+            missing = [n for n in form.terms if out.get(n) is None]
+            if missing:
+                raise ValueError(f"{name} is calculated: enter an amount for "
+                                 f"{', '.join(missing)}")
+            if form.batch and self.formulation_total is None:
+                raise ValueError(f"{name}: set the formulation total first")
+            out[name] = calc.value(form, out)
+        return out
+
     # ----------------------------------------------------------- objectives
 
     def _recompute_scores(self):
-        self.scores = [score(self.objectives, r) for r in self.results]
+        self.scores = [full_score(self.objectives, r) for r in self.results]
 
     def add_objective(self, name, weight, goal="max", target=None,
-                      min_val=None, max_val=None) -> None:
-        """Add or replace a measurement. Weights are relative; the scale `min_val`..`max_val` defaults to 0..10. Not allowed once results exist, except to replace one."""
+                      min_val=None, max_val=None, *,
+                      after_results=False) -> None:
+        """Add or replace a measurement. Weights are relative; the scale `min_val`..`max_val` defaults to 0..10. Not allowed once results exist, except to replace one, unless `after_results`: earlier formulations are then scored on the measurements they have."""
         name = str(name).strip()
         if not name:
             raise ValueError("A measurement needs a name")
@@ -371,7 +460,7 @@ class Optimizer:
         else:
             target = None
         replaced = any(obj.name == name for obj in self.objectives)
-        if not replaced and self.results:
+        if not replaced and self.results and not after_results:
             raise ValueError(f"Cannot add measurement '{name}' after results "
                              "are recorded")
         self.objectives = [obj for obj in self.objectives if obj.name != name]
@@ -385,7 +474,13 @@ class Optimizer:
             raise ValueError(f"No measurement named '{name}'"
                              + _known([o.name for o in self.objectives],
                                       "measurement"))
-        self.objectives = [obj for obj in self.objectives if obj.name != name]
+        kept = [obj for obj in self.objectives if obj.name != name]
+        bare = sum(all(row.get(obj.name) is None for obj in kept)
+                   for row in self.results) if kept else 0
+        if bare:
+            raise ValueError(f"Cannot remove {name}: {bare} recorded "
+                             "formulations have no other result")
+        self.objectives = kept
         # _shares_to_100 3200: what is left shares the whole 100.
         total = sum(float(obj.weight) for obj in self.objectives)
         if self.objectives and total > 0 and abs(total - 100.0) > 1e-9:
@@ -400,7 +495,7 @@ class Optimizer:
 
     def _fixed_ingredients(self, names=None):
         return [v.name for v in self.variables
-                if v.kind == "ingredient" and v.fixed
+                if v.kind == "ingredient" and v.fixed and not v.calculation
                 and (names is None or v.name in names)]
 
     def _add_quantity_limit(self, names, min_val, max_val, source):
@@ -421,7 +516,8 @@ class Optimizer:
                               source)
         self.quantity_limits.append(entry)
         if source is None:
-            refusal = _quantity_limit_refusal(self.variables, entry)
+            refusal = _quantity_limit_refusal(self.variables, entry,
+                                              calc=self._calc())
             fixed = self._fixed_ingredients(names)
             if refusal and fixed:
                 self.quantity_limits = kept
@@ -457,13 +553,15 @@ class Optimizer:
     def set_formulation_total(self, total) -> None:
         """Fix the total of all ingredients. It is enforced as a +-0.5 % band, and suggestions are snapped to the exact total when that still meets every limit. Refused if the ranges or limits cannot reach it."""
         value = _finite("Formulation total", total)
-        lowest, highest = total_reach(self.variables)
+        calc = calculated(self.variables, value)
+        lowest, highest = total_reach(self.variables, calc)
         if value > highest or value < lowest:
             raise ValueError(f"Formulation total {_num(value)} is out of reach: "
                              f"the ingredients add up to {_num(lowest)} to "
                              f"{_num(highest)}")
         limited = limited_total_reach(self.variables, self.quantity_limits,
-                                      self.property_limits, self.properties)
+                                      self.property_limits, self.properties,
+                                      calc)
         if limited is not None and (value > limited[1] + 1e-9
                                     or value < limited[0] - 1e-9):
             raise ValueError(f"Formulation total {_num(value)} is out of reach: "
@@ -497,7 +595,8 @@ class Optimizer:
         could no longer be reached with (the app would drop the total)."""
         if self.formulation_total is None:
             return
-        lowest, highest = total_reach(variables)
+        lowest, highest = total_reach(
+            variables, calculated(variables, self.formulation_total))
         if not lowest <= self.formulation_total <= highest:
             raise ValueError(
                 f"{name}: {_num(low)} to {_num(high)} makes the ingredients add "
@@ -552,7 +651,8 @@ class Optimizer:
                               None if min_val is None else float(min_val),
                               None if max_val is None else float(max_val))
         self.property_limits.append(entry)
-        refusal = _property_limit_refusal(self.variables, self.properties, entry)
+        refusal = _property_limit_refusal(self.variables, self.properties, entry,
+                                          self._calc())
         fixed = self._fixed_ingredients()
         if refusal and fixed:
             self.property_limits = kept
@@ -564,28 +664,33 @@ class Optimizer:
         recipe = dict(recipe)
         if (self.formulation_total is not None
                 and off_total(self.variables, recipe, self.formulation_total)):
-            return at_total(self.variables, recipe, self.formulation_total)
+            return at_total(self.variables, recipe, self.formulation_total,
+                            self._calc())
         return recipe
 
     def _model_row(self, index):
         """model_X 8514: a row made off the total is learned at the total."""
-        row = encode(self.variables, self.recipes[index])
+        row = self._encode(self.recipes[index])
         if self.formulation_total is None:
             return row
-        recipe = decode(self.variables, row)
+        recipe = self._decode(row)
+        for var in self.variables:
+            # A calculated amount as it was made, not worked out again.
+            if var.calculation and var.name in self.recipes[index]:
+                recipe[var.name] = self.recipes[index][var.name]
         if off_total(self.variables, recipe, self.formulation_total):
-            return encode(self.variables,
-                          at_total(self.variables, recipe, self.formulation_total))
+            return self._encode(
+                at_total(self.variables, recipe, self.formulation_total,
+                         self._calc()))
         return row
 
     def _generated_row(self, recipe):
-        row = np.asarray(encode(self.variables, self._as_generated(recipe)),
-                         dtype=float)
+        row = np.asarray(self._encode(self._as_generated(recipe)), dtype=float)
         return row if np.all(np.isfinite(row)) else None
 
     def _issued_matrix(self):
         """_issued_matrix 8339: recorded, open and retired formulations."""
-        recipes = [decode(self.variables, encode(self.variables, r))
+        recipes = [{**decode(self.variables, encode(self.variables, r)), **r}
                    for r in self.recipes]
         recipes += [row["recipe"] for row in self.open_rows]
         recipes += self.retired
@@ -597,46 +702,50 @@ class Optimizer:
         return np.vstack(rows) if rows else None
 
     def _as_issued(self, recipe):
-        return np.asarray(encode(self.variables,
-                                 snap_settings(self.variables, recipe)),
+        return np.asarray(self._encode(snap_settings(self.variables, recipe)),
                           dtype=float)
 
     def _feasible(self, recipe):
         return check(self.variables, self.quantity_limits,
-                     self.property_limits, self.properties, recipe)
+                     self.property_limits, self.properties, recipe,
+                     self._calc())
 
     def _snap_to_total(self, recipe):
         return snapped_if_it_still_fits(
             self.variables, self.quantity_limits, self.property_limits,
-            self.properties, recipe, self.formulation_total)
+            self.properties, recipe, self.formulation_total, self._calc())
 
     def _ask_optimize(self, n, spans, bounds, constraints):
-        train_X = torch.tensor([self._model_row(i) for i in range(len(self.recipes))],
-                               dtype=torch.double)
-        train_Y = torch.tensor(self.scores, dtype=torch.double).unsqueeze(-1)
-        out = suggest(train_X, train_Y, bounds, n, int(self.next_formulation_no),
-                      robust=self.robust, bo_config=self.bo_config,
-                      inequality_constraints=constraints,
-                      fixed_features=fixed_features(self.variables, spans))
-        return [decode(self.variables, out[i].tolist()) for i in range(n)]
+        rows = [self._model_row(i) for i in range(len(self.recipes))]
+        out = _engine.suggest(
+            rows, self.scores, bounds, n, int(self.next_formulation_no),
+            robust=self.robust, bo_config=self.bo_config,
+            constraints=constraints, equalities=self._equalities(spans),
+            fixed=self._fixed(spans), progress=self._progress)
+        return [self._decode(row.tolist()) for row in out]
+
+    def _fixed(self, spans):
+        return fixed_features(searched(self.variables), spans)
+
+    def _equalities(self, spans):
+        return linear_equalities(self.variables, self._calc(), spans)
 
     def _linear_constraints(self, spans):
         return linear_constraints(self.variables, self.quantity_limits,
-                                  self.property_limits, self.properties, spans)
+                                  self.property_limits, self.properties, spans,
+                                  self._calc())
 
     def _ask_cold_start(self, n, spans, bounds):
         """_ask_cold_start 8154: the next points of the one Sobol sequence."""
         issued = self._issued_matrix()
-        fixed = fixed_features(self.variables, spans)
+        fixed = self._fixed(spans)
         already = max(0, int(self.next_formulation_no) - 1)
         results, repeats, chosen = [], [], []
-        outside = [v for _, v in widened(self.variables, spans)]
+        outside = [v for _, v in widened(searched(self.variables), spans)]
         for size in COLD_START_POOLS:
-            pool = sobol_pool(size, len(self.variables), self.sobol_seed,
-                              already, fixed)
-            candidates = [decode(self.variables,
-                                 unnormalize(pool[i], bounds).numpy().flatten())
-                          for i in range(size)]
+            pool = _raw(_engine.sobol(size, len(spans), self.sobol_seed,
+                                      already, fixed), bounds)
+            candidates = [self._decode(point) for point in pool]
             # A widened variable decodes anywhere in its frame; a point
             # outside its own range is not a formulation it may be given.
             if outside:
@@ -646,7 +755,8 @@ class Optimizer:
                     for v in outside)]
             if self.formulation_total is not None:
                 candidates = [c for c in (
-                    project_onto_total(self.variables, rec, self.formulation_total)
+                    snap_to_total(self.variables, rec, self.formulation_total,
+                                  self._calc())
                     for rec in candidates) if c is not None]
             results, repeats, chosen = select(candidates, n, self._feasible,
                                               self._as_issued, issued)
@@ -674,14 +784,26 @@ class Optimizer:
             return results
         if self.formulation_total is not None:
             ingredients = [v for v in self.variables if v.kind == "ingredient"]
-            if all(v.fixed for v in ingredients):
+            if all(v.fixed and not v.calculation for v in ingredients):
                 fixed_sum = sum(float(v.low) for v in ingredients)
                 raise ValueError(f"The fixed amounts add up to {_num(fixed_sum)}, "
                                  f"not the formulation total "
                                  f"{_num(self.formulation_total)}")
+            fill = self._fill_range_text()
             raise ValueError(f"{NO_FORMULATION} at the formulation total "
-                             f"{_num(self.formulation_total)}")
+                             f"{_num(self.formulation_total)}{fill}")
         raise ValueError(NO_FORMULATION)
+
+    def _fill_range_text(self):
+        """' with Water at 20 to 40', while that range is a limit in play."""
+        calc = self._calc()
+        if calc is None or calc.fill is None:
+            return ""
+        low, high = calc.held[calc.fill]
+        reach = fill_reach(self.variables, calc)
+        if reach[0] >= low and reach[1] <= high:
+            return ""
+        return f" with {calc.fill} at {_num(low)} to {_num(high)}"
 
     def _sample_feasible(self, n, spans, bounds, chosen):
         """Up to `n` new formulations from a hit-and-run chain inside the
@@ -692,16 +814,15 @@ class Optimizer:
         if n <= 0:
             return []
         try:
-            points = polytope_points(
-                n, len(self.variables), self._linear_constraints(spans),
-                fixed_features(self.variables, spans),
-                int(self.next_formulation_no))
+            points = _raw(_engine.inside(
+                n, len(spans), self._linear_constraints(spans),
+                self._fixed(spans), int(self.next_formulation_no),
+                self._equalities(spans)), bounds)
             issued = self._issued_matrix()
             seen = list(chosen)
             out = []
-            for i in range(points.shape[0]):
-                rec = decode(self.variables,
-                             unnormalize(points[i], bounds).numpy().flatten())
+            for point in points:
+                rec = self._decode(point)
                 if self.formulation_total is not None:
                     rec = self._snap_to_total(rec)
                 if not self._feasible(rec):
@@ -714,7 +835,7 @@ class Optimizer:
                 if len(out) >= n:
                     break
             return out
-        except InfeasibilityError:
+        except _engine.INFEASIBLE:
             return []       # the limits leave nothing: the refusal says so
         except Exception as exc:
             # The Round comes back short or refused; say why it did.
@@ -722,8 +843,8 @@ class Optimizer:
                           stacklevel=2)
             return []
 
-    def ask(self, n: int = 1) -> list[dict[str, float]]:
-        """Suggest `n` formulations and hold them as the open batch. A second `ask` discards the open rows still unrecorded. The first rounds (`n_init` recorded) are a Sobol design; later ones come from a fitted model. Does not change the global torch RNG."""
+    def ask(self, n: int = 1, *, progress=None) -> list[dict[str, float]]:
+        """Suggest `n` formulations and hold them as the open batch. A second `ask` discards the open rows still unrecorded. The first rounds (`n_init` recorded) are a Sobol design; later ones come from a fitted model. `progress`, if given, is called with the finished part of the work, 0 to 1. Does not change the global torch RNG."""
         if (isinstance(n, bool) or not isinstance(n, numbers.Real)
                 or not math.isfinite(n) or n != int(n) or int(n) < 1):
             raise ValueError(f"Ask for a whole number of formulations, at "
@@ -740,6 +861,15 @@ class Optimizer:
             raise ValueError("Add an ingredient or a process setting first")
         if not self.active_variables():
             raise ValueError("Every variable is fixed; widen a range to search")
+        calc = self._calc()
+        if calc is not None and self.formulation_total is None:
+            waiting = calc.needs_size()
+            if waiting:
+                raise ValueError(f"{', '.join(waiting)}: set the formulation "
+                                 "total first; the calculation uses it")
+        refusal = fill_range_refusal(self.variables, calc)
+        if refusal:
+            raise ValueError(refusal)
         if self.recipes and not self.objectives:
             raise ValueError("No measurement to learn from: add one with "
                              f"add_objective() ({len(self.recipes)} "
@@ -748,11 +878,12 @@ class Optimizer:
         # still be recorded under their numbers.
         open_rows, retired = list(self.open_rows), list(self.retired)
         self.discard_pending()
+        self._progress = progress
         try:
             spans = search_bounds(
-                self.variables, self.recipes,
+                searched(self.variables), self.recipes,
                 [self._model_row(i) for i in range(len(self.recipes))])
-            bounds = bounds_tensor(spans)
+            bounds = _ends(spans)
             try:
                 rows = self._generate(n, spans, bounds)
             except ValueError as exc:
@@ -764,6 +895,10 @@ class Optimizer:
         except BaseException:
             self.open_rows, self.retired = open_rows, retired
             raise
+        finally:
+            self._progress = None
+        if progress is not None:
+            progress(1.0)
         for rec in rows:
             self.open_rows.append({"formulation": int(self.next_formulation_no),
                                    "recipe": dict(rec)})
@@ -777,11 +912,16 @@ class Optimizer:
             constraints = self._linear_constraints(spans)
             try:
                 rows = self._ask_optimize(n, spans, bounds, constraints)
-            except (BotorchError, torch.linalg.LinAlgError) as exc:
+            except _engine.ERRORS as exc:
                 # An empty polytope (infeasible limits) fails inside BoTorch.
                 raise ValueError(NO_FORMULATION) from exc
             if self.formulation_total is not None:
                 rows = [self._snap_to_total(rec) for rec in rows]
+        # The limits allow for rounding, so a calculated amount can come out a
+        # hair below 0: that is none of it.
+        worked = [v.name for v in self.variables if v.calculation]
+        for rec in rows:
+            rec.update({name: 0.0 for name in worked if rec[name] < 0})
         return [snap_settings(self.variables, rec) for rec in rows]
 
     def pending(self) -> list[dict]:
@@ -797,8 +937,14 @@ class Optimizer:
                 self.retired.append(self._as_generated(row["recipe"]))
         self.open_rows = []
 
-    def tell(self, recipe: dict, results: dict) -> int:
-        """Record a result. If the recipe equals an open row exactly (same amounts) that row is closed; otherwise it is recorded as your own formulation under a new number. Permanent in this version. Returns the formulation number."""
+    def mark_issued(self, recipes: list[dict], next_no: int) -> None:
+        """Formulations already handed out but not scored, and the next free formulation number: none of them is suggested again. For a caller that keeps the record itself and rebuilds the Optimizer from it."""
+        self.retired += [self._as_generated(recipe) for recipe in recipes]
+        self.next_formulation_no = max(self.next_formulation_no, int(next_no))
+
+    def tell(self, recipe: dict, results: dict, *,
+             formulation: int | None = None, without=()) -> int:
+        """Record a result. If the recipe equals an open row exactly (same amounts) that row is closed; otherwise it is recorded as your own formulation under a new number, or under `formulation`. `without` names measurements that did not exist yet when it was made. Permanent in this version. Returns the formulation number."""
         if not self.objectives:
             raise ValueError("Add a measurement before recording results")
         if not isinstance(recipe, dict):
@@ -818,13 +964,33 @@ class Optimizer:
             if kinds[key] == "ingredient" and amounts[key] < 0:
                 raise ValueError(f"{key}: amount {_num(value)} is below 0; "
                                  "amounts start at 0")
+        if formulation is not None:
+            if (isinstance(formulation, bool)
+                    or not isinstance(formulation, numbers.Real)
+                    or formulation != int(formulation) or formulation < 1):
+                raise ValueError("A formulation number is a whole number of "
+                                 f"at least 1, not {formulation!r}")
+            if int(formulation) in self.formulation_ids:
+                raise ValueError(f"Formulation {int(formulation)} is already "
+                                 "recorded")
         measured = [obj.name for obj in self.objectives]
+        for name in without:
+            if name not in measured:
+                raise ValueError(f"'{name}' is not a measurement"
+                                 + _known(measured, "measurement"))
+            if results.get(name) is not None:
+                raise ValueError(f"{name} has a result, so it cannot also be "
+                                 "left out")
+        if set(without) >= set(measured):
+            raise ValueError("Enter at least one result")
         for key in results:
             if key not in measured:
                 raise ValueError(f"'{key}' is not a measurement"
                                  + _known(measured, "measurement"))
         values = {}
         for obj in self.objectives:
+            if obj.name in without:
+                continue
             value = results.get(obj.name)
             if value is None or (isinstance(value, numbers.Real)
                                  and not isinstance(value, bool)
@@ -848,18 +1014,19 @@ class Optimizer:
                 f"{', '.join(missing)} ({len(all_names)} variables: "
                 f"{', '.join(all_names)})")
         vector = encode(self.variables, amounts)
-        number = None
+        number = None if formulation is None else int(formulation)
         for k, row in enumerate(self.open_rows):
-            if encode(self.variables, row["recipe"]) == vector:
+            if (row["formulation"] == number if number is not None
+                    else encode(self.variables, row["recipe"]) == vector):
                 number = int(row["formulation"])
                 del self.open_rows[k]
                 break
         if number is None:
             number = int(self.next_formulation_no)
-            self.next_formulation_no += 1
+        self.next_formulation_no = max(self.next_formulation_no, number + 1)
         self.recipes.append(amounts)
         self.results.append(values)
-        self.scores.append(score(self.objectives, values))
+        self.scores.append(full_score(self.objectives, values))
         self.formulation_ids.append(number)
         return number
 
@@ -877,23 +1044,11 @@ class Optimizer:
         if len(self.recipes) < COLD_START_RUNS:
             return None
         try:
-            with torch.random.fork_rng(devices=[]):
-                torch.manual_seed(0)
-                rows = [self._model_row(i) for i in range(len(self.recipes))]
-                spans = search_bounds(self.variables, self.recipes, rows)
-                bounds = bounds_tensor(spans)
-                dim = bounds.shape[1]
-                train_X = normalize(torch.tensor(rows, dtype=torch.double),
-                                    bounds)
-                train_Y = torch.tensor(self.scores,
-                                       dtype=torch.double).unsqueeze(-1)
-                gp = build_gp(train_X, train_Y, dim, self.robust,
-                              self.bo_config)
-                fit_gpytorch_mll(ExactMarginalLogLikelihood(gp.likelihood, gp))
-                with torch.no_grad():
-                    post = gp.posterior(train_X)
-                mean = post.mean.squeeze(-1).tolist()
-                sd = post.variance.clamp_min(0).sqrt().squeeze(-1).tolist()
+            rows = [self._model_row(i) for i in range(len(self.recipes))]
+            spans = search_bounds(searched(self.variables), self.recipes, rows)
+            mean, sd = _engine.predict(rows, self.scores, _ends(spans),
+                                       robust=self.robust,
+                                       bo_config=self.bo_config)
             return [(float(m), float(d)) for m, d in zip(mean, sd)]
         except Exception:
             return None

@@ -50,9 +50,12 @@ batch = opt.ask(3)
 | `fix(name, value)` / `set_range(name, min_val, max_val)` | Stop varying / vary again |
 | `add_quantity_constraint([names], min_val=, max_val=)` | Limit a sum of amounts |
 | `set_formulation_total(total)` | All ingredients add up to this |
+| `set_calculation(name, text)` / `clear_calculation(name)` | Work an amount out: `"2.2 * Protein"`, `"50% of Butter"`, `"Fill to total"` |
 | `set_property_values(metric, {ingredient: value})` | Values per 100 g |
 | `add_constraint(metric, min_val=, max_val=)` | Limit a property of the formulation |
 | `ask(n)` / `tell(recipe, results)` | Get a batch / record one result |
+| `fill_calculations(recipe)` | Add the calculated amounts a recipe leaves out |
+| `mark_issued(recipes, next_no)` | Never suggest these again, for callers that keep the project themselves |
 | `history()` / `pending()` | Recorded rows / suggestions not yet recorded |
 | `finalists(k=3)` | Positions in `history()` of the k rows predicted best |
 | `save(path)` / `Optimizer.load(path)` | Keep the project in a JSON file |

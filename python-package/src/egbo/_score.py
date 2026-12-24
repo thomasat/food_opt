@@ -1,5 +1,5 @@
-"""Measurement scoring: a port of food_bo.py score_parts / _compute_utility
-(the branch where every measurement applies)."""
+"""Measurement scoring: a port of food_bo.py score_parts /
+_compute_utility."""
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -41,3 +41,13 @@ def score(objectives: list[Objective], results: dict[str, float]) -> float:
             continue
         total += obj.weight * utility(obj, raw)
     return total
+
+
+def full_score(objectives: list[Objective], results: dict[str, float]) -> float:
+    """`score`, with a formulation made before a measurement existed scored on
+    the ones it has, their shares scaled up to the full score."""
+    total = score(objectives, results)
+    has = [obj.weight for obj in objectives if results.get(obj.name) is not None]
+    if len(has) == len(objectives) or not has:
+        return total
+    return total * (sum(obj.weight for obj in objectives) / sum(has))
