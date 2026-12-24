@@ -18,7 +18,7 @@ permissions:
 
 jobs:
   test:
-    runs-on: macos-15
+    runs-on: ubuntu-latest
     timeout-minutes: 30
     defaults:
       run:
@@ -34,7 +34,7 @@ jobs:
       - uses: astral-sh/setup-uv@v6
       - run: npm ci
       - run: npm run setup
-      - run: npx playwright install chromium webkit
+      - run: npx playwright install --with-deps chromium webkit
       - run: npm test
       - name: Test the Python side
         run: |
