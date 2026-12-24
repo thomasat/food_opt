@@ -13,22 +13,36 @@ from egbo._score import Objective
 from egbo._space import Variable, remembered_range
 
 FORMAT = "egbo"
-FORMAT_VERSION = 1
+FORMAT_VERSION = 2      # the newest this egbo reads; see _version
 _KEYS = ("sobol_seed", "robust", "bo_config", "n_init", "variables",
          "objectives", "quantity_limits", "property_limits", "properties",
          "formulation_total", "next_formulation_no", "recipes", "results",
          "scores", "formulation_ids", "open_rows", "retired")
 
 
+def _version(opt) -> int:
+    """2 only for a project that uses what egbo 0.1.0 cannot read."""
+    late = any(obj.name not in row for obj in opt.objectives
+               for row in opt.results)
+    return 2 if late or any(v.calculation for v in opt.variables) else 1
+
+
+def _variable(var) -> dict:
+    out = asdict(var)
+    if out["calculation"] is None:
+        del out["calculation"]
+    return out
+
+
 def to_dict(opt) -> dict:
     return {
         "format": FORMAT,
-        "format_version": FORMAT_VERSION,
+        "format_version": _version(opt),
         "sobol_seed": int(opt.sobol_seed),
         "robust": bool(opt.robust),
         "bo_config": copy.deepcopy(opt.bo_config),
         "n_init": int(opt.n_init),
-        "variables": [asdict(v) for v in opt.variables],
+        "variables": [_variable(v) for v in opt.variables],
         "objectives": [asdict(o) for o in opt.objectives],
         "quantity_limits": [asdict(q) for q in opt.quantity_limits],
         "property_limits": [asdict(p) for p in opt.property_limits],

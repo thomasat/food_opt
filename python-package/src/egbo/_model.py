@@ -1,5 +1,5 @@
 """The GP model and the reproducible acquisition optimizer: a port of
-food_bo.py validate_bo_config / _build_covar / _build_gp / _build_acqf /
+food_bo.py _build_covar / _build_gp / _build_acqf /
 _pick_restart / _top_starts / _optimize_reproducibly and the model half of
 _ask_optimize."""
 from __future__ import annotations
@@ -30,10 +30,8 @@ from gpytorch.kernels import (
 from gpytorch.mlls import ExactMarginalLogLikelihood
 from gpytorch.priors import GammaPrior
 
-_KERNELS = {"matern52", "matern32", "rbf", "linear", "poly2"}
-_LENGTHSCALE = {"default", "long", "short"}
-_NOISE = {"default", "low", "fixed_tiny"}
-_ACQ = {"qlognei", "qlogei", "qucb"}
+from egbo._config import validate_bo_config  # noqa: F401 (its old home)
+
 _LS_PRIORS = {"default": (3.0, 6.0), "long": (3.0, 1.0), "short": (3.0, 12.0)}
 
 # Two restarts of the acquisition optimiser whose values agree to this
@@ -41,42 +39,6 @@ _LS_PRIORS = {"default": (3.0, 6.0), "long": (3.0, 1.0), "short": (3.0, 12.0)}
 # compared rounded to ACQ_TIE_DECIMALS (normalised units), decide.
 ACQ_TIE_RTOL = 1e-4
 ACQ_TIE_DECIMALS = 3
-
-
-def check_bo_config(spec):
-    """Refuse an unknown key or value (validate_bo_config would silently
-    replace it with the default)."""
-    if not spec:
-        return
-    if not isinstance(spec, dict):
-        raise ValueError(f"bo_config must be a dict, not {spec!r}")
-    allowed = {"kernel": _KERNELS, "lengthscale_prior": _LENGTHSCALE,
-               "noise": _NOISE, "acquisition": _ACQ}
-    for key, value in spec.items():
-        if key not in allowed:
-            raise ValueError(f"bo_config: unknown setting '{key}'; use "
-                             f"{', '.join(sorted(allowed))}")
-        if str(value).strip().lower() not in allowed[key]:
-            raise ValueError(f"bo_config: {key} {value!r} is not one of "
-                             f"{', '.join(sorted(allowed[key]))}")
-
-
-def validate_bo_config(spec):
-    """Coerce a raw config dict to valid values. Returns None for an empty/None
-    spec (None => library defaults, identical to the standard arm)."""
-    if not spec:
-        return None
-
-    def pick(key, allowed, default):
-        v = str(spec.get(key, default)).strip().lower()
-        return v if v in allowed else default
-
-    return {
-        "kernel": pick("kernel", _KERNELS, "matern52"),
-        "lengthscale_prior": pick("lengthscale_prior", _LENGTHSCALE, "default"),
-        "noise": pick("noise", _NOISE, "default"),
-        "acquisition": pick("acquisition", _ACQ, "qlognei"),
-    }
 
 
 def _build_covar(cfg, dim):
@@ -165,7 +127,8 @@ def build_acqf(gp, train_X_norm, train_Y, bo_config):
     )
 
 
-def optimize_reproducibly(acq_func, q, dim, inequality_constraints, fixed_features):
+def optimize_reproducibly(acq_func, q, dim, inequality_constraints, fixed_features,
+                          equality_constraints=None, progress=None):
     """optimize_acqf(sequential=True), made so that a last-bit change in
     the numbers cannot move a suggestion: every restart is its own scipy
     problem, restarts start from the best raw samples (_top_starts), and of
@@ -184,9 +147,13 @@ def optimize_reproducibly(acq_func, q, dim, inequality_constraints, fixed_featur
         options={"max_optimization_problem_aggregation_size": 1},
         ic_generator=_top_starts,
     )
+    if equality_constraints:
+        options["equality_constraints"] = equality_constraints
     base_pending = acq_func.X_pending
     chosen = []
-    for _ in range(q):
+    for done in range(q):
+        if progress is not None:
+            progress(done / q)
         if chosen:
             pending = torch.cat(chosen, dim=-2)
             if base_pending is not None:
@@ -200,7 +167,8 @@ def optimize_reproducibly(acq_func, q, dim, inequality_constraints, fixed_featur
 
 
 def suggest(train_X, train_Y, bounds, q, seed, *, robust=False, bo_config=None,
-            inequality_constraints=None, fixed_features=None):
+            inequality_constraints=None, fixed_features=None,
+            equality_constraints=None, progress=None):
     """q suggestions in raw units, shape (q, d): the model half of
     _ask_optimize. bounds is (2, d) raw; the constraints and fixed features
     are over the normalised [0, 1] frame."""
@@ -216,5 +184,5 @@ def suggest(train_X, train_Y, bounds, q, seed, *, robust=False, bo_config=None,
         candidate_norm = optimize_reproducibly(
             acq_func, q, dim,
             [] if inequality_constraints is None else inequality_constraints,
-            fixed_features)
+            fixed_features, equality_constraints, progress)
         return unnormalize(candidate_norm, bounds).detach()

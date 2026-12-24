@@ -1,3 +1,4 @@
+import numpy as np
 import pytest
 from botorch.utils.transforms import unnormalize
 
@@ -125,17 +126,17 @@ def test_warm_round_after_n_init(monkeypatch):
     opt = _two()
     _record(opt, 5)
     calls = []
-    real = optimizer_module.suggest
+    real = optimizer_module._engine.suggest
 
     def spy(*args, **kwargs):
         calls.append((args, kwargs))
         return real(*args, **kwargs)
 
-    monkeypatch.setattr(optimizer_module, "suggest", spy)
+    monkeypatch.setattr(optimizer_module._engine, "suggest", spy)
     batch = opt.ask(2)
     assert len(calls) == 1
     train_X, train_Y, _, q, seed = calls[0][0]
-    assert train_X.shape == (5, 2) and train_Y.shape == (5, 1) and q == 2
+    assert np.shape(train_X) == (5, 2) and np.shape(train_Y) == (5,) and q == 2
     assert seed == 6                       # the next formulation number
     assert _numbers(opt) == [6, 7]
     for recipe in batch:
